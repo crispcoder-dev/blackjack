@@ -1,25 +1,27 @@
 #pragma once
 
-enum Suit:uint8_t{
-  Hearts = 1, 
-  Spades = 2, 
-  Clubs = 3, 
+#include <cstdint>
+
+enum Suit:std::uint8_t{
+  Hearts = 1,
+  Spades = 2,
+  Clubs = 3,
   Diamonds = 4
 };
 
-enum Rank:uint8_t{
-  Ace = 1, 
-  Two = 2, 
-  Three = 3, 
-  Four = 4, 
-  Five = 5, 
-  Six = 6, 
-  Seven = 7, 
-  Eight = 8, 
-  Nine = 9, 
-  Ten = 10, 
-  Jack = 11, 
-  Queen = 12, 
+enum Rank:std::uint8_t{
+  Ace = 1,
+  Two = 2,
+  Three = 3,
+  Four = 4,
+  Five = 5,
+  Six = 6,
+  Seven = 7,
+  Eight = 8,
+  Nine = 9,
+  Ten = 10,
+  Jack = 11,
+  Queen = 12,
   King = 13
 };
 
@@ -30,7 +32,7 @@ class Card{
       rank_ = r;
       face_up_ = true;
     }
-    
+
     Card(){
       suit_ = Suit::Hearts;
       rank_ = Rank::Queen;
@@ -83,7 +85,7 @@ class Card{
     Suit getSuit(){
       return suit_;
     }
-    
+
     void setFaceUp(bool face_up){
       face_up_ = face_up;
     }

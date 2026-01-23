@@ -1,11 +1,10 @@
 #include <iostream>
-#include <memory>
 
-#include "message_sender.h"
+#include <memory>
 #include "test_module.h"
 #include "game.h"
 
-// Include each test to run. 
+// Include each test to run.
 // GAME TESTS
 #include "zero_wager_test.h"
 #include "empty_wager_test.h"
@@ -76,7 +75,7 @@ int main(int argc, char** argv){
   test_module->setTest(empty_stand_test);
   test_module->executeTest();
 
-  // Hit Tests 
+  // Hit Tests
   std::shared_ptr<Test> empty_hit_test = std::make_shared<HitTest>();
   test_module->setTest(empty_hit_test);
   test_module->executeTest();
@@ -134,7 +133,7 @@ int main(int argc, char** argv){
   logger.LOG(bjlogger::LOG_LEVEL::INFO, "-------PLAYER UNIT TESTS------");
 
   logger.LOG(bjlogger::LOG_LEVEL::INFO, "END TESTS");
-  
+
   return 0;
 }
 
