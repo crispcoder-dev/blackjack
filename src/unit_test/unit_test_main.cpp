@@ -1,6 +1,7 @@
 #include <iostream>
 
 #include <memory>
+#include "single_process_message_sender.h"
 #include "test_module.h"
 #include "game.h"
 
@@ -37,7 +38,7 @@ bjlogger::Logger logger("logs/game_test_runtime.log", bjlogger::LOG_LEVEL::DEBUG
 int main(int argc, char** argv){
   logger.LOG(bjlogger::LOG_LEVEL::INFO, "BEGIN TESTS");
 
-  std::shared_ptr<MessageSender> msg_sender = std::make_shared<MessageSender>();
+  std::shared_ptr<MessageSender> msg_sender = std::make_shared<SingleProcessMessageSender>();
   std::shared_ptr<TestModule> test_module = std::make_shared<TestModule>(msg_sender);
   // Test module is spoofing the player module.
   test_module->setName("Player");

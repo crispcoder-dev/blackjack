@@ -17,9 +17,8 @@ It is a future goal to create a simple gui using a library or the terminal.
 ## Dependencies
 
 This game was written in c++11.
-You need a c++11 compliant compiler installed such as g++.
-If you use something other than g++, you must change the build scripts to
-run your c++ compiler.
+You need a c++11 compliant compiler installed such as g++. (g++ is inluded in gcc)
+If you use something other than g++, you must change the build scripts to run your c++ compiler.
 
 I may add a build script for windows msvc at a later date.
 
@@ -29,7 +28,7 @@ To clone this project, run git clone https://github.com/crisp-coder/blackjack.gi
 
 ## Setup
 
-1. Run "source ./env.sh" from the blackjack directory, this is the root of the project.
+1. Run "source ./env.sh" from the blackjack directory. The blackjack directory should be the root of the project.
 
 ## Compiling and Running
 
@@ -37,7 +36,6 @@ To clone this project, run git clone https://github.com/crisp-coder/blackjack.gi
 2. Run target.sh from the root of the project to create the target directory
    and compile the program.
 3. Run gui.sh to create the target directory and compile the game with gui enabled.
-   Note that gui is not implemented yet, it is just a test window.
 4. Run unit_test.sh to create the unit_test executable in the target directory.
 
 ## Unit Testing

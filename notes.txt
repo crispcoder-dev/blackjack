@@ -1,0 +1,15 @@
+Each server needs to accept connections from other servers, and store a reference to each server, and receive from each server.
+
+How to synchronize servers?
+Option A: Central master server every server is connected to to route traffic?
+Option B: Have each server broadcast to every server in its connecitons list?
+          Only connect servers that need to know about each other?
+
+How to handle state?
+Option A: Stateless?
+Option B: State machine, only accept messages if they can be accepted based on current state.
+
+How to prevent deadlocks?
+Option A: Have restart/timeout messages if no messages are received in a given time period.
+
+Pieces: game-server, player-clients, gui-clients, record-client

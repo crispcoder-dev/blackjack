@@ -10,7 +10,7 @@
 
 class MessageSender;
 
-class Module : public MessageReceiver{ 
+class Module : public MessageReceiver{
   public:
     Module(){
     }
@@ -23,7 +23,7 @@ class Module : public MessageReceiver{
       state_machine_ = state_machine;
     }
 
-    void setDispatcher(std::shared_ptr<Dispatcher> dispatcher){
+    void setDispatcher(std::shared_ptr<Dispatcher>& dispatcher){
       dispatcher_ = dispatcher;
     }
 
