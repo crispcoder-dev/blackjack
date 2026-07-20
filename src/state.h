@@ -1,26 +1,18 @@
 #pragma once
 
-#include <iostream>
-#include <string>
 #include "message.h"
+#include <string>
 
-class State{
-  public:
-    virtual bool accept(Message msg){
-      return false;
-    }
+class State {
+public:
+  virtual bool accept(Message msg) { return false; }
 
-    virtual void onEntry(){
-    }
-    
-    void setName(std::string name){
-      name_ = name;
-    }
+  virtual void onEntry() {}
 
-    std::string getName(){
-      return name_;
-    }
+  void setName(std::string name) { name_ = name; }
 
-  private:
-    std::string name_;
+  std::string getName() { return name_; }
+
+private:
+  std::string name_;
 };

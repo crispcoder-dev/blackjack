@@ -1,5 +1,3 @@
-Each server needs to accept connections from other servers, and store a reference to each server, and receive from each server.
-
 How to synchronize servers?
 Option A: Central master server every server is connected to to route traffic?
 Option B: Have each server broadcast to every server in its connecitons list?

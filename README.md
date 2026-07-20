@@ -17,20 +17,13 @@ It is a future goal to create a simple gui using a library or the terminal.
 ## Dependencies
 
 This game was written in c++11.
-You need a c++11 compliant compiler installed such as g++. (g++ is inluded in gcc)
-If you use something other than g++, you must change the build scripts to run your c++ compiler.
+I have included bash scripts to build the project using gcc, or you can use CMake with clang.
 
-I may add a build script for windows msvc at a later date.
-
-## Cloning
-
-To clone this project, run git clone https://github.com/crisp-coder/blackjack.git from your terminal.
-
-## Setup
+## Bash Script Setup
 
 1. Run "source ./env.sh" from the blackjack directory. The blackjack directory should be the root of the project.
 
-## Compiling and Running
+### Compiling and Running
 
 1. Run the setup instruction to set environment variables.
 2. Run target.sh from the root of the project to create the target directory
@@ -38,20 +31,25 @@ To clone this project, run git clone https://github.com/crisp-coder/blackjack.gi
 3. Run gui.sh to create the target directory and compile the game with gui enabled.
 4. Run unit_test.sh to create the unit_test executable in the target directory.
 
-## Unit Testing
+### Unit Testing
 
 1. Perform setup instructions to set environment variables.
 2. Run ./target/unit_test to execute tests.
 3. View results in logs directory.
-4. Alternatively, tail the resulting file and rerun to view results as they are generated.
 
-## Logs
+### Logs
 
 1. Log files are generated in the logs directory after building or running a compiled target.
 2. Run "tail -f \<logfile name\>" from within the logs directory to view logs while
    the game is running. The blackjack runtime log is the log for the game.
 
-## Cleaning
+### Cleaning
 
 1. Perform Setup instructions to set environment variables.
 2. Run the clean.sh script to remove all build and log files.
+
+## Building with CMake
+
+I have added a CMakelists.txt that can be used to build the project with cmake.
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+cmake --build build

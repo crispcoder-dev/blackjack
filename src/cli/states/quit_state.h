@@ -1,18 +1,13 @@
 #pragma once
 
+#include "bjlogger.h"
 #include "state.h"
-class QuitState: public State{
-  public:
-    QuitState(){
-      setName("QuitState");
-    }
 
-    void onEntry(){
-      logger.LOG(bjlogger::INFO, "Entering quit state..");
-    }
+class QuitState : public State {
+public:
+  QuitState() { setName("QuitState"); }
 
-    bool accept(Message msg){
-      return false;
-    }
+  void onEntry() { logger.LOG(bjlogger::INFO, "Entering quit state.."); }
+
+  bool accept(Message msg) { return false; }
 };
-

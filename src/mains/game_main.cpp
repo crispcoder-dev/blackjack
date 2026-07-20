@@ -2,9 +2,11 @@
 #include <thread>
 #include <memory>
 
-#include "unix_socket_sender.h"
+#include "unix_socket_server.h"
 #include "message_sender.h"
-#include "module.h"
+#include "message_receiver.h"
+#include "message_queue.h"
+#include "subsystem.h"
 #include "game.h"
 #include "cli.h"
 
@@ -16,17 +18,15 @@ bjlogger::Logger logger("logs/game_process.log");
 int main(int argc, char** argv){
   logger.LOG("Starting Game Process...");
 
-  // Make message sender. Routes messages between modules.
-  std::shared_ptr<MessageSender> msg_sender = std::make_shared<UNIXSocketSender>();
+  std::shared_ptr<MessageSender> unix_server = std::make_shared<UNIXSocketServer>("/tmp/bj-server");
+  std::shared_ptr<MessageReceiver> game_queue = std::make_shared<MessageQueue>();
+  std::shared_ptr<Subsystem> game = std::make_shared<Game>(unix_server, game_queue);
 
-  // Make modules. Modules send messages through sender.
-  std::shared_ptr<Module> game = std::make_shared<Game>(msg_sender);
-
-  // Register modules with sender so they can receive messages.
-  msg_sender->registerReceiver(game);
-
-  // Handle queued messages every tick.
   while(true){
+    // Continuously check for new connections
+    msg_sender->accept();
+
+    // Process Game messages each tick
     game->processMessage();
     std::this_thread::sleep_for(std::chrono::milliseconds(16));
   }

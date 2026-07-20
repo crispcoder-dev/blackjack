@@ -1,34 +1,29 @@
 #pragma once
 
-class WagerControl{
-  public:
-    WagerControl(){
-      setName("WagerControl");
-      wager_ = 25;
-    }
+#include <string>
 
-    void setWager(int wager){
-      if(wager < 0){
-        wager_ = 0;
-      }
-      else{
-        wager_ = wager;
-      }
-    }
+class WagerControl {
+public:
+  WagerControl() {
+    setName("WagerControl");
+    wager_ = 25;
+  }
 
-    int getWager(){
-      return wager_;
+  void setWager(int wager) {
+    if (wager < 0) {
+      wager_ = 0;
+    } else {
+      wager_ = wager;
     }
+  }
 
-    std::string getName(){
-      return name_;
-    }
+  int getWager() { return wager_; }
 
-    void setName(std::string name){
-      name_ = name;
-    }
+  std::string getName() { return name_; }
 
-  private:
-    int wager_;
-    std::string name_;
+  void setName(std::string name) { name_ = name; }
+
+private:
+  int wager_;
+  std::string name_;
 };

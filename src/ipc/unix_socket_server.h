@@ -10,9 +10,9 @@
 #include "sys/socket"
 #include "sys/un.h"
 
-class UNIXSocketSender : MessageSender {
+class UNIXSocketServer : MessageSender {
     public:
-        UNIXSocketSender(std::string address){
+        UNIXSocketServer(std::string address){
             address_ = address;
             // Unlink address if it is in use from a previous run.
             unlink(address);
@@ -43,6 +43,10 @@ class UNIXSocketSender : MessageSender {
         }
 
         ~UNIXSocketSender(){
+            for(auto c : registry){
+                close(c.getSockfd());
+            }
+
             if(sockfd_ != -1){
                 close(sockfd_);
                 unlink(address_);
@@ -59,8 +63,32 @@ class UNIXSocketSender : MessageSender {
 
         // Register receivers when clients connect.
         void registerReceiver(std::shared_ptr<MessageReceiver> m){
-            // Call accept and if a connection is made read the clients info and store it in the registry.
-            // registry_[m->getName()] = m;
+            // Should we register acceptable client's for validation,
+            // and then have a separate registry for connections to those clients?
+        }
+
+        void accept(){
+            int clientSockfd = accept(sockfd_, NULL, NULL);
+            if(clientSockfd == -1){
+                logger.LOG(bjlogger::ERROR, "UNIXSocketSender::accept failed.");
+                return;
+            }
+
+            // Read client identification
+            char buffer[256];
+            int n = read(clientSockfd, buffer, sizeof(buffer));
+
+            // Validate client
+            std::string name = std::string(&buffer, n);
+            if(!(name == "Player" || name == "Game" || name == "CLI" || name == "GUI")){
+                logger.LOG(bjlogger::Error, "Bad client name, connection rejected");
+                close(clientSockfd);
+                return;
+            }
+
+            // Add to registry.
+            std::shared_ptr<MessageReceiver> conn = std::make_shared<Connection>(name, clientSockfd);
+            registry_[conn.getName()] = conn;
         }
 
         // Find receiver in registry and send message,
@@ -71,16 +99,13 @@ class UNIXSocketSender : MessageSender {
                     );
             logger.LOG(bjlogger::INFO, msg.getBody());
 
-            if(write(registry_[msg.getRecipient()], msg, strlen(msg)) == -1){
-                logger.LOG(
-                        bjlogger::ERROR,
-                        "MessageSender::Failed to write message " + msg.getName() + " to " + msg.getRecipient()
-                        );
+            if(write(registry_[msg.getRecipient()].getSockfd(), msg, strlen(msg)) == -1){
+                logger.LOG(bjlogger::ERROR, "MessageSender::Failed to write message " + msg.getName() + " to " + msg.getRecipient());
             }
         }
 
     private:
         std::string address_;
         int sockfd_;
-        std::map<std::string, std::shared_ptr<int>> registry_;
+        std::map<std::string, std::shared_ptr<Connection>> registry_;
 };

@@ -1,42 +1,55 @@
-#include <iostream>
 #include <chrono>
-#include <thread>
 #include <memory>
+#include <thread>
 
-#include "single_process_message_sender.h"
-#include "module.h"
-#include "game.h"
-#include "player.h"
 #include "cli.h"
+#include "cli/messages/restart_message.h"
+#include "game.h"
+#include "message_queue.h"
+#include "player.h"
+#include "single_process_message_sender.h"
+#include "subsystem.h"
 
 #include "bjlogger.h"
 
 // Make global logger and open log file in logs directory
 bjlogger::Logger logger("logs/blackjack_runtime.log");
 
-int main(int argc, char** argv){
+int main(int argc, char **argv) {
 
   logger.LOG("Starting Blackjack CLI Service...");
 
-  // Make message sender. Routes messages between modules.
-  std::shared_ptr<MessageSender> msg_sender = std::make_shared<SingleProcessMessageSender>();
+  // Make single process message sender. Routes messages between subsystems.
+  std::shared_ptr<MessageSender> msg_sender =
+      std::make_shared<SingleProcessMessageSender>();
 
-  // Make modules. Modules send messages through sender.
-  std::shared_ptr<Module> game = std::make_shared<Game>(msg_sender);
-  std::shared_ptr<Module> player = std::make_shared<Player>(msg_sender);
-  std::shared_ptr<Module> cli = std::make_shared<CLI>(msg_sender);
+  // Make message receiver queues for each subsystem.
+  std::shared_ptr<MessageReceiver> cli_queue =
+      std::make_shared<MessageQueue>("CLI");
+  std::shared_ptr<MessageReceiver> player_queue =
+      std::make_shared<MessageQueue>("Player");
+  std::shared_ptr<MessageReceiver> game_queue =
+      std::make_shared<MessageQueue>("Game");
 
-  // Register modules with sender so they can receive messages.
-  msg_sender->registerReceiver(cli);
-  msg_sender->registerReceiver(player);
-  msg_sender->registerReceiver(game);
+  // Make subsystems. Subsystems send messages through sender.
+  std::shared_ptr<Subsystem> game =
+      std::make_shared<Game>(msg_sender, game_queue);
+  std::shared_ptr<Subsystem> player =
+      std::make_shared<Player>(msg_sender, player_queue);
+  std::shared_ptr<Subsystem> cli = std::make_shared<CLI>(msg_sender, cli_queue);
 
-  RestartMessage restart_msg("CLI", "");
-  msg_sender->sendMessage(restart_msg);
+  // Register receivers with sender so they can receive messages.
+  msg_sender->registerReceiver(game_queue);
+  msg_sender->registerReceiver(player_queue);
+  msg_sender->registerReceiver(cli_queue);
+
+  msg_sender->sendMessage(RestartMessage("CLI", ""));
 
   // Handle queued messages every tick.
-  while(true){
-    if(cli->isQuitState()){
+  while (true) {
+    if (cli->isQuitState()) {
+      player->processMessage();
+      game->processMessage();
       break;
     }
     player->processMessage();
@@ -48,4 +61,3 @@ int main(int argc, char** argv){
   logger.LOG("Exiting Blackjack service ...");
   return 0;
 }
-

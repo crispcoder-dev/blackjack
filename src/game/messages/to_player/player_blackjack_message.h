@@ -1,13 +1,13 @@
 #pragma once
 
-#include <string>
 #include "message.h"
+#include <string>
 
-class PlayerBlackjackMessage : public Message{
-  public:
-    PlayerBlackjackMessage(std::string recipient, std::string body){
-      setName("PlayerBlackjackMessage");
-      setRecipient(recipient);
-      setBody(body);
-    }
+class PlayerBlackjackMessage : public Message {
+public:
+  PlayerBlackjackMessage(std::string recipient, std::string body) {
+    setName("PlayerBlackjackMessage");
+    setRecipient(recipient);
+    setBody(body);
+  }
 };

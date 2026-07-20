@@ -1,8 +1,11 @@
 # Temp Files
 todo.*
 bugs.*
+*.bug
 
 # Generated dirs
 logs/
 target/
+build/
+.cache
 

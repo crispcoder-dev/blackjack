@@ -1,12 +1,12 @@
 Command Line Actions:
   Main Menu Actions:
-    Play
+    Play/Join
     Cash In
-    Cash Out // No reason to do this... player will eventually hit 0.
+    Cash Out
     Change Wager
     Check Player Balance
     Quit
- 
+
   Display Actions:
     Display Table
     Display Balance
@@ -18,7 +18,7 @@ Player Controller Actions:
     Split
     Surrender
     Accept Insurance
-  
+
 Game Events to Interfaces
   Pay Winnings: Updates CLI and adds winnings to player balance.
   Request Wager: Accepts player's current bet amount as the wager.

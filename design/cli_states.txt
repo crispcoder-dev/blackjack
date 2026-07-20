@@ -1,13 +1,16 @@
-The CLI module takes input from the command line and passes control messages to the player module.
+The CLI subsystem takes input from the command line and passes control messages to the player module.
 
+CLIStartState:
+    At the beginning of the game the input for the menu is handled by the cli start state.
+    When the play input is entered, the cli module switches to the playing hand state until the round of blackjack is completed.
 
-CLIStartState: At the beginning of the game the input for the menu is handled by the cli start state.
-When the play input is entered, the cli module switches to the playing hand state until the round of blackjack is completed.
+PlayingHandState:
+    The playing hand state allows the game to request input from the player for the duration of the player's turn.
 
-PlayingHandState: The playing hand state allows the game to request input from the player for the duration of the player's turn.
+WaitState:
+    The wait state is entered during other players' turns. It prevents the CLI from sending inputs to the game until the round is completed.
 
-WaitState: The wait state is entered during other players' turns. It prevents the CLI from sending inputs to the game until the round is completed.
-
-QuitState: The quit state immediately ends the CLI program. It is only reachable from the CLIStartState.
+QuitState:
+    The quit state immediately ends the CLI program. It is only reachable from the CLIStartState.
 
 
