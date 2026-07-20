@@ -1,13 +1,27 @@
-How to synchronize servers?
-Option A: Central master server every server is connected to to route traffic?
-Option B: Have each server broadcast to every server in its connecitons list?
-          Only connect servers that need to know about each other?
+Renamed modules to "subsystems"
+Subsystems have a state machine, dispatcher, handlers, message receiver, message sender
+The state machine has states and transitions, each state can accept or refuse messages, if a state accepts a message it
+should call a handler for that message.
+The message sender routes messages to other subsystems via their receivers.
+The message receiver stores messages until they can be processed by the subsystem.
 
-How to handle state?
-Option A: Stateless?
-Option B: State machine, only accept messages if they can be accepted based on current state.
+I finished the single process implementation of the game.
+I want to split each subsystem into its own process and use unix sockets to communicate.
 
-How to prevent deadlocks?
-Option A: Have restart/timeout messages if no messages are received in a given time period.
+The three systems so far are cli, player, and game.
+The cli is an interface for the player controller.
+The player is a contrller and holds a bank balance.
+The player interacts with the game.
+The game sends state and play options to the player.
 
-Pieces: game-server, player-clients, gui-clients, record-client
+Next steps are to separate all subsystems into different processes.
+Then handle deadlocks/nonresponsiveness/timeouts.
+Then implement a gui replacement for the cli.
+
+Then consider implementing a more robust bank.
+Then make the systems networked.
+
+Again this is all jsut a toy experiment.
+In reality this would be far simpler as an http server with player clients.
+
+I just wanted practice coding in c++ and solving design problems and working in linux.

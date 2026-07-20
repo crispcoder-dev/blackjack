@@ -31,7 +31,7 @@ public:
 
     if (table_->playerCanInsure()) {
       state_machine_->transition("InsuranceState");
-    } else if (table_->checkPlayerNatural()) {
+    } else if (table_->checkPlayerNatural() || table_->checkDealerNatural()) {
       state_machine_->transition("DealerTurnState");
     } else {
       state_machine_->transition("PlayerTurnState");
