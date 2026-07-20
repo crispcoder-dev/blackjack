@@ -1,31 +1,28 @@
 #pragma once
 
-#include <string>
-#include <map>
-#include <memory>
+#include "bjlogger.h"
 #include "message.h"
 #include "message_sender.h"
-#include "bjlogger.h"
+#include <map>
+#include <memory>
+#include <string>
 
 class SingleProcessMessageSender : public MessageSender {
-  public:
-    SingleProcessMessageSender(){
-    }
+public:
+  SingleProcessMessageSender() {}
 
-    void registerReceiver(std::shared_ptr<MessageReceiver> m){
-      registry_[m->getName()] = m;
-    }
+  void registerReceiver(std::shared_ptr<MessageReceiver> m) {
+    registry_[m->getName()] = m;
+  }
 
-    void sendMessage(Message msg){
-      logger.LOG(
-        bjlogger::INFO,
-        "MessageSender::Routing message " + msg.getName() + " to " + msg.getRecipient()
-      );
+  void sendMessage(Message msg) {
+    logger.LOG(bjlogger::INFO, "MessageSender::Routing message " +
+                                   msg.getName() + " to " + msg.getRecipient());
 
-      logger.LOG(bjlogger::INFO, msg.getBody());
-      registry_[msg.getRecipient()]->receiveMessage(msg);
-    }
+    logger.LOG(bjlogger::INFO, msg.getBody());
+    registry_[msg.getRecipient()]->receiveMessage(msg);
+  }
 
-  private:
-    std::map<std::string, std::shared_ptr<MessageReceiver>> registry_;
+private:
+  std::map<std::string, std::shared_ptr<MessageReceiver>> registry_;
 };

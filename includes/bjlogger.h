@@ -89,7 +89,8 @@ public:
     case ERROR:
       logFile << "ERROR: ";
       break;
-    default: { /* do nothing.*/
+    default: {
+      /* do nothing.*/
     }
     }
     return logFile;

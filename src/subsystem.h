@@ -32,12 +32,10 @@ public:
   void sendMessage(Message msg) { msg_sender_->sendMessage(msg); }
 
   virtual void receiveMessage(Message msg) {
-    logger.LOG("receiving message" + msg.getName() + " for system " + name_);
     msg_receiver_->receiveMessage(msg);
   }
 
   void processMessage() {
-    logger.LOG("processing messages for system " + name_);
     if (msg_receiver_->hasMessages()) {
       dispatcher_->dispatch(msg_receiver_->getMessage());
     }

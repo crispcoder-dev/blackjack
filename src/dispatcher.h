@@ -17,7 +17,11 @@ public:
   }
 
   void dispatch(Message msg) {
+    logger.LOG(bjlogger::INFO,
+               "Dispatcher:: dispatching message " + msg.getName());
     if (state_machine_->getCurrentState()->accept(msg)) {
+      logger.LOG(bjlogger::INFO,
+                 "Dispatcher:: message " + msg.getName() + "accepted ");
       auto handlers = msg_to_handlers_[msg.getName()];
       for (auto h : handlers) {
         h->handle(msg);

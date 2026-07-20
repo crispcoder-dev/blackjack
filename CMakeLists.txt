@@ -12,27 +12,58 @@ file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/logs")
 
 set(INCLUDES_DIR ${CMAKE_SOURCE_DIR}/includes)
 
-add_executable(blackjack
-  ${CMAKE_SOURCE_DIR}/src/mains/single_process_main.cpp
+add_executable(
+    blackjack
+    ${CMAKE_SOURCE_DIR}/src/mains/single_process_main.cpp
 )
 
-target_include_directories(blackjack PRIVATE
-  ${INCLUDES_DIR}
+target_include_directories(
+    blackjack PRIVATE
+    ${INCLUDES_DIR}
 
-  ${CMAKE_SOURCE_DIR}/src
+    ${CMAKE_SOURCE_DIR}/src
 
-  ${CMAKE_SOURCE_DIR}/src/cli
-  ${CMAKE_SOURCE_DIR}/src/cli/messages
-  ${CMAKE_SOURCE_DIR}/src/cli/states
+    ${CMAKE_SOURCE_DIR}/src/cli
+    ${CMAKE_SOURCE_DIR}/src/cli/messages
+    ${CMAKE_SOURCE_DIR}/src/cli/states
 
-  ${CMAKE_SOURCE_DIR}/src/game
-  ${CMAKE_SOURCE_DIR}/src/game/messages
-  ${CMAKE_SOURCE_DIR}/src/game/states
+    ${CMAKE_SOURCE_DIR}/src/game
+    ${CMAKE_SOURCE_DIR}/src/game/messages
+    ${CMAKE_SOURCE_DIR}/src/game/states
 
-  ${CMAKE_SOURCE_DIR}/src/player
-  ${CMAKE_SOURCE_DIR}/src/player/messages
-  ${CMAKE_SOURCE_DIR}/src/player/states
+    ${CMAKE_SOURCE_DIR}/src/player
+    ${CMAKE_SOURCE_DIR}/src/player/messages
+    ${CMAKE_SOURCE_DIR}/src/player/states
 
-  ${CMAKE_SOURCE_DIR}/src/utils
+    ${CMAKE_SOURCE_DIR}/src/utils
 )
 
+add_executable(
+    blackjack_unit_tests
+    ${CMAKE_SOURCE_DIR}/src/unit_test/unit_test_main.cpp
+)
+
+target_include_directories(
+    blackjack_unit_tests PRIVATE
+    ${INCLUDES_DIR}
+
+    ${CMAKE_SOURCE_DIR}/src
+
+    ${CMAKE_SOURCE_DIR}/src/cli
+    ${CMAKE_SOURCE_DIR}/src/cli/messages
+    ${CMAKE_SOURCE_DIR}/src/cli/states
+
+    ${CMAKE_SOURCE_DIR}/src/game
+    ${CMAKE_SOURCE_DIR}/src/game/messages
+    ${CMAKE_SOURCE_DIR}/src/game/states
+
+    ${CMAKE_SOURCE_DIR}/src/player
+    ${CMAKE_SOURCE_DIR}/src/player/messages
+    ${CMAKE_SOURCE_DIR}/src/player/states
+
+    ${CMAKE_SOURCE_DIR}/src/utils
+    ${CMAKE_SOURCE_DIR}/src/unit_test
+    ${CMAKE_SOURCE_DIR}/src/unit_test/game
+    ${CMAKE_SOURCE_DIR}/src/unit_test/cli
+    ${CMAKE_SOURCE_DIR}/src/unit_test/player
+)
