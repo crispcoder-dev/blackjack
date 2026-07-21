@@ -8,16 +8,19 @@
 
 class GameRestartHandler : public MessageHandler {
 public:
-  GameRestartHandler(std::shared_ptr<MessageSender> sender,
-                     std::shared_ptr<StateMachine> state_machine,
-                     std::shared_ptr<Table> table) {
-    setName("GameRestartHandler");
+  GameRestartHandler(const std::shared_ptr<MessageSender> &sender,
+                     const std::shared_ptr<StateMachine> &state_machine,
+                     const std::shared_ptr<Table> &table) {
     message_sender_ = sender;
     state_machine_ = state_machine;
     table_ = table;
   }
 
-  void handle(Message msg) {
+  std::string getName() const override {
+    return "GameRestartHandler";
+  }
+
+  void handle(const std::shared_ptr<Message> &msg) override {
     table_->reset();
     state_machine_->transition("GameStartState");
   }

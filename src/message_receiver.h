@@ -1,11 +1,14 @@
 #pragma once
 
 #include "message.h"
+#include <memory>
+#include <string>
 
 class MessageReceiver {
 public:
-  virtual void receiveMessage(Message msg) = 0;
-  virtual Message getMessage() = 0;
+  virtual ~MessageReceiver() {}
+  virtual void receiveMessage(const std::shared_ptr<Message> &msg) = 0;
+  virtual std::shared_ptr<Message> getMessage() = 0;
   virtual bool hasMessages() = 0;
-  virtual std::string getName() = 0;
+  virtual std::string getName() const = 0;
 };

@@ -7,14 +7,19 @@
 
 class QuitHandler : public MessageHandler {
 public:
-  QuitHandler(std::shared_ptr<MessageSender> sender,
-              std::shared_ptr<StateMachine> state_machine) {
-    setName("QuitHandler");
+  QuitHandler(const std::shared_ptr<MessageSender> &sender,
+              const std::shared_ptr<StateMachine> &state_machine) {
     message_sender_ = sender;
     state_machine_ = state_machine;
   }
 
-  void handle(Message msg) { state_machine_->transition("QuitState"); }
+  std::string getName() const override {
+    return "PlayResponseHandler";
+  }
+
+  void handle(const std::shared_ptr<Message> &msg) override {
+    state_machine_->transition("QuitState");
+  }
 
 private:
   std::shared_ptr<MessageSender> message_sender_;

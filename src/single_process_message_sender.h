@@ -11,16 +11,20 @@ class SingleProcessMessageSender : public MessageSender {
 public:
   SingleProcessMessageSender() {}
 
-  void registerReceiver(std::shared_ptr<MessageReceiver> m) {
-    registry_[m->getName()] = m;
+  void registerReceiver(std::shared_ptr<MessageReceiver> receiver) override {
+    registry_[receiver->getName()] = receiver;
   }
 
-  void sendMessage(Message msg) {
-    logger.LOG(bjlogger::INFO, "MessageSender::Routing message " +
-                                   msg.getName() + " to " + msg.getRecipient());
+  void sendMessage(const std::shared_ptr<Message> &msg) override {
+    logger.LOG(bjlogger::INFO, "MessageSender::Routing message " + msg->getName() + " to " + msg->getRecipient());
+    logger.LOG(bjlogger::INFO, msg->getBody());
 
-    logger.LOG(bjlogger::INFO, msg.getBody());
-    registry_[msg.getRecipient()]->receiveMessage(msg);
+    auto it = registry_.find(msg->getRecipient());
+    if (it == registry_.end()) {
+      logger.LOG(bjlogger::LOG_LEVEL::ERROR, "MessageSender:: No receiver for " + msg->getName() + " to " + msg->getRecipient());
+      logger.LOG(bjlogger::ERROR, msg->getBody());
+    }
+    it->second->receiveMessage(msg);
   }
 
 private:

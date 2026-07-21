@@ -1,45 +1,47 @@
 #pragma once
 
-#include <iostream>
-
+#include "bjlogger.h"
 #include "message.h"
 #include "message_handler.h"
+#include "message_sender.h"
+#include "player/bank.h"
 #include "player/messages/to_interface/display_insurance_result_message.h"
+#include "player/wager_control.h"
+#include "state_machine.h"
+#include <memory>
+#include <string>
 
-class InsuranceResultHandler : public MessageHandler{
-  public:
-    InsuranceResultHandler(std::shared_ptr<MessageSender> sender,
-        std::shared_ptr<StateMachine> state_machine,
-        std::shared_ptr<Bank> bank,
-        std::shared_ptr<WagerControl> wager_control){
-        setName("InsuranceResultHandler");
-      message_sender_ = sender;
-      state_machine_ = state_machine;
-      bank_ = bank;
-      wager_control_ = wager_control;
+class InsuranceResultHandler : public MessageHandler {
+public:
+  InsuranceResultHandler(const std::shared_ptr<MessageSender> &sender,
+                         const std::shared_ptr<StateMachine> &state_machine,
+                         const std::shared_ptr<Bank> &bank,
+                         const std::shared_ptr<WagerControl> &wager_control) {
+    message_sender_ = sender;
+    state_machine_ = state_machine;
+    bank_ = bank;
+    wager_control_ = wager_control;
+  }
+
+  std::string getName() const override {
+    return "InsuranceResultHandler";
+  }
+
+  void handle(const std::shared_ptr<Message> &msg) override {
+    if (msg->getBody() == "Win") {
+      bank_->add(wager_control_->getWager());
+      message_sender_->sendMessage(std::make_shared<DisplayInsuranceResultMessage>("CLI", "Win"));
+    } else if (msg->getBody() == "Lose") {
+      bank_->withdraw(wager_control_->getWager() / 2);
+      message_sender_->sendMessage(std::make_shared<DisplayInsuranceResultMessage>("CLI", "Lose"));
+    } else {
+      logger.LOG(bjlogger::ERROR, "Player::InsuranceResultHandler: received bad message.");
     }
+  }
 
-    void handle(Message msg){
-      if(msg.getBody() == "Win"){
-        bank_->add(wager_control_->getWager());
-        DisplayInsuranceResultMessage 
-          disp_ins_result_msg("CLI", "Win");
-        message_sender_->sendMessage(disp_ins_result_msg);
-      }
-      else if(msg.getBody() == "Lose"){
-        bank_->withdraw(wager_control_->getWager()/2);
-        DisplayInsuranceResultMessage 
-          disp_ins_result_msg("CLI", "Lose");
-        message_sender_->sendMessage(disp_ins_result_msg);
-      }
-      else{
-        logger.LOG(bjlogger::ERROR, "Player::InsuranceResultHandler: received bad message.");
-      }
-    }
-
-  private:
-    std::shared_ptr<MessageSender> message_sender_;
-    std::shared_ptr<StateMachine> state_machine_;
-    std::shared_ptr<Bank> bank_;
-    std::shared_ptr<WagerControl> wager_control_;
+private:
+  std::shared_ptr<MessageSender> message_sender_;
+  std::shared_ptr<StateMachine> state_machine_;
+  std::shared_ptr<Bank> bank_;
+  std::shared_ptr<WagerControl> wager_control_;
 };

@@ -5,7 +5,6 @@
 class WagerControl {
 public:
   WagerControl() {
-    setName("WagerControl");
     wager_ = 25;
   }
 
@@ -17,13 +16,14 @@ public:
     }
   }
 
-  int getWager() { return wager_; }
+  int getWager() {
+    return wager_;
+  }
 
-  std::string getName() { return name_; }
-
-  void setName(std::string name) { name_ = name; }
+  std::string getName() {
+    return "WagerControl";
+  }
 
 private:
   int wager_;
-  std::string name_;
 };

@@ -1,33 +1,34 @@
 #pragma once
 
 #include "game/messages/to_player/table_data_message.h"
-#include "message.h"
 #include "message_sender.h"
 #include "state.h"
 #include "state_machine.h"
 #include "table.h"
+#include <memory>
+#include <string>
 
 class DealState : public State {
 public:
-  DealState(std::shared_ptr<MessageSender> message_sender,
-            std::shared_ptr<StateMachine> state_machine,
-            std::shared_ptr<Table> table) {
+  DealState(const std::shared_ptr<MessageSender> &message_sender,
+            const std::shared_ptr<StateMachine> &state_machine,
+            const std::shared_ptr<Table> &table) {
     state_machine_ = state_machine;
     message_sender_ = message_sender;
     table_ = table;
-    setName("DealState");
   }
 
-  bool accept(Message msg) { return false; }
+  std::string getName() const override {
+    return "DealState";
+  }
 
-  void onEntry() {
+  void onEntry() override {
     table_->dealCardToPlayer(true);
     table_->dealCardToDealer(false);
     table_->dealCardToPlayer(true);
     table_->dealCardToDealer(true);
 
-    TableDataMessage table_data_msg("Player", table_->encode());
-    message_sender_->sendMessage(table_data_msg);
+    message_sender_->sendMessage(std::make_shared<TableDataMessage>("Player", table_->encode()));
 
     if (table_->playerCanInsure()) {
       state_machine_->transition("InsuranceState");

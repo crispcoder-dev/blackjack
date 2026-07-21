@@ -1,27 +1,38 @@
 #pragma once
 
+#include "bjlogger.h"
 #include "game/messages/to_player/table_data_message.h"
 #include "message.h"
 #include "message_handler.h"
 #include "message_sender.h"
 #include "state_machine.h"
 #include "table.h"
+#include <memory>
+#include <string>
 
 class SplitHandler : public MessageHandler {
 public:
-  SplitHandler(std::shared_ptr<MessageSender> message_sender,
-               std::shared_ptr<StateMachine> state_machine,
-               std::shared_ptr<Table> table) {
-    setName("SplitHandler");
+  SplitHandler(const std::shared_ptr<MessageSender> &message_sender,
+               const std::shared_ptr<StateMachine> &state_machine,
+               const std::shared_ptr<Table> &table) {
     message_sender_ = message_sender;
     state_machine_ = state_machine;
     table_ = table;
   }
 
-  void handle(Message msg) {
+  std::string getName() const override {
+    return "SplitHandler";
+  }
+
+  void handle(const std::shared_ptr<Message> &msg) override {
+    if (!table_->playerCanSplit()) {
+      logger.LOG(bjlogger::ERROR, "Game::SplitHandler: split not allowed in current state.");
+      state_machine_->transition("PlayerTurnState");
+      return;
+    }
+
     table_->splitPlayerHand();
-    TableDataMessage table_data_msg("Player", table_->encode());
-    message_sender_->sendMessage(table_data_msg);
+    message_sender_->sendMessage(std::make_shared<TableDataMessage>("Player", table_->encode()));
     state_machine_->transition("PlayerTurnState");
   }
 

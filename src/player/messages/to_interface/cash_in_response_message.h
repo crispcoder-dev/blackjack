@@ -1,15 +1,17 @@
 #pragma once
 
-#include <string>
 #include "message.h"
+#include "message_kind.h"
+#include <string>
 
-class CashInResponseMessage : public Message{
-  public:
-    CashInResponseMessage(std::string recipient, std::string body){
-      setName("CashInResponseMessage");
-      setRecipient(recipient);
-      setBody(body);
-    }
+class CashInResponseMessage : public Message {
+public:
+  CashInResponseMessage(const std::string &recipient, const std::string &body) {
+    setRecipient(recipient);
+    setBody(body);
+  }
+
+  MessageKind kind() const override {
+    return MessageKind::CashInResponse;
+  }
 };
-
-

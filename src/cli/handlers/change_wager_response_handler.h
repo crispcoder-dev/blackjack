@@ -4,24 +4,26 @@
 #include "message_handler.h"
 #include "message_sender.h"
 #include "state_machine.h"
+#include <memory>
+#include <string>
 
 class ChangeWagerResponseHandler : public MessageHandler {
 public:
-  ChangeWagerResponseHandler(std::shared_ptr<MessageSender> sender,
-                             std::shared_ptr<StateMachine> state_machine) {
-    setName("ChangeWagerResponseHandler");
+  ChangeWagerResponseHandler(const std::shared_ptr<MessageSender> &sender,
+                             const std::shared_ptr<StateMachine> &state_machine) {
     message_sender_ = sender;
     state_machine_ = state_machine;
   }
 
-  void handle(Message msg) {
-    if (msg.getBody() == "Accepted") {
-      state_machine_->transition("CLIStartState");
-    } else if (msg.getBody() == "Rejected") {
+  std::string getName() const override {
+    return "ChangeWagerResponseHandler";
+  }
+
+  void handle(const std::shared_ptr<Message> &msg) override {
+    if (msg->getBody() == "Accepted" || msg->getBody() == "Rejected") {
       state_machine_->transition("CLIStartState");
     } else {
-      logger.LOG(bjlogger::ERROR,
-                 "CLI:ChangeWagerResponseHandler: received bad message.");
+      logger.LOG(bjlogger::ERROR, "CLI:ChangeWagerResponseHandler: received bad message.");
     }
   }
 

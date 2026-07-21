@@ -2,27 +2,30 @@
 
 #include "message.h"
 #include "message_handler.h"
+#include "message_sender.h"
 #include "player/messages/to_interface/cli_round_completed_message.h"
+#include "state_machine.h"
+#include <memory>
+#include <string>
 
-class RoundCompletedHandler : public MessageHandler{
-  public:
-    RoundCompletedHandler(std::shared_ptr<MessageSender> sender,
-        std::shared_ptr<StateMachine> state_machine,
-        std::shared_ptr<Bank> bank){
-        setName("RoundCompletedHandler");
-      message_sender_ = sender;
-      state_machine_ = state_machine;
-      bank_ = bank;
-    }
+class RoundCompletedHandler : public MessageHandler {
+public:
+  RoundCompletedHandler(const std::shared_ptr<MessageSender> &sender,
+                        const std::shared_ptr<StateMachine> &state_machine) {
+    message_sender_ = sender;
+    state_machine_ = state_machine;
+  }
 
-    void handle(Message msg){
-      state_machine_->transition("PlayerStartState");
-      CLIRoundCompletedMessage cli_round_completed_msg("CLI", "");
-      message_sender_->sendMessage(cli_round_completed_msg);
-    }
+  std::string getName() const override {
+    return "RoundCompletedHandler";
+  }
 
-  private:
-    std::shared_ptr<MessageSender> message_sender_;
-    std::shared_ptr<StateMachine> state_machine_;
-    std::shared_ptr<Bank> bank_;
+  void handle(const std::shared_ptr<Message> &msg) override {
+    state_machine_->transition("PlayerStartState");
+    message_sender_->sendMessage(std::make_shared<CLIRoundCompletedMessage>("CLI", ""));
+  }
+
+private:
+  std::shared_ptr<MessageSender> message_sender_;
+  std::shared_ptr<StateMachine> state_machine_;
 };

@@ -7,31 +7,32 @@
 #include "state_machine.h"
 #include <memory>
 
-class MessageSender;
-
 class Subsystem {
 public:
   Subsystem() {}
+  virtual ~Subsystem() {}
 
-  void setMessageSender(std::shared_ptr<MessageSender> &msg_sender) {
+  void setMessageSender(const std::shared_ptr<MessageSender> &msg_sender) {
     msg_sender_ = msg_sender;
   }
 
-  void setMessageReceiver(std::shared_ptr<MessageReceiver> &msg_receiver) {
+  void setMessageReceiver(const std::shared_ptr<MessageReceiver> &msg_receiver) {
     msg_receiver_ = msg_receiver;
   }
 
-  void setStateMachine(std::shared_ptr<StateMachine> &state_machine) {
+  void setStateMachine(const std::shared_ptr<StateMachine> &state_machine) {
     state_machine_ = state_machine;
   }
 
-  void setDispatcher(std::shared_ptr<Dispatcher> &dispatcher) {
+  void setDispatcher(const std::shared_ptr<Dispatcher> &dispatcher) {
     dispatcher_ = dispatcher;
   }
 
-  void sendMessage(Message msg) { msg_sender_->sendMessage(msg); }
+  void sendMessage(const std::shared_ptr<Message> &msg) {
+    msg_sender_->sendMessage(msg);
+  }
 
-  virtual void receiveMessage(Message msg) {
+  void receiveMessage(const std::shared_ptr<Message> &msg) {
     msg_receiver_->receiveMessage(msg);
   }
 
@@ -41,11 +42,17 @@ public:
     }
   }
 
-  virtual std::string getName() { return name_; }
+  virtual std::string getName() const {
+    return name_;
+  }
 
-  void setName(std::string name) { name_ = name; }
+  void setName(const std::string &name) {
+    name_ = name;
+  }
 
-  virtual bool isQuitState() { return false; }
+  virtual bool isQuitState() {
+    return false;
+  }
 
 protected:
   std::shared_ptr<StateMachine> state_machine_;

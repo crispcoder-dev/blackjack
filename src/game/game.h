@@ -21,17 +21,6 @@
 #include "game/states/showdown_state.h"
 #include "game/states/wager_state.h"
 
-#include "player/messages/to_game/double_down_message.h"
-#include "player/messages/to_game/hit_message.h"
-#include "player/messages/to_game/insurance_response_message.h"
-#include "player/messages/to_game/split_message.h"
-#include "player/messages/to_game/stand_message.h"
-#include "player/messages/to_game/surrender_message.h"
-#include "player/messages/to_game/wager_message.h"
-
-#include "cli/messages/quit_message.h"
-#include "cli/messages/restart_message.h"
-
 #include "game/handlers/double_down_handler.h"
 #include "game/handlers/game_quit_handler.h"
 #include "game/handlers/game_restart_handler.h"
@@ -46,7 +35,7 @@ class Game : public Subsystem {
 public:
   Game(std::shared_ptr<MessageSender> message_sender,
        std::shared_ptr<MessageReceiver> message_receiver) {
-    srand(time(NULL));
+    srand(time(nullptr));
     setName("Game");
     setMessageSender(message_sender);
     setMessageReceiver(message_receiver);
@@ -86,17 +75,6 @@ public:
     state_machine->setCurrentState(game_start_state);
     setStateMachine(state_machine);
 
-    // Messages
-    WagerMessage wager_msg("", "");
-    HitMessage hit_msg("", "");
-    DoubleDownMessage double_down_msg("", "");
-    StandMessage stand_msg("", "");
-    SurrenderMessage surrender_msg("", "");
-    SplitMessage split_msg("", "");
-    RestartMessage restart_msg("", "");
-    QuitMessage quit_msg("", "");
-    InsuranceResponseMessage insurance_resp_msg("", "");
-
     // Handlers
     std::shared_ptr<MessageHandler> wager_handler =
         std::make_shared<WagerHandler>(message_sender, state_machine, table);
@@ -132,21 +110,25 @@ public:
     // Dispatcher
     std::shared_ptr<Dispatcher> dispatcher =
         std::make_shared<Dispatcher>(state_machine);
-    dispatcher->registerHandler(wager_msg, wager_handler);
-    dispatcher->registerHandler(hit_msg, hit_handler);
-    dispatcher->registerHandler(double_down_msg, double_down_handler);
-    dispatcher->registerHandler(stand_msg, stand_handler);
-    dispatcher->registerHandler(split_msg, split_handler);
-    dispatcher->registerHandler(surrender_msg, surrender_handler);
-    dispatcher->registerHandler(restart_msg, game_restart_handler);
-    dispatcher->registerHandler(quit_msg, game_quit_handler);
-    dispatcher->registerHandler(insurance_resp_msg, insurance_resp_handler);
+    dispatcher->registerHandler(MessageKind::Quit, game_quit_handler);
+    dispatcher->registerHandler(MessageKind::Restart, game_restart_handler);
+    dispatcher->registerHandler(MessageKind::Wager, wager_handler);
+    dispatcher->registerHandler(MessageKind::Hit, hit_handler);
+    dispatcher->registerHandler(MessageKind::DoubleDown, double_down_handler);
+    dispatcher->registerHandler(MessageKind::Stand, stand_handler);
+    dispatcher->registerHandler(MessageKind::Split, split_handler);
+    dispatcher->registerHandler(MessageKind::Surrender, surrender_handler);
+    dispatcher->registerHandler(MessageKind::InsuranceResponse, insurance_resp_handler);
     setDispatcher(dispatcher);
   }
 
-  void setTable(std::shared_ptr<Table> table) { table_ = table; }
+  void setTable(const std::shared_ptr<Table> &table) {
+    table_ = table;
+  }
 
-  std::shared_ptr<Table> getTable() { return table_; }
+  std::shared_ptr<Table> getTable() {
+    return table_;
+  }
 
 private:
   std::shared_ptr<Table> table_;

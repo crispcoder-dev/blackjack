@@ -6,27 +6,31 @@
 #include "state.h"
 #include "state_machine.h"
 #include "table.h"
+#include <memory>
+#include <string>
 
 class InsuranceState : public State {
 public:
-  InsuranceState(std::shared_ptr<MessageSender> message_sender,
-                 std::shared_ptr<StateMachine> state_machine,
-                 std::shared_ptr<Table> table) {
+  InsuranceState(const std::shared_ptr<MessageSender> &message_sender,
+                 const std::shared_ptr<StateMachine> &state_machine,
+                 const std::shared_ptr<Table> &table) {
     state_machine_ = state_machine;
     message_sender_ = message_sender;
     table_ = table;
-    setName("InsuranceState");
   }
 
-  bool accept(Message msg) {
-    std::string name = msg.getName();
+  std::string getName() const override {
+    return "InsuranceState";
+  }
+
+  bool accept(const std::shared_ptr<Message> &msg) override {
+    std::string name = msg->getName();
     return name == "InsuranceResponseMessage" || name == "RestartMessage" ||
            name == "QuitMessage";
   }
 
-  void onEntry() {
-    InsuranceOfferMessage insurance_offer_msg("Player", "");
-    message_sender_->sendMessage(insurance_offer_msg);
+  void onEntry() override {
+    message_sender_->sendMessage(std::make_shared<InsuranceOfferMessage>("Player", ""));
   }
 
 private:

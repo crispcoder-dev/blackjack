@@ -8,14 +8,19 @@
 
 class InsufficientFundsHandler : public MessageHandler {
 public:
-  InsufficientFundsHandler(std::shared_ptr<MessageSender> sender,
-                           std::shared_ptr<StateMachine> state_machine) {
-    setName("InsufficientFundsHandler");
+  InsufficientFundsHandler(const std::shared_ptr<MessageSender> &sender,
+                           const std::shared_ptr<StateMachine> &state_machine) {
     message_sender_ = sender;
     state_machine_ = state_machine;
   }
 
-  void handle(Message msg) { std::cout << msg.getBody() << std::endl; }
+  std::string getName() const override {
+    return "InsufficientFundsHandler";
+  }
+
+  void handle(const std::shared_ptr<Message> &msg) override {
+    std::cout << msg->getBody() << "\n";
+  }
 
 private:
   std::shared_ptr<MessageSender> message_sender_;

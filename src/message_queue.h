@@ -2,27 +2,36 @@
 
 #include "message.h"
 #include "message_receiver.h"
+#include <memory>
 #include <queue>
 #include <string>
 
 class MessageQueue : public MessageReceiver {
 public:
   MessageQueue() {}
-  MessageQueue(std::string name) { name_ = name; }
+  MessageQueue(const std::string &name) {
+    name_ = name;
+  }
 
-  Message getMessage() {
-    Message msg = queue_.front();
+  std::shared_ptr<Message> getMessage() override {
+    std::shared_ptr<Message> msg = queue_.front();
     queue_.pop();
     return msg;
   }
 
-  void receiveMessage(Message message) { queue_.push(message); }
+  void receiveMessage(const std::shared_ptr<Message> &message) override {
+    queue_.push(message);
+  }
 
-  bool hasMessages() { return !queue_.empty(); }
+  bool hasMessages() override {
+    return !queue_.empty();
+  }
 
-  std::string getName() { return name_; }
+  std::string getName() const override {
+    return name_;
+  }
 
 private:
-  std::queue<Message> queue_;
+  std::queue<std::shared_ptr<Message>> queue_;
   std::string name_;
 };

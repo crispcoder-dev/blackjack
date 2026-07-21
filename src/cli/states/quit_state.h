@@ -2,12 +2,17 @@
 
 #include "bjlogger.h"
 #include "state.h"
+#include <string>
 
 class QuitState : public State {
 public:
-  QuitState() { setName("QuitState"); }
+  QuitState() {}
 
-  void onEntry() { logger.LOG(bjlogger::INFO, "Entering quit state.."); }
+  std::string getName() const override {
+    return "QuitState";
+  }
 
-  bool accept(Message msg) { return false; }
+  void onEntry() override {
+    logger.LOG(bjlogger::INFO, "Entering quit state..");
+  }
 };

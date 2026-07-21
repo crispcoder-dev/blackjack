@@ -1,5 +1,6 @@
 #pragma once
 
+#include "bjlogger.h"
 #include "game/messages/to_player/insurance_result_message.h"
 #include "game/messages/to_player/table_data_message.h"
 #include "message.h"
@@ -7,44 +8,49 @@
 #include "message_sender.h"
 #include "state_machine.h"
 #include "table.h"
+#include <memory>
 #include <string>
 
 class InsuranceResponseHandler : public MessageHandler {
 public:
-  InsuranceResponseHandler(std::shared_ptr<MessageSender> message_sender,
-                           std::shared_ptr<StateMachine> state_machine,
-                           std::shared_ptr<Table> table) {
-    setName("InsuranceResponseHandler");
+  InsuranceResponseHandler(const std::shared_ptr<MessageSender> &message_sender,
+                           const std::shared_ptr<StateMachine> &state_machine,
+                           const std::shared_ptr<Table> &table) {
     message_sender_ = message_sender;
     state_machine_ = state_machine;
     table_ = table;
   }
 
-  void handle(Message msg) {
-    if (msg.getBody() == "Accepted") {
+  std::string getName() const override {
+    return "InsuranceResponseHandler";
+  }
+
+  void handle(const std::shared_ptr<Message> &msg) override {
+    if (!table_->playerCanInsure()) {
+      logger.LOG(bjlogger::ERROR, "Game::InsuranceResponseHandler: insurance not allowed in current state.");
+      state_machine_->transition("PlayerTurnState");
+      return;
+    }
+
+    if (msg->getBody() == "Accepted") {
       if (table_->checkDealerNatural()) {
-        InsuranceResultMessage insurance_result_msg("Player", "Win");
-        message_sender_->sendMessage(insurance_result_msg);
+        message_sender_->sendMessage(std::make_shared<InsuranceResultMessage>("Player", "Win"));
         table_->setDealerHoleCardFaceUp();
-        TableDataMessage table_data_msg("Player", table_->encode());
-        message_sender_->sendMessage(table_data_msg);
+        message_sender_->sendMessage(std::make_shared<TableDataMessage>("Player", table_->encode()));
         state_machine_->transition("ShowdownState");
       } else {
-        InsuranceResultMessage insurance_result_msg("Player", "Lose");
-        message_sender_->sendMessage(insurance_result_msg);
+        message_sender_->sendMessage(std::make_shared<InsuranceResultMessage>("Player", "Lose"));
         state_machine_->transition("PlayerTurnState");
       }
-    } else if (msg.getBody() == "Rejected") {
+    } else if (msg->getBody() == "Rejected") {
       if (table_->checkDealerNatural()) {
-        TableDataMessage table_data_msg("Player", table_->encode());
-        message_sender_->sendMessage(table_data_msg);
+        message_sender_->sendMessage(std::make_shared<TableDataMessage>("Player", table_->encode()));
         state_machine_->transition("ShowdownState");
       } else {
         state_machine_->transition("PlayerTurnState");
       }
     } else {
-      logger.LOG(bjlogger::ERROR,
-                 "Game::InsuranceResponseHandler: bad message received.");
+      logger.LOG(bjlogger::ERROR, "Game::InsuranceResponseHandler: bad message received.");
     }
   }
 

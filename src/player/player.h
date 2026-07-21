@@ -1,37 +1,7 @@
 #pragma once
 
 #include "message_sender.h"
-#include "subsystem.h"
-#include <memory>
-
 #include "player/bank.h"
-#include "player/wager_control.h"
-
-#include "player/states/play_state.h"
-#include "player/states/player_start_state.h"
-
-#include "cli/messages/quit_message.h"
-#include "cli/messages/restart_message.h"
-#include "cli/messages/to_player/cash_in_message.h"
-#include "cli/messages/to_player/change_wager_message.h"
-#include "cli/messages/to_player/check_balance_message.h"
-#include "cli/messages/to_player/input_message.h"
-#include "cli/messages/to_player/insurance_message.h"
-#include "cli/messages/to_player/play_hand_message.h"
-
-#include "game/messages/to_player/insurance_offer_message.h"
-#include "game/messages/to_player/insurance_result_message.h"
-#include "game/messages/to_player/player_blackjack_message.h"
-#include "game/messages/to_player/player_bust_message.h"
-#include "game/messages/to_player/player_choice_message.h"
-#include "game/messages/to_player/player_lose_message.h"
-#include "game/messages/to_player/player_push_message.h"
-#include "game/messages/to_player/player_surrendered_message.h"
-#include "game/messages/to_player/player_win_message.h"
-#include "game/messages/to_player/round_completed_message.h"
-#include "game/messages/to_player/table_data_message.h"
-#include "game/messages/to_player/wager_response_message.h"
-
 #include "player/handlers/cash_in_handler.h"
 #include "player/handlers/change_wager_handler.h"
 #include "player/handlers/check_balance_handler.h"
@@ -52,6 +22,11 @@
 #include "player/handlers/round_completed_handler.h"
 #include "player/handlers/table_data_handler.h"
 #include "player/handlers/wager_response_handler.h"
+#include "player/states/play_state.h"
+#include "player/states/player_start_state.h"
+#include "player/wager_control.h"
+#include "subsystem.h"
+#include <memory>
 
 class Player : public Subsystem {
 public:
@@ -78,30 +53,6 @@ public:
     state_machine->registerState(play_state);
     state_machine->setCurrentState(player_start_state);
     setStateMachine(state_machine);
-
-    // Messages
-    QuitMessage quit_msg("", "");
-    RestartMessage restart_msg("", "");
-    CashInMessage cash_in_msg("", "");
-    CheckBalanceMessage check_balance_msg("", "");
-    ChangeWagerMessage change_wager_msg("", "");
-    PlayHandMessage play_hand_msg("", "");
-    TableDataMessage table_data_msg("", "");
-    PlayerChoiceMessage player_choice_msg("", "");
-    InputMessage input_msg("", "");
-
-    PlayerWinMessage player_win_msg("", "");
-    PlayerLoseMessage player_lose_msg("", "");
-    PlayerBustMessage player_bust_msg("", "");
-    PlayerPushMessage player_push_msg("", "");
-    PlayerSurrenderedMessage player_surrendered_msg("", "");
-    PlayerBlackjackMessage player_blackjack_msg("", "");
-
-    InsuranceOfferMessage insurance_offer_msg("", "");
-    InsuranceMessage insurance_msg("", "");
-    InsuranceResultMessage insurance_result_msg("", "");
-    RoundCompletedMessage round_completed_msg("", "");
-    WagerResponseMessage wager_response_msg("", "");
 
     // Handlers
     std::shared_ptr<MessageHandler> player_quit_handler =
@@ -172,8 +123,7 @@ public:
                                                  bank_);
 
     std::shared_ptr<MessageHandler> round_completed_handler =
-        std::make_shared<RoundCompletedHandler>(message_sender, state_machine,
-                                                bank_);
+        std::make_shared<RoundCompletedHandler>(message_sender, state_machine);
 
     std::shared_ptr<MessageHandler> wager_response_handler =
         std::make_shared<WagerResponseHandler>(message_sender, state_machine);
@@ -181,27 +131,26 @@ public:
     // Dispatcher
     std::shared_ptr<Dispatcher> dispatcher =
         std::make_shared<Dispatcher>(state_machine);
-    dispatcher->registerHandler(quit_msg, player_quit_handler);
-    dispatcher->registerHandler(restart_msg, player_restart_handler);
-    dispatcher->registerHandler(cash_in_msg, cash_in_handler);
-    dispatcher->registerHandler(change_wager_msg, change_wager_handler);
-    dispatcher->registerHandler(check_balance_msg, check_balance_handler);
-    dispatcher->registerHandler(play_hand_msg, play_handler);
-    dispatcher->registerHandler(table_data_msg, table_data_handler);
-    dispatcher->registerHandler(player_choice_msg, player_choice_handler);
-    dispatcher->registerHandler(input_msg, input_message_handler);
-    dispatcher->registerHandler(player_win_msg, player_win_handler);
-    dispatcher->registerHandler(player_lose_msg, player_lose_handler);
-    dispatcher->registerHandler(player_bust_msg, player_bust_handler);
-    dispatcher->registerHandler(player_push_msg, player_push_handler);
-    dispatcher->registerHandler(player_surrendered_msg,
-                                player_surrendered_handler);
-    dispatcher->registerHandler(player_blackjack_msg, player_blackjack_handler);
-    dispatcher->registerHandler(insurance_offer_msg, insurance_offer_handler);
-    dispatcher->registerHandler(insurance_msg, insurance_handler);
-    dispatcher->registerHandler(insurance_result_msg, insurance_result_handler);
-    dispatcher->registerHandler(round_completed_msg, round_completed_handler);
-    dispatcher->registerHandler(wager_response_msg, wager_response_handler);
+    dispatcher->registerHandler(MessageKind::Quit, player_quit_handler);
+    dispatcher->registerHandler(MessageKind::Restart, player_restart_handler);
+    dispatcher->registerHandler(MessageKind::CashIn, cash_in_handler);
+    dispatcher->registerHandler(MessageKind::ChangeWager, change_wager_handler);
+    dispatcher->registerHandler(MessageKind::CheckBalance, check_balance_handler);
+    dispatcher->registerHandler(MessageKind::PlayHand, play_handler);
+    dispatcher->registerHandler(MessageKind::TableData, table_data_handler);
+    dispatcher->registerHandler(MessageKind::PlayerChoice, player_choice_handler);
+    dispatcher->registerHandler(MessageKind::Input, input_message_handler);
+    dispatcher->registerHandler(MessageKind::PlayerWin, player_win_handler);
+    dispatcher->registerHandler(MessageKind::PlayerLose, player_lose_handler);
+    dispatcher->registerHandler(MessageKind::PlayerBust, player_bust_handler);
+    dispatcher->registerHandler(MessageKind::PlayerPush, player_push_handler);
+    dispatcher->registerHandler(MessageKind::PlayerSurrendered, player_surrendered_handler);
+    dispatcher->registerHandler(MessageKind::PlayerBlackjack, player_blackjack_handler);
+    dispatcher->registerHandler(MessageKind::InsuranceOffer, insurance_offer_handler);
+    dispatcher->registerHandler(MessageKind::Insurance, insurance_handler);
+    dispatcher->registerHandler(MessageKind::InsuranceResult, insurance_result_handler);
+    dispatcher->registerHandler(MessageKind::RoundCompleted, round_completed_handler);
+    dispatcher->registerHandler(MessageKind::WagerResponse, wager_response_handler);
     setDispatcher(dispatcher);
   }
 

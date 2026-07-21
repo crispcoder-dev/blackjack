@@ -1,14 +1,17 @@
 #pragma once
 
 #include "message.h"
+#include "message_kind.h"
+#include <string>
 
-class HitMessage : public Message{
-  public:
-    HitMessage(std::string recipient, std::string body){
-      setName("HitMessage");
-      setRecipient(recipient);
-      setBody(body);
-    }
+class HitMessage : public Message {
+public:
+  HitMessage(const std::string &recipient, const std::string &body) {
+    setRecipient(recipient);
+    setBody(body);
+  }
+
+  MessageKind kind() const override {
+    return MessageKind::Hit;
+  }
 };
-
-

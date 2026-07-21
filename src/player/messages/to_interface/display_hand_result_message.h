@@ -1,14 +1,17 @@
 #pragma once
 
-#include <string>
 #include "message.h"
+#include "message_kind.h"
+#include <string>
 
-class DisplayHandResultMessage : public Message{
+class DisplayHandResultMessage : public Message {
+public:
+  DisplayHandResultMessage(const std::string &recipient, const std::string &body) {
+    setRecipient(recipient);
+    setBody(body);
+  }
 
-  public:
-    DisplayHandResultMessage(std::string recipient, std::string body){
-      setName("DisplayHandResultMessage");
-      setRecipient(recipient);
-      setBody(body);
-    }
+  MessageKind kind() const override {
+    return MessageKind::DisplayHandResult;
+  }
 };

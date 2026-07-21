@@ -1,27 +1,28 @@
 #pragma once
 
-#include "state.h"
 #include "message.h"
+#include "state.h"
+#include <memory>
+#include <string>
 
-class PlayerStartState : public State{
-  public:
-    PlayerStartState(){
-        setName("PlayerStartState");
-      }
+class PlayerStartState : public State {
+public:
+  PlayerStartState() {}
 
-    bool accept(Message msg){
-      std::string name = msg.getName();
-      return name == "PlayHandMessage" ||
-             name == "CashInMessage" ||
-             name == "ChangeWagerMessage" ||
-             name == "CheckBalanceMessage" ||
-             name == "QuitMessage" ||
-             name == "RestartMessage" ||
-             name == "WagerResponseMessage";
-    }
+  std::string getName() const override {
+    return "PlayerStartState";
+  }
 
-    void onEntry(){
-    }
+  bool accept(const std::shared_ptr<Message> &msg) override {
+    std::string name = msg->getName();
+    return name == "PlayHandMessage" ||
+           name == "CashInMessage" ||
+           name == "ChangeWagerMessage" ||
+           name == "CheckBalanceMessage" ||
+           name == "QuitMessage" ||
+           name == "RestartMessage" ||
+           name == "WagerResponseMessage";
+  }
+
+  void onEntry() override {}
 };
-
-

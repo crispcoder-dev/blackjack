@@ -1,13 +1,17 @@
 #pragma once
 
 #include "message.h"
+#include "message_kind.h"
 #include <string>
 
 class TableDataMessage : public Message {
 public:
-  TableDataMessage(std::string recipient, std::string body) {
-    setName("TableDataMessage");
+  TableDataMessage(const std::string &recipient, const std::string &body) {
     setRecipient(recipient);
     setBody(body);
+  }
+
+  MessageKind kind() const override {
+    return MessageKind::TableData;
   }
 };

@@ -1,47 +1,47 @@
 #pragma once
 
-#include <iostream>
-
+#include "bjlogger.h"
 #include "message.h"
 #include "message_handler.h"
+#include "message_sender.h"
+#include "player/bank.h"
 #include "player/messages/to_interface/display_hand_result_message.h"
-
+#include "state_machine.h"
 #include "utils/utils.h"
+#include <memory>
+#include <string>
 
-class PlayerWinHandler : public MessageHandler{
-  public:
-    PlayerWinHandler(std::shared_ptr<MessageSender> sender,
-        std::shared_ptr<StateMachine> state_machine,
-        std::shared_ptr<Bank> bank){
-        setName("PlayerWinHandler");
-      message_sender_ = sender;
-      state_machine_ = state_machine;
-      bank_ = bank;
+class PlayerWinHandler : public MessageHandler {
+public:
+  PlayerWinHandler(const std::shared_ptr<MessageSender> &sender,
+                   const std::shared_ptr<StateMachine> &state_machine,
+                   const std::shared_ptr<Bank> &bank) {
+    message_sender_ = sender;
+    state_machine_ = state_machine;
+    bank_ = bank;
+  }
+
+  std::string getName() const override {
+    return "PlayerWinHandler";
+  }
+
+  void handle(const std::shared_ptr<Message> &msg) override {
+    int winnings = 0;
+    if (Utils::isInteger(msg->getBody())) {
+      winnings = std::stoi(msg->getBody());
+    } else {
+      logger.LOG(bjlogger::ERROR, "Player::PlayerWinHandler: bad integer.");
+      winnings = 0;
     }
+    bank_->add(winnings);
+    std::string balance = std::to_string(bank_->getBalance());
+    std::string display_message = "Player Wins! Won " + std::to_string(winnings) + "!\n";
+    display_message += "Balance is " + balance + "\n";
+    message_sender_->sendMessage(std::make_shared<DisplayHandResultMessage>("CLI", display_message));
+  }
 
-    void handle(Message msg){
-      int winnings = 0;
-      if(Utils::isInteger(msg.getBody())){
-        winnings = std::stoi(msg.getBody());
-      }
-      else{
-        logger.LOG(bjlogger::ERROR, "Player::PlayerWinHandler: bad integer.");
-        winnings = 0;
-      }
-      bank_->add(winnings);
-      std::string balance = std::to_string(bank_->getBalance());
-      std::string display_message = "Player Wins! Won " + std::to_string(winnings) + "!\n";
-      display_message += "Balance is " + balance + "\n";
-
-      DisplayHandResultMessage display_hand_result_msg("CLI", 
-          display_message);
-      message_sender_->sendMessage(display_hand_result_msg);
-    }
-
-  private:
-    std::shared_ptr<MessageSender> message_sender_;
-    std::shared_ptr<StateMachine> state_machine_;
-    std::shared_ptr<Bank> bank_;
+private:
+  std::shared_ptr<MessageSender> message_sender_;
+  std::shared_ptr<StateMachine> state_machine_;
+  std::shared_ptr<Bank> bank_;
 };
-
-

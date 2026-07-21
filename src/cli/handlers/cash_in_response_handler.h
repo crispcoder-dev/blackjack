@@ -7,23 +7,25 @@
 
 class CashInResponseHandler : public MessageHandler {
 public:
-  CashInResponseHandler(std::shared_ptr<MessageSender> sender,
-                        std::shared_ptr<StateMachine> state_machine) {
-    setName("CashInResponseHandler");
+  CashInResponseHandler(const std::shared_ptr<MessageSender> &sender,
+                        const std::shared_ptr<StateMachine> &state_machine) {
     message_sender_ = sender;
     state_machine_ = state_machine;
   }
 
-  void handle(Message msg) {
-    if (msg.getBody() == "Accepted") {
+  std::string getName() const override {
+    return "CashInReponseHandler";
+  }
+
+  void handle(const std::shared_ptr<Message> &msg) override {
+    if (msg->getBody() == "Accepted") {
       state_machine_->transition("CLIStartState");
-    } else if (msg.getBody() == "Rejected") {
-      std::cout << "Error cashing in..." << std::endl;
+    } else if (msg->getBody() == "Rejected") {
+      std::cout << "Error cashing in...\n";
       logger.LOG(bjlogger::ERROR, "Error cashing in...");
       state_machine_->transition("CLIStartState");
     } else {
-      logger.LOG(bjlogger::ERROR,
-                 "CLI::CashInResponseHandler: received bad message.");
+      logger.LOG(bjlogger::ERROR, "CLI::CashInResponseHandler: received bad message.");
     }
   }
 

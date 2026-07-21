@@ -1,35 +1,36 @@
 #pragma once
 
-#include "state.h"
 #include "message.h"
+#include "state.h"
+#include <memory>
+#include <string>
 
-class PlayState : public State{
-  public:
-    PlayState(){
-      setName("PlayState");
-    }
+class PlayState : public State {
+public:
+  PlayState() {}
 
-    bool accept(Message msg){
-      std::string name = msg.getName();
-      return name == "QuitMessage" ||
-        name == "RestartMessage" ||
-        name == "RoundCompletedMessage" ||
-        name == "PlayerWinMessage" ||
-        name == "PlayerLoseMessage" ||
-        name == "PlayerBustMessage" ||
-        name == "PlayerPushMessage" ||
-        name == "PlayerSurrenderedMessage" ||
-        name == "PlayerBlackjackMessage" ||
-        name == "PlayerChoiceMessage" ||
-        name == "InsuranceOfferMessage" ||
-        name == "InsuranceMessage" ||
-        name == "InsuranceResultMessage" ||
-        name == "InputMessage" || 
-        name == "TableDataMessage"; 
-    }
+  std::string getName() const override {
+    return "PlayState";
+  }
 
-    void onEntry(){
-    }
+  bool accept(const std::shared_ptr<Message> &msg) override {
+    std::string name = msg->getName();
+    return name == "QuitMessage" ||
+           name == "RestartMessage" ||
+           name == "RoundCompletedMessage" ||
+           name == "PlayerWinMessage" ||
+           name == "PlayerLoseMessage" ||
+           name == "PlayerBustMessage" ||
+           name == "PlayerPushMessage" ||
+           name == "PlayerSurrenderedMessage" ||
+           name == "PlayerBlackjackMessage" ||
+           name == "PlayerChoiceMessage" ||
+           name == "InsuranceOfferMessage" ||
+           name == "InsuranceMessage" ||
+           name == "InsuranceResultMessage" ||
+           name == "InputMessage" ||
+           name == "TableDataMessage";
+  }
+
+  void onEntry() override {}
 };
-
-

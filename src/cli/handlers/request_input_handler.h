@@ -12,17 +12,20 @@
 
 class RequestInputHandler : public MessageHandler {
 public:
-  RequestInputHandler(std::shared_ptr<MessageSender> sender,
-                      std::shared_ptr<StateMachine> state_machine) {
-    setName("RequestInputHandler");
+  RequestInputHandler(const std::shared_ptr<MessageSender> &sender,
+                      const std::shared_ptr<StateMachine> &state_machine) {
     message_sender_ = sender;
     state_machine_ = state_machine;
   }
 
-  void handle(Message msg) {
+  std::string getName() const override {
+    return "RequestInputHandler";
+  }
+
+  void handle(const std::shared_ptr<Message> &msg) override {
     std::vector<std::string> options;
     std::stringstream ss;
-    ss << msg.getBody();
+    ss << msg->getBody();
     std::string opt = "";
     while (std::getline(ss, opt)) {
       opt.erase(std::remove(opt.begin(), opt.end(), '\n'), opt.cend());
@@ -31,35 +34,30 @@ public:
 
     while (true) {
       std::cout << "Select: ";
-      for (auto option : options) {
+      for (auto const &option : options) {
         std::cout << "<" << option << "> ";
       }
-      std::cout << std::endl;
+      std::cout << "\n";
 
       std::string input = "";
       Utils::receiveInput(input);
       if (input == "hit") {
-        InputMessage input_msg("Player", "Hit");
-        message_sender_->sendMessage(input_msg);
+        message_sender_->sendMessage(std::make_shared<InputMessage>("Player", "Hit"));
         break;
       } else if (input == "stand") {
-        InputMessage input_msg("Player", "Stand");
-        message_sender_->sendMessage(input_msg);
+        message_sender_->sendMessage(std::make_shared<InputMessage>("Player", "Stand"));
         break;
       } else if (input == "double down") {
-        InputMessage input_msg("Player", "DoubleDown");
-        message_sender_->sendMessage(input_msg);
+        message_sender_->sendMessage(std::make_shared<InputMessage>("Player", "DoubleDown"));
         break;
       } else if (input == "split") {
-        InputMessage input_msg("Player", "Split");
-        message_sender_->sendMessage(input_msg);
+        message_sender_->sendMessage(std::make_shared<InputMessage>("Player", "Split"));
         break;
       } else if (input == "surrender") {
-        InputMessage input_msg("Player", "Surrender");
-        message_sender_->sendMessage(input_msg);
+        message_sender_->sendMessage(std::make_shared<InputMessage>("Player", "Surrender"));
         break;
       } else {
-        std::cout << "Invalid option" << std::endl;
+        std::cout << "Invalid option\n";
       }
     }
   }

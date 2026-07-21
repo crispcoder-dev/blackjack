@@ -6,27 +6,32 @@
 #include "state.h"
 #include "state_machine.h"
 #include "table.h"
+#include <memory>
+#include <string>
 
 class PlayerTurnState : public State {
 public:
-  PlayerTurnState(std::shared_ptr<MessageSender> message_sender,
-                  std::shared_ptr<StateMachine> state_machine,
-                  std::shared_ptr<Table> table) {
-    setName("PlayerTurnState");
+  PlayerTurnState(const std::shared_ptr<MessageSender> &message_sender,
+                  const std::shared_ptr<StateMachine> &state_machine,
+                  const std::shared_ptr<Table> &table) {
     message_sender_ = message_sender;
     state_machine_ = state_machine;
     table_ = table;
   }
 
-  bool accept(Message msg) {
-    std::string name = msg.getName();
+  std::string getName() const override {
+    return "PlayerTurnState";
+  }
+
+  bool accept(const std::shared_ptr<Message> &msg) override {
+    std::string name = msg->getName();
     return name == "RestartMessage" || name == "QuitMessage" ||
            name == "HitMessage" || name == "DoubleDownMessage" ||
            name == "SplitMessage" || name == "SurrenderMessage" ||
            name == "StandMessage";
   }
 
-  void onEntry() {
+  void onEntry() override {
     if (table_->checkPlayerHas21()) {
       if (table_->nextHand()) {
         state_machine_->transition("PlayerTurnState");
@@ -52,9 +57,9 @@ public:
       }
       if (options == "") {
         state_machine_->transition("DealerTurnState");
+        return;
       }
-      PlayerChoiceMessage player_choice_msg("Player", options);
-      message_sender_->sendMessage(player_choice_msg);
+      message_sender_->sendMessage(std::make_shared<PlayerChoiceMessage>("Player", options));
     }
   }
 

@@ -4,17 +4,24 @@
 #include "message_handler.h"
 #include "message_sender.h"
 #include "state_machine.h"
+#include <memory>
+#include <string>
 
 class PlayerRestartHandler : public MessageHandler {
 public:
-  PlayerRestartHandler(std::shared_ptr<MessageSender> sender,
-                       std::shared_ptr<StateMachine> state_machine) {
-    setName("PlayerRestartHandler");
+  PlayerRestartHandler(const std::shared_ptr<MessageSender> &sender,
+                       const std::shared_ptr<StateMachine> &state_machine) {
     message_sender_ = sender;
     state_machine_ = state_machine;
   }
 
-  void handle(Message msg) { state_machine_->transition("PlayerStartState"); }
+  std::string getName() const override {
+    return "PlayerRestartHandler";
+  }
+
+  void handle(const std::shared_ptr<Message> &msg) override {
+    state_machine_->transition("PlayerStartState");
+  }
 
 private:
   std::shared_ptr<MessageSender> message_sender_;

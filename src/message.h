@@ -1,36 +1,32 @@
 #pragma once
-
+#include "message_kind.h"
 #include <string>
 
 class Message {
 public:
-  Message() {
-    name_ = "message";
-    recipient_ = "none";
-  }
-
-  Message(std::string &recipient, std::string &body) {
-    name_ = "message";
-    recipient_ = recipient;
-    body_ = body;
-  }
-
+  Message() {}
   virtual ~Message() {}
 
-  virtual void setBody(std::string str) { body_ = str; }
+  virtual void setBody(const std::string &body) {
+    body_ = body;
+  }
+  virtual std::string getBody() const {
+    return body_;
+  }
 
-  virtual std::string getBody() { return body_; }
+  virtual void setRecipient(const std::string &recipient) {
+    recipient_ = recipient;
+  }
+  virtual std::string getRecipient() const {
+    return recipient_;
+  }
 
-  virtual void setName(std::string name) { name_ = name; }
-
-  virtual std::string getName() { return name_; }
-
-  virtual void setRecipient(std::string recipient) { recipient_ = recipient; }
-
-  virtual std::string getRecipient() { return recipient_; }
+  virtual MessageKind kind() const = 0;
+  std::string getName() const {
+    return messageKindToString(kind());
+  }
 
 private:
   std::string body_;
-  std::string name_;
   std::string recipient_;
 };

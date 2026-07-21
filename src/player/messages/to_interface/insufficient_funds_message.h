@@ -1,15 +1,17 @@
 #pragma once
 
-#include <string>
 #include "message.h"
+#include "message_kind.h"
+#include <string>
 
-class InsufficientFundsMessage : public Message{
-  public:
-    InsufficientFundsMessage(std::string recipient, std::string body){
-      setName("InsufficientFundsMessage");
-      setRecipient(recipient);
-      setBody(body);
-    }
+class InsufficientFundsMessage : public Message {
+public:
+  InsufficientFundsMessage(const std::string &recipient, const std::string &body) {
+    setRecipient(recipient);
+    setBody(body);
+  }
+
+  MessageKind kind() const override {
+    return MessageKind::InsufficientFunds;
+  }
 };
-
-

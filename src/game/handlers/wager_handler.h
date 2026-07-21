@@ -1,5 +1,6 @@
 #pragma once
 
+#include "bjlogger.h"
 #include "game/messages/to_player/wager_response_message.h"
 #include "message.h"
 #include "message_handler.h"
@@ -7,15 +8,14 @@
 #include "state_machine.h"
 #include "table.h"
 #include "utils.h"
-
-#include "bjlogger.h"
+#include <memory>
+#include <string>
 
 class WagerHandler : public MessageHandler {
 public:
-  WagerHandler(std::shared_ptr<MessageSender> sender,
-               std::shared_ptr<StateMachine> state_machine,
-               std::shared_ptr<Table> table) {
-    setName("WagerHandler");
+  WagerHandler(const std::shared_ptr<MessageSender> &sender,
+               const std::shared_ptr<StateMachine> &state_machine,
+               const std::shared_ptr<Table> &table) {
     message_sender_ = sender;
     state_machine_ = state_machine;
     table_ = table;
@@ -23,27 +23,27 @@ public:
     max_wager_ = 1000;
   }
 
-  void handle(Message msg) {
+  std::string getName() const override {
+    return "WagerHandler";
+  }
+
+  void handle(const std::shared_ptr<Message> &msg) override {
     state_machine_->transition("WagerState");
-    int wager_amount = 0;
-    if (Utils::isInteger(msg.getBody())) {
-      logger.LOG(bjlogger::INFO, "Game::WagerHandler: accepted wager.");
-      wager_amount = std::stoi(msg.getBody());
-      if (wager_amount < min_wager_ || wager_amount > max_wager_) {
-        WagerResponseMessage wager_reponse_msg("Player", "Rejected");
-        message_sender_->sendMessage(wager_reponse_msg);
-        state_machine_->transition("GameStartState");
-      } else {
-        WagerResponseMessage wager_response_msg("Player", "Accepted");
-        message_sender_->sendMessage(wager_response_msg);
-        table_->setPlayerWager(wager_amount);
-        state_machine_->transition("DealState");
-      }
-    } else {
-      logger.LOG(bjlogger::ERROR, "Game::WagerHandler: Error, rejected wager.");
-      WagerResponseMessage wager_reponse_msg("Player", "Rejected");
-      message_sender_->sendMessage(wager_reponse_msg);
+    if (!Utils::isInteger(msg->getBody())) {
+      logger.LOG(bjlogger::ERROR, "Game::WagerHandler: wager is not an integer");
+      message_sender_->sendMessage(std::make_shared<WagerResponseMessage>("Player", "Rejected"));
       state_machine_->transition("GameStartState");
+      return;
+    }
+
+    int wager_amount = std::stoi(msg->getBody());
+    if (wager_amount < min_wager_ || wager_amount > max_wager_) {
+      message_sender_->sendMessage(std::make_shared<WagerResponseMessage>("Player", "Rejected"));
+      state_machine_->transition("GameStartState");
+    } else {
+      message_sender_->sendMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
+      table_->setPlayerWager(wager_amount);
+      state_machine_->transition("DealState");
     }
   }
 

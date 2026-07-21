@@ -1,0 +1,15 @@
+Checks: >
+  -*,
+  misc-include-cleaner,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  performance-*,
+  modernize-use-override,
+  modernize-use-nullptr,
+  readability-braces-around-statements,
+  cppcoreguidelines-slicing,
+  clang-analyzer-*
+
+WarningsAsErrors: ''
+HeaderFilterRegex: 'src/.*'
+FormatStyle: file

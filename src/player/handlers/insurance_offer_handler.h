@@ -2,26 +2,33 @@
 
 #include "message.h"
 #include "message_handler.h"
+#include "message_sender.h"
+#include "player/bank.h"
 #include "player/messages/to_interface/request_insurance_message.h"
+#include "state_machine.h"
+#include <memory>
+#include <string>
 
-class InsuranceOfferHandler : public MessageHandler{
-  public:
-    InsuranceOfferHandler(std::shared_ptr<MessageSender> sender,
-        std::shared_ptr<StateMachine> state_machine,
-        std::shared_ptr<Bank> bank){
-        setName("InsuranceOfferHandler");
-      message_sender_ = sender;
-      state_machine_ = state_machine;
-      bank_ = bank;
-    }
+class InsuranceOfferHandler : public MessageHandler {
+public:
+  InsuranceOfferHandler(const std::shared_ptr<MessageSender> &sender,
+                        const std::shared_ptr<StateMachine> &state_machine,
+                        const std::shared_ptr<Bank> &bank) {
+    message_sender_ = sender;
+    state_machine_ = state_machine;
+    bank_ = bank;
+  }
 
-    void handle(Message msg){
-      RequestInsuranceMessage request_insurance_msg("CLI", "");
-      message_sender_->sendMessage(request_insurance_msg);
-    }
+  std::string getName() const override {
+    return "InsuranceOfferHandler";
+  }
 
-  private:
-    std::shared_ptr<MessageSender> message_sender_;
-    std::shared_ptr<StateMachine> state_machine_;
-    std::shared_ptr<Bank> bank_;
+  void handle(const std::shared_ptr<Message> &msg) override {
+    message_sender_->sendMessage(std::make_shared<RequestInsuranceMessage>("CLI", ""));
+  }
+
+private:
+  std::shared_ptr<MessageSender> message_sender_;
+  std::shared_ptr<StateMachine> state_machine_;
+  std::shared_ptr<Bank> bank_;
 };

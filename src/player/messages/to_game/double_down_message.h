@@ -1,15 +1,17 @@
 #pragma once
 
-#include <string>
 #include "message.h"
+#include "message_kind.h"
+#include <string>
 
-class DoubleDownMessage : public Message{
-  public:
-    DoubleDownMessage(std::string recipient, std::string body){
-      setName("DoubleDownMessage");
-      setRecipient(recipient);
-      setBody(body);
-    }
+class DoubleDownMessage : public Message {
+public:
+  DoubleDownMessage(const std::string &recipient, const std::string &body) {
+    setRecipient(recipient);
+    setBody(body);
+  }
+
+  MessageKind kind() const override {
+    return MessageKind::DoubleDown;
+  }
 };
-
-
