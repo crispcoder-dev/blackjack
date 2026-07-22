@@ -10,6 +10,7 @@ public:
   virtual void setBody(const std::string &body) {
     body_ = body;
   }
+
   virtual std::string getBody() const {
     return body_;
   }
@@ -22,6 +23,7 @@ public:
   }
 
   virtual MessageKind kind() const = 0;
+
   std::string getName() const {
     return messageKindToString(kind());
   }

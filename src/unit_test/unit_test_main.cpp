@@ -26,12 +26,10 @@
 
 // Include logger for logging test results
 #include "bjlogger.h"
-bjlogger::Logger logger("logs/game_test_runtime.log",
-                        bjlogger::LOG_LEVEL::INFO);
+bjlogger::Logger logger("logs/game_test_runtime.log", bjlogger::LOG_LEVEL::INFO);
 
 int main(int argc, char **argv) {
-  logger.LOG(bjlogger::LOG_LEVEL::INFO,
-             "Loading test runner and game tests...");
+  logger.LOG(bjlogger::LOG_LEVEL::INFO, "Loading test runner and game tests...");
 
   // Using a shared single message sender that routes messages between test
   // runner and game.
@@ -138,8 +136,7 @@ int main(int argc, char **argv) {
   test_runner->executeTest();
 
   // Blackjack with push test
-  std::shared_ptr<Test> blackjack_push_test =
-      std::make_shared<BlackjackPushTest>();
+  std::shared_ptr<Test> blackjack_push_test = std::make_shared<BlackjackPushTest>();
   test_runner->setTest(blackjack_push_test);
   test_runner->executeTest();
 

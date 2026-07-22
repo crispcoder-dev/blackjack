@@ -1,8 +1,10 @@
 #pragma once
 
+#include "stdint.h"
 #include <string>
 
-enum class MessageKind {
+enum class MessageKind : uint8_t {
+  Null,
   // CLI
   Quit,
   Restart,
@@ -49,6 +51,7 @@ enum class MessageKind {
 
 inline std::string messageKindToString(MessageKind kind) {
   switch (kind) {
+    case MessageKind::Null: return "NullMessage";
     case MessageKind::Quit: return "QuitMessage";
     case MessageKind::Restart: return "RestartMessage";
     case MessageKind::CashIn: return "CashInMessage";
@@ -88,6 +91,6 @@ inline std::string messageKindToString(MessageKind kind) {
     case MessageKind::RoundCompleted: return "RoundCompletedMessage";
     case MessageKind::TableData: return "TableDataMessage";
     case MessageKind::WagerResponse: return "WagerResponseMessage";
+    default: return "UnknownMessage";
   }
-  return "Unknown";
 }

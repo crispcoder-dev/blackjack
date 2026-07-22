@@ -46,8 +46,8 @@ public:
     addResponseMessage(std::make_shared<RoundCompletedMessage>("Player", ""));
   }
 
-  void setup(std::shared_ptr<MessageSender> msg_sender,
-             std::shared_ptr<MessageReceiver> game_msg_receiver) {
+  void setup(const std::shared_ptr<MessageSender> &msg_sender,
+             const std::shared_ptr<MessageReceiver> &game_msg_receiver) override {
     game_ = std::make_shared<Game>(msg_sender, game_msg_receiver);
     deck_ = std::make_shared<BlackjackWinTestDeck>();
     game_->getTable()->setDeck(deck_);

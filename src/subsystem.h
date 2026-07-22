@@ -32,7 +32,7 @@ public:
     msg_sender_->sendMessage(msg);
   }
 
-  void receiveMessage(const std::shared_ptr<Message> &msg) {
+  virtual void receiveMessage(const std::shared_ptr<Message> &msg) {
     msg_receiver_->receiveMessage(msg);
   }
 

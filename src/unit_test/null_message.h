@@ -1,12 +1,17 @@
 #pragma once
 
 #include "message.h"
+#include "message_kind.h"
+#include <string>
 
 class NullMessage : public Message {
 public:
-  NullMessage(std::string recipient, std::string body) {
-    setName("NullMessage");
+  NullMessage(const std::string &recipient, const std::string &body) {
     setRecipient(recipient);
     setBody(body);
+  }
+
+  MessageKind kind() const override {
+    return MessageKind::Null;
   }
 };
