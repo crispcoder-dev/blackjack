@@ -1,12 +1,46 @@
 #pragma once
+
+#include "bjlogger.h"
 #include "card.h"
+#include <algorithm>
+#include <cassert>
 #include <memory>
+#include <random>
+#include <vector>
 
 class Deck {
 public:
+  Deck() : max_size_(0) {}
+  virtual ~Deck() {}
+
   virtual void reset() = 0;
-  virtual std::shared_ptr<Card> drawCard(bool face_up) = 0;
-  virtual int getCardsRemaining() = 0;
-  virtual int getMaxSize() = 0;
-  virtual void shuffle() = 0;
+
+  virtual std::shared_ptr<Card> drawCard(bool face_up) {
+    if (cards_.empty()) {
+      logger.LOG(bjlogger::LOG_LEVEL::ERROR, "Deck: attempted to draw from an empty deck");
+    }
+    assert(!cards_.empty() && "Deck: attempted to draw from an empty deck");
+
+    std::shared_ptr<Card> card = cards_[0];
+    card->setFaceUp(face_up);
+    cards_.erase(cards_.begin());
+    return card;
+  }
+
+  virtual uint32_t getCardsRemaining() {
+    return cards_.size();
+  }
+
+  virtual int getMaxSize() {
+    return max_size_;
+  }
+
+  virtual void shuffle() {
+    static std::mt19937 rng(std::random_device{}());
+    std::shuffle(cards_.begin(), cards_.end(), rng);
+  }
+
+protected:
+  std::vector<std::shared_ptr<Card>> cards_;
+  int max_size_;
 };

@@ -12,12 +12,11 @@ public:
   NegativeWagerTest() {
     setName("NegativeWagerTest");
     addMessage(std::make_shared<WagerMessage>("Game", "-100"));
-    addResponseMessage(
-        std::make_shared<WagerResponseMessage>("Player", "Rejected"));
+    addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Rejected"));
   }
 
-  void setup(std::shared_ptr<MessageSender> msg_sender,
-             std::shared_ptr<MessageReceiver> game_msg_receiver) {
+  void setup(const std::shared_ptr<MessageSender> &msg_sender,
+             const std::shared_ptr<MessageReceiver> &game_msg_receiver) override {
     game_ = std::make_shared<Game>(msg_sender, game_msg_receiver);
     deck_ = std::make_shared<TestDeck>();
     game_->getTable()->setDeck(deck_);
@@ -27,5 +26,4 @@ public:
 private:
   std::shared_ptr<Deck> deck_;
   std::shared_ptr<Game> game_;
-  std::shared_ptr<MessageSender> msg_sender_;
 };
