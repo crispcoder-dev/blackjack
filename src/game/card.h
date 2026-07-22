@@ -3,9 +3,14 @@
 #include <cstdint>
 #include <string>
 
-enum Suit : std::uint8_t { Hearts = 1, Spades = 2, Clubs = 3, Diamonds = 4 };
+enum class Suit : uint8_t {
+  Hearts = 1,
+  Spades = 2,
+  Clubs = 3,
+  Diamonds = 4
+};
 
-enum Rank : std::uint8_t {
+enum class Rank : uint8_t {
   Ace = 1,
   Two = 2,
   Three = 3,
@@ -35,96 +40,75 @@ public:
     face_up_ = true;
   }
 
-  std::string getSuitString() {
+  std::string getSuitString() const {
     switch (suit_) {
-    case 1:
-      return "Hearts";
-    case 2:
-      return "Spades";
-    case 3:
-      return "Clubs";
-    case 4:
-      return "Diamonds";
-    default:
-      return "";
+      case Suit::Hearts: return "Hearts";
+      case Suit::Spades: return "Spades";
+      case Suit::Clubs: return "Clubs";
+      case Suit::Diamonds: return "Diamonds";
+      default: return "";
     }
   }
 
-  std::string getRankString() {
+  std::string getRankString() const {
     switch (rank_) {
-    case 1:
-      return "Ace";
-    case 2:
-      return "Two";
-    case 3:
-      return "Three";
-    case 4:
-      return "Four";
-    case 5:
-      return "Five";
-    case 6:
-      return "Six";
-    case 7:
-      return "Seven";
-    case 8:
-      return "Eight";
-    case 9:
-      return "Nine";
-    case 10:
-      return "Ten";
-    case 11:
-      return "Jack";
-    case 12:
-      return "Queen";
-    case 13:
-      return "King";
-    default:
-      return "";
+      case Rank::Ace: return "Ace";
+      case Rank::Two: return "Two";
+      case Rank::Three: return "Three";
+      case Rank::Four: return "Four";
+      case Rank::Five: return "Five";
+      case Rank::Six: return "Six";
+      case Rank::Seven: return "Seven";
+      case Rank::Eight: return "Eight";
+      case Rank::Nine: return "Nine";
+      case Rank::Ten: return "Ten";
+      case Rank::Jack: return "Jack";
+      case Rank::King: return "Queen";
+      case Rank::Queen: return "King";
+      default: return "";
     }
   }
 
-  void setRank(Rank r) { rank_ = r; }
+  void setRank(Rank r) {
+    rank_ = r;
+  }
 
-  Rank getRank() { return rank_; }
+  Rank getRank() {
+    return rank_;
+  }
 
-  void setSuit(Suit s) { suit_ = s; }
+  void setSuit(Suit s) {
+    suit_ = s;
+  }
 
-  Suit getSuit() { return suit_; }
+  Suit getSuit() {
+    return suit_;
+  }
 
-  void setFaceUp(bool face_up) { face_up_ = face_up; }
+  void setFaceUp(bool face_up) {
+    face_up_ = face_up;
+  }
 
-  bool isFaceUp() { return face_up_; }
+  bool isFaceUp() {
+    return face_up_;
+  }
 
-  int getValue() {
+  uint8_t getValue() {
     switch (rank_) {
-    case 1:
-      return 1;
-    case 2:
-      return 2;
-    case 3:
-      return 3;
-    case 4:
-      return 4;
-    case 5:
-      return 5;
-    case 6:
-      return 6;
-    case 7:
-      return 7;
-    case 8:
-      return 8;
-    case 9:
-      return 9;
-    case 10:
-      return 10;
-    case 11:
-      return 10;
-    case 12:
-      return 10;
-    case 13:
-      return 10;
-    default:
-      return 0;
+      case Rank::Ace: return 1;
+      case Rank::Two: return 2;
+      case Rank::Three: return 3;
+      case Rank::Four: return 4;
+      case Rank::Five: return 5;
+      case Rank::Six: return 6;
+      case Rank::Seven: return 7;
+      case Rank::Eight: return 8;
+      case Rank::Nine: return 9;
+      case Rank::Ten: return 10;
+      case Rank::Jack: return 10;
+      case Rank::King: return 10;
+      case Rank::Queen: return 10;
+      default: return 0;
     }
   }
 

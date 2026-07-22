@@ -30,8 +30,8 @@
 
 class Player : public Subsystem {
 public:
-  Player(std::shared_ptr<MessageSender> message_sender,
-         std::shared_ptr<MessageReceiver> message_receiver) {
+  Player(const std::shared_ptr<MessageSender> &message_sender,
+         const std::shared_ptr<MessageReceiver> &message_receiver) {
     setName("Player");
     setMessageSender(message_sender);
     setMessageReceiver(message_receiver);
@@ -43,11 +43,9 @@ public:
     wager_control_->setWager(25);
 
     // State Machine
-    std::shared_ptr<StateMachine> state_machine =
-        std::make_shared<StateMachine>();
+    std::shared_ptr<StateMachine> state_machine = std::make_shared<StateMachine>();
     state_machine->setName("Player State Machine");
-    std::shared_ptr<State> player_start_state =
-        std::make_shared<PlayerStartState>();
+    std::shared_ptr<State> player_start_state = std::make_shared<PlayerStartState>();
     std::shared_ptr<State> play_state = std::make_shared<PlayState>();
     state_machine->registerState(player_start_state);
     state_machine->registerState(play_state);
@@ -144,7 +142,7 @@ public:
     dispatcher->registerHandler(MessageKind::PlayerLose, player_lose_handler);
     dispatcher->registerHandler(MessageKind::PlayerBust, player_bust_handler);
     dispatcher->registerHandler(MessageKind::PlayerPush, player_push_handler);
-    dispatcher->registerHandler(MessageKind::PlayerSurrendered, player_surrendered_handler);
+    dispatcher->registerHandler(MessageKind::PlayerSurrender, player_surrendered_handler);
     dispatcher->registerHandler(MessageKind::PlayerBlackjack, player_blackjack_handler);
     dispatcher->registerHandler(MessageKind::InsuranceOffer, insurance_offer_handler);
     dispatcher->registerHandler(MessageKind::Insurance, insurance_handler);

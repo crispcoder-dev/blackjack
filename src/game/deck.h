@@ -4,6 +4,7 @@
 #include "card.h"
 #include <algorithm>
 #include <cassert>
+#include <cstdint>
 #include <memory>
 #include <random>
 #include <vector>
@@ -17,7 +18,7 @@ public:
 
   virtual std::shared_ptr<Card> drawCard(bool face_up) {
     if (cards_.empty()) {
-      logger.LOG(bjlogger::LOG_LEVEL::ERROR, "Deck: attempted to draw from an empty deck");
+      logger.LOG(bjlogger::ERROR, "Deck: attempted to draw from an empty deck");
     }
     assert(!cards_.empty() && "Deck: attempted to draw from an empty deck");
 
@@ -31,7 +32,7 @@ public:
     return cards_.size();
   }
 
-  virtual int getMaxSize() {
+  virtual uint32_t getMaxSize() {
     return max_size_;
   }
 
@@ -42,5 +43,5 @@ public:
 
 protected:
   std::vector<std::shared_ptr<Card>> cards_;
-  int max_size_;
+  uint32_t max_size_;
 };

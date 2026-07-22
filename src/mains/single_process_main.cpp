@@ -13,7 +13,7 @@
 #include "bjlogger.h"
 
 // Make global logger and open log file in logs directory
-bjlogger::Logger logger("logs/blackjack_runtime.log");
+bjlogger::Logger logger("logs/blackjack_runtime.log", bjlogger::LL::ERROR);
 
 int main(int argc, char **argv) {
 

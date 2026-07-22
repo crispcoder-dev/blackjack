@@ -7,6 +7,7 @@
 #include "state_machine.h"
 #include "table.h"
 #include <memory>
+#include <set>
 #include <string>
 
 class PlayerTurnState : public State {
@@ -24,11 +25,16 @@ public:
   }
 
   bool accept(const std::shared_ptr<Message> &msg) override {
-    std::string name = msg->getName();
-    return name == "RestartMessage" || name == "QuitMessage" ||
-           name == "HitMessage" || name == "DoubleDownMessage" ||
-           name == "SplitMessage" || name == "SurrenderMessage" ||
-           name == "StandMessage";
+    static auto accept_list = std::set<MessageKind>{
+      MessageKind::Restart,
+      MessageKind::Quit,
+      MessageKind::Hit,
+      MessageKind::DoubleDown,
+      MessageKind::Split,
+      MessageKind::Surrender,
+      MessageKind::Stand
+    };
+    return accept_list.count(msg->kind()) > 0;
   }
 
   void onEntry() override {

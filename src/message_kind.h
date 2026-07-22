@@ -42,7 +42,7 @@ enum class MessageKind : uint8_t {
   PlayerChoice,
   PlayerLose,
   PlayerPush,
-  PlayerSurrendered,
+  PlayerSurrender,
   PlayerWin,
   RoundCompleted,
   TableData,
@@ -86,7 +86,7 @@ inline std::string messageKindToString(MessageKind kind) {
     case MessageKind::PlayerChoice: return "PlayerChoiceMessage";
     case MessageKind::PlayerLose: return "PlayerLoseMessage";
     case MessageKind::PlayerPush: return "PlayerPushMessage";
-    case MessageKind::PlayerSurrendered: return "PlayerSurrenderMessage";
+    case MessageKind::PlayerSurrender: return "PlayerSurrenderMessage";
     case MessageKind::PlayerWin: return "PlayerWinMessage";
     case MessageKind::RoundCompleted: return "RoundCompletedMessage";
     case MessageKind::TableData: return "TableDataMessage";

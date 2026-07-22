@@ -33,9 +33,8 @@
 
 class Game : public Subsystem {
 public:
-  Game(std::shared_ptr<MessageSender> message_sender,
-       std::shared_ptr<MessageReceiver> message_receiver) {
-    srand(time(nullptr));
+  Game(const std::shared_ptr<MessageSender> &message_sender,
+       const std::shared_ptr<MessageReceiver> &message_receiver) {
     setName("Game");
     setMessageSender(message_sender);
     setMessageReceiver(message_receiver);
@@ -108,8 +107,7 @@ public:
                                                    state_machine, table);
 
     // Dispatcher
-    std::shared_ptr<Dispatcher> dispatcher =
-        std::make_shared<Dispatcher>(state_machine);
+    std::shared_ptr<Dispatcher> dispatcher = std::make_shared<Dispatcher>(state_machine);
     dispatcher->registerHandler(MessageKind::Quit, game_quit_handler);
     dispatcher->registerHandler(MessageKind::Restart, game_restart_handler);
     dispatcher->registerHandler(MessageKind::Wager, wager_handler);

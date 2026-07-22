@@ -5,6 +5,7 @@
 #include "state.h"
 #include "state_machine.h"
 #include <memory>
+#include <set>
 
 class PlayingHandState : public State {
 public:
@@ -19,15 +20,19 @@ public:
   }
 
   bool accept(const std::shared_ptr<Message> &msg) override {
-    std::string name = msg->getName();
-    return name == "QuitMessage" || name == "RestartMessage" ||
-           name == "InsufficientFundsMessage" ||
-           name == "DisplayTableMessage" || name == "DisplayBalanceMessage" ||
-           name == "DisplayHandResultMessage" ||
-           name == "DisplayInsuranceResultMessage" ||
-           name == "RequestInputMessage" ||
-           name == "CLIRoundCompletedMessage" ||
-           name == "RequestInsuranceMessage";
+    auto accept_list = std::set<MessageKind>{
+      MessageKind::Restart,
+      MessageKind::Quit,
+      MessageKind::InsufficientFunds,
+      MessageKind::DisplayTable,
+      MessageKind::DisplayBalance,
+      MessageKind::DisplayHandResult,
+      MessageKind::DisplayInsuranceResult,
+      MessageKind::RequestInput,
+      MessageKind::CLIRoundCompleted,
+      MessageKind::RequestInsurance,
+    };
+    return accept_list.count(msg->kind()) > 0;
   }
 
   void onEntry() override {}

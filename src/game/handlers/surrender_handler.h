@@ -25,7 +25,7 @@ public:
 
   void handle(const std::shared_ptr<Message> &msg) override {
     if (!table_->playerCanSurrender()) {
-      logger.LOG(bjlogger::LOG_LEVEL::ERROR, "Game::SurrenderHandler: surrender not allowed in current state.");
+      logger.LOG(bjlogger::LL::ERROR, "Game::SurrenderHandler: surrender not allowed in current state.");
       state_machine_->transition("PlayerTurnState");
       return;
     }

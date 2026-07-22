@@ -3,6 +3,7 @@
 #include "message.h"
 #include "state.h"
 #include <memory>
+#include <set>
 #include <string>
 
 class PlayerStartState : public State {
@@ -14,14 +15,16 @@ public:
   }
 
   bool accept(const std::shared_ptr<Message> &msg) override {
-    std::string name = msg->getName();
-    return name == "PlayHandMessage" ||
-           name == "CashInMessage" ||
-           name == "ChangeWagerMessage" ||
-           name == "CheckBalanceMessage" ||
-           name == "QuitMessage" ||
-           name == "RestartMessage" ||
-           name == "WagerResponseMessage";
+    auto accept_list = std::set<MessageKind>{
+      MessageKind::Restart,
+      MessageKind::Quit,
+      MessageKind::PlayHand,
+      MessageKind::CashIn,
+      MessageKind::ChangeWager,
+      MessageKind::CheckBalance,
+      MessageKind::WagerResponse,
+    };
+    return accept_list.count(msg->kind()) > 0;
   }
 
   void onEntry() override {}

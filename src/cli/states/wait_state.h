@@ -3,6 +3,7 @@
 #include "message.h"
 #include "state.h"
 #include <memory>
+#include <set>
 #include <string>
 
 class WaitState : public State {
@@ -14,10 +15,14 @@ public:
   }
 
   bool accept(const std::shared_ptr<Message> &msg) override {
-    std::string name = msg->getName();
-    return name == "ChangeWagerResponseMessage" ||
-           name == "CashInResponseMessage" || name == "PlayResponseMessage" ||
-           name == "InputResponseMessage";
+    auto accept_list = std::set<MessageKind>{
+      MessageKind::Restart,
+      MessageKind::Quit,
+      MessageKind::ChangeWagerResponse,
+      MessageKind::CashInResponse,
+      MessageKind::PlayResponse,
+    };
+    return accept_list.count(msg->kind()) > 0;
   }
 
   void onEntry() override {}

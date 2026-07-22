@@ -11,7 +11,7 @@
 #include "game/messages/to_player/player_bust_message.h"
 #include "game/messages/to_player/player_lose_message.h"
 #include "game/messages/to_player/player_push_message.h"
-#include "game/messages/to_player/player_surrendered_message.h"
+#include "game/messages/to_player/player_surrender_message.h"
 #include "game/messages/to_player/player_win_message.h"
 
 #include "game/messages/to_player/round_completed_message.h"
@@ -34,20 +34,20 @@ public:
     table_->resetIndex();
     do {
       if (table_->checkPlayerSurrendered()) {
-        int wager = table_->getPlayerWager();
-        int surrender_payout = (wager / 2);
-        message_sender_->sendMessage(std::make_shared<PlayerSurrenderedMessage>("Player", std::to_string(surrender_payout)));
+        uint32_t wager = table_->getPlayerWager();
+        uint32_t surrender_payout = (wager / 2);
+        message_sender_->sendMessage(std::make_shared<PlayerSurrenderMessage>("Player", std::to_string(surrender_payout)));
       } else if (table_->checkPlayerNatural() && !table_->checkDealerNatural()) {
-        int wager = table_->getPlayerWager();
-        int blackjack_payout = wager + (wager * 3) / 2;
+        uint32_t wager = table_->getPlayerWager();
+        uint32_t blackjack_payout = wager + (wager * 3) / 2;
         message_sender_->sendMessage(std::make_shared<PlayerBlackjackMessage>("Player", std::to_string(blackjack_payout)));
       } else if (table_->checkPlayerWin()) {
-        int wager = table_->getPlayerWager();
-        int payout = wager + wager;
+        uint32_t wager = table_->getPlayerWager();
+        uint32_t payout = wager + wager;
         message_sender_->sendMessage(std::make_shared<PlayerWinMessage>("Player", std::to_string(payout)));
       } else if (table_->checkPlayerPush() || (table_->checkPlayerNatural() && table_->checkDealerNatural())) {
-        int wager = table_->getPlayerWager();
-        int payout = wager;
+        uint32_t wager = table_->getPlayerWager();
+        uint32_t payout = wager;
         message_sender_->sendMessage(std::make_shared<PlayerPushMessage>("Player", std::to_string(payout)));
       } else if (table_->checkPlayerBust()) {
         message_sender_->sendMessage(std::make_shared<PlayerBustMessage>("Player", "0"));

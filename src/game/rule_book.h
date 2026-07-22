@@ -8,46 +8,53 @@ class RuleBook {
 public:
   RuleBook() {}
 
-  bool isSurrendered(std::shared_ptr<Hand> hand) {
+  bool isSurrendered(const std::shared_ptr<Hand> &hand) const {
     return hand->isSurrendered();
   }
 
-  bool is21(std::shared_ptr<Hand> hand) { return getValue(hand) == 21; }
+  bool is21(const std::shared_ptr<Hand> &hand) const {
+    return getValue(hand) == 21;
+  }
 
-  bool isNatural(std::shared_ptr<Hand> hand) {
+  bool isNatural(const std::shared_ptr<Hand> &hand) const {
     return getValue(hand) == 21 && hand->getSize() == 2;
   }
 
-  bool isPush(std::shared_ptr<Hand> hand_a, std::shared_ptr<Hand> hand_b) {
+  bool isPush(const std::shared_ptr<Hand> &hand_a, const std::shared_ptr<Hand> &hand_b) const {
     return !isBust(hand_a) && !isBust(hand_b) &&
            (getValue(hand_a) == getValue(hand_b));
   }
 
-  bool isWin(std::shared_ptr<Hand> hand_a, std::shared_ptr<Hand> hand_b) {
+  bool isWin(const std::shared_ptr<Hand> &hand_a, const std::shared_ptr<Hand> &hand_b) const {
     return (!isBust(hand_a) && isBust(hand_b)) ||
            (!isBust(hand_a) && !isBust(hand_b) &&
             getValue(hand_a) > getValue(hand_b));
   }
 
-  bool isBust(std::shared_ptr<Hand> hand) { return getValue(hand) > 21; }
+  bool isBust(const std::shared_ptr<Hand> &hand) const {
+    return getValue(hand) > 21;
+  }
 
-  bool isTimeToShuffle(std::shared_ptr<Deck> deck) {
-    // TODO: refactor for multi deck shoes.
+  bool isTimeToShuffle(const std::shared_ptr<Deck> &deck) const {
     return deck->getCardsRemaining() < deck->getMaxSize() / 2;
   }
 
   // Dealer turn options
-  bool canDraw(std::shared_ptr<Hand> dealer_hand) {
+  bool canDraw(const std::shared_ptr<Hand> &dealer_hand) const {
     return (getValue(dealer_hand) < 17) ||
            (getValue(dealer_hand) == 17 && !isHardValue(dealer_hand));
   }
 
   // Player Turn option conditions
-  bool canHit(std::shared_ptr<Hand> hand) { return getValue(hand) < 21; }
+  bool canHit(const std::shared_ptr<Hand> &hand) const {
+    return getValue(hand) < 21;
+  }
 
-  bool canStand(std::shared_ptr<Hand> hand) { return true; }
+  bool canStand(const std::shared_ptr<Hand> &hand) const {
+    return true;
+  }
 
-  bool canSplit(std::shared_ptr<Hand> hand) {
+  bool canSplit(const std::shared_ptr<Hand> &hand) const {
     if (hand->getSize() == 2) {
       auto cards = hand->getCards();
       return cards[0]->getValue() == cards[1]->getValue();
@@ -56,28 +63,43 @@ public:
     return false;
   }
 
-  // Can surrender when dealer is showing an ace or a 10 but doesnt have
-  // blackjack.
-  bool canSurrender(std::shared_ptr<Hand> player_hand,
-                    std::shared_ptr<Hand> dealer_hand) {
+  // Can surrender when dealer is showing an ace or a 10 but doesn't have blackjack.
+  bool canSurrender(const std::shared_ptr<Hand> &player_hand,
+                    const std::shared_ptr<Hand> &dealer_hand) const {
     return player_hand->getSize() == 2 && getValue(player_hand) != 21 &&
            (getUpCardValue(dealer_hand) == 11 ||
             getUpCardValue(dealer_hand) == 10) &&
            !is21(dealer_hand);
   }
 
-  bool canInsure(std::shared_ptr<Hand> dealer_hand) {
+  bool canInsure(const std::shared_ptr<Hand> &dealer_hand) const {
     auto cards = dealer_hand->getCards();
-    return !(cards[0]->isFaceUp()) &&
-           (cards[1]->isFaceUp() && cards[1]->getRank() == 1);
+    if (cards.size() != 2) {
+      return false;
+    }
+
+    // First card is face up
+    if (!cards[0]->isFaceUp() && cards[1]->isFaceUp()) {
+      return cards[0]->getRank() == Rank::Ace;
+    }
+
+    // Second card is face up
+    if (cards[0]->isFaceUp() && !cards[1]->isFaceUp()) {
+      return cards[1]->getRank() == Rank::Ace;
+    }
+
+    return false;
   }
 
-  bool canDoubleDown(std::shared_ptr<Hand> hand) {
+  bool canDoubleDown(const std::shared_ptr<Hand> &hand) const {
     return hand->getSize() == 2 && getValue(hand) < 21;
   }
 
-  int getUpCardValue(std::shared_ptr<Hand> dealer_hand) {
-    for (auto c : dealer_hand->getCards()) {
+  /**
+   * Scan hand for first faceUp card and return its value.
+   */
+  uint8_t getUpCardValue(const std::shared_ptr<Hand> &dealer_hand) const {
+    for (const auto &c : dealer_hand->getCards()) {
       if (c->isFaceUp()) {
         return c->getValue();
       }
@@ -85,41 +107,60 @@ public:
     return 0;
   }
 
-  int getValue(std::shared_ptr<Hand> hand) {
-    int sum = 0;
-    int num_hard_aces = 0;
+  /**
+   * Returns the number of aces in a hand.
+   */
+  uint8_t countAces(const std::shared_ptr<Hand> &hand) const {
+    int num_aces = 0;
     auto cards = hand->getCards();
-    for (auto c : cards) {
-      if (c->getRank() == 1) {
-        num_hard_aces++;
+    for (const auto &c : cards) {
+      if (c->getRank() == Rank::Ace) {
+        num_aces++;
       }
+    }
+
+    return num_aces;
+  }
+
+  /**
+   * Returns the raw value of a hand without adding 10 to aces.
+   */
+  uint32_t rawValue(const std::shared_ptr<Hand> &hand) const {
+    uint32_t sum = 0;
+    for (const auto &c : hand->getCards()) {
       sum += c->getValue();
     }
-
-    while (sum + 10 <= 21 && num_hard_aces) {
-      sum += 10;
-      num_hard_aces--;
-    }
-
     return sum;
   }
 
-  bool isHardValue(std::shared_ptr<Hand> hand) {
-    int sum = 0;
-    int num_aces = 0;
-    int num_soft_aces = 0;
-    auto cards = hand->getCards();
-    for (auto c : cards) {
-      if (c->getRank() == 1) {
-        num_aces++;
-      }
-      sum += c->getValue();
+  /**
+   * Calculate the value of the hand.
+   */
+  uint32_t getValue(const std::shared_ptr<Hand> &hand) const {
+    uint32_t num_hard_aces = countAces(hand);
+    uint32_t value = rawValue(hand);
+
+    while (value > 21 && num_hard_aces) {
+      value -= 10;
+      num_hard_aces--;
     }
 
-    while (sum + 10 <= 21 && num_aces) {
-      sum += 10;
-      num_aces--;
-      num_soft_aces++;
+    return value;
+  }
+
+  /**
+   * Returns true if all aces are hard aces.
+   * A hard ace is always value 1.
+   */
+  bool isHardValue(const std::shared_ptr<Hand> &hand) const {
+    uint32_t num_hard_aces = countAces(hand);
+    uint32_t value = rawValue(hand);
+    uint32_t num_soft_aces = 0;
+
+    while (value > 21 && num_soft_aces) {
+      value -= 10;
+      num_soft_aces--;
+      num_hard_aces++;
     }
 
     return num_soft_aces == 0;

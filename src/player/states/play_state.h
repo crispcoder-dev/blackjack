@@ -3,6 +3,7 @@
 #include "message.h"
 #include "state.h"
 #include <memory>
+#include <set>
 #include <string>
 
 class PlayState : public State {
@@ -14,22 +15,24 @@ public:
   }
 
   bool accept(const std::shared_ptr<Message> &msg) override {
-    std::string name = msg->getName();
-    return name == "QuitMessage" ||
-           name == "RestartMessage" ||
-           name == "RoundCompletedMessage" ||
-           name == "PlayerWinMessage" ||
-           name == "PlayerLoseMessage" ||
-           name == "PlayerBustMessage" ||
-           name == "PlayerPushMessage" ||
-           name == "PlayerSurrenderedMessage" ||
-           name == "PlayerBlackjackMessage" ||
-           name == "PlayerChoiceMessage" ||
-           name == "InsuranceOfferMessage" ||
-           name == "InsuranceMessage" ||
-           name == "InsuranceResultMessage" ||
-           name == "InputMessage" ||
-           name == "TableDataMessage";
+    auto accept_list = std::set<MessageKind>{
+      MessageKind::Restart,
+      MessageKind::Quit,
+      MessageKind::RoundCompleted,
+      MessageKind::PlayerWin,
+      MessageKind::PlayerLose,
+      MessageKind::PlayerBust,
+      MessageKind::PlayerPush,
+      MessageKind::PlayerSurrender,
+      MessageKind::PlayerBlackjack,
+      MessageKind::PlayerChoice,
+      MessageKind::InsuranceOffer,
+      MessageKind::Insurance,
+      MessageKind::InsuranceResult,
+      MessageKind::Input,
+      MessageKind::TableData,
+    };
+    return accept_list.count(msg->kind()) > 0;
   }
 
   void onEntry() override {}

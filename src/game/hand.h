@@ -2,6 +2,7 @@
 
 #include "bjlogger.h"
 #include "card.h"
+#include <cassert>
 #include <memory>
 #include <vector>
 
@@ -12,45 +13,59 @@ public:
     surrendered_ = false;
   }
 
-  void receiveCard(std::shared_ptr<Card> card) { cards_.push_back(card); }
-
-  std::shared_ptr<Card> removeCard() {
-    if (cards_.size() > 0) {
-      std::shared_ptr<Card> card = cards_[cards_.size() - 1];
-      cards_.erase(cards_.begin());
-      return card;
-    } else {
-      logger.LOG(bjlogger::LOG_LEVEL::ERROR,
-                 "Removing card from empty hand...");
-      return std::make_shared<Card>();
-    }
+  void receiveCard(const std::shared_ptr<Card> &card) {
+    cards_.push_back(card);
   }
 
-  std::vector<std::shared_ptr<Card>> getCards() { return cards_; }
+  std::shared_ptr<Card> removeCard() {
+    if (cards_.size() < 1) {
+      logger.LOG(bjlogger::ERROR, "Removing card from empty hand...");
+    }
+    assert(!cards_.empty() && "Hand: attempted to remove a card from an empty hand");
+    std::shared_ptr<Card> card = cards_[0];
+    cards_.erase(cards_.begin());
+    return card;
+  }
 
-  void clear() { cards_.clear(); }
+  const std::vector<std::shared_ptr<Card>> &getCards() const {
+    return cards_;
+  }
 
-  void setWager(int amount) { wager_ = amount; }
+  void clear() {
+    cards_.clear();
+  }
 
-  int getWager() { return wager_; }
+  void setWager(uint32_t amount) {
+    wager_ = amount;
+  }
 
-  int getSize() { return cards_.size(); }
+  uint32_t getWager() const {
+    return wager_;
+  }
 
-  bool hasAceUp() {
-    for (auto c : cards_) {
-      if (c->getRank() == 1 && c->isFaceUp()) {
+  uint32_t getSize() const {
+    return cards_.size();
+  }
+
+  bool hasAceUp() const {
+    for (const auto &c : cards_) {
+      if (c->getRank() == Rank::Ace && c->isFaceUp()) {
         return true;
       }
     }
     return false;
   }
 
-  bool isSurrendered() { return surrendered_; }
+  bool isSurrendered() const {
+    return surrendered_;
+  }
 
-  void setSurrendered(bool input) { surrendered_ = input; }
+  void setSurrendered(bool input) {
+    surrendered_ = input;
+  }
 
 private:
   std::vector<std::shared_ptr<Card>> cards_;
-  int wager_;
+  uint32_t wager_;
   bool surrendered_;
 };

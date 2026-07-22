@@ -4,14 +4,14 @@
 #include "message_kind.h"
 #include <string>
 
-class PlayerSurrenderedMessage : public Message {
+class PlayerSurrenderMessage : public Message {
 public:
-  PlayerSurrenderedMessage(const std::string &recipient, const std::string &body) {
+  PlayerSurrenderMessage(const std::string &recipient, const std::string &body) {
     setRecipient(recipient);
     setBody(body);
   }
 
   MessageKind kind() const override {
-    return MessageKind::PlayerSurrendered;
+    return MessageKind::PlayerSurrender;
   }
 };

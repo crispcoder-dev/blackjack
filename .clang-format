@@ -5,3 +5,4 @@ AllowShortCaseLabelsOnASingleLine: true
 AllowShortFunctionsOnASingleLine: Empty
 IndentCaseLabels: true
 ColumnLimit: 0
+Cpp11BracedListStyle: false

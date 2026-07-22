@@ -11,8 +11,8 @@
 #include "cli/messages/to_player/change_wager_message.h"
 #include "cli/messages/to_player/check_balance_message.h"
 #include "cli/messages/to_player/play_hand_message.h"
-
 #include "utils.h"
+#include <set>
 
 class CLIStartState : public State {
 public:
@@ -27,10 +27,14 @@ public:
   }
 
   bool accept(const std::shared_ptr<Message> &msg) override {
-    std::string name = msg->getName();
-    return name == "RestartMessage" || name == "DisplayBalanceMessage" ||
-           name == "DisplayHandResultMessage" || name == "InsufficientFundsMessage" ||
-           name == "QuitMessage";
+    auto accept_list = std::set<MessageKind>{
+      MessageKind::Restart,
+      MessageKind::Quit,
+      MessageKind::InsufficientFunds,
+      MessageKind::DisplayBalance,
+      MessageKind::DisplayHandResult,
+    };
+    return accept_list.count(msg->kind()) > 0;
   }
 
   void onEntry() override {
