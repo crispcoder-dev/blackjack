@@ -1,17 +1,17 @@
 #pragma once
 
-#include "message_sender.h"
-#include "state.h"
-#include "state_machine.h"
-#include <iostream>
-#include <memory>
-
 #include "cli/messages/quit_message.h"
 #include "cli/messages/to_player/cash_in_message.h"
 #include "cli/messages/to_player/change_wager_message.h"
 #include "cli/messages/to_player/check_balance_message.h"
 #include "cli/messages/to_player/play_hand_message.h"
+#include "message_sender.h"
+#include "state.h"
+#include "state_kind.h"
+#include "state_machine.h"
 #include "utils.h"
+#include <iostream>
+#include <memory>
 #include <set>
 
 class CLIStartState : public State {
@@ -22,8 +22,8 @@ public:
     state_machine_ = state_machine;
   }
 
-  std::string getName() const override {
-    return "CLIStartState";
+  StateKind kind() const override {
+    return StateKind::CLIStart;
   }
 
   bool accept(const std::shared_ptr<Message> &msg) override {
@@ -45,7 +45,7 @@ public:
       Utils::receiveInput(input);
       if (input == "play") {
         message_sender_->sendMessage(std::make_shared<PlayHandMessage>("Player", ""));
-        state_machine_->transition("WaitState");
+        state_machine_->transition(StateKind::Wait);
         break;
       } else if (input == "cash in") {
         cashIn();
@@ -65,7 +65,7 @@ public:
       } else if (input == "quit") {
         message_sender_->sendMessage(std::make_shared<QuitMessage>("Player", ""));
         message_sender_->sendMessage(std::make_shared<QuitMessage>("Game", ""));
-        state_machine_->transition("QuitState");
+        state_machine_->transition(StateKind::Wait);
         break;
       } else {
         std::cout << "Invalid option.\n";
@@ -82,7 +82,7 @@ public:
         int amount = std::stoi(input);
         if ((amount >= 25) && (amount <= 10000)) {
           message_sender_->sendMessage(std::make_shared<CashInMessage>("Player", std::to_string(amount)));
-          state_machine_->transition("WaitState");
+          state_machine_->transition(StateKind::Wait);
           break;
 
         } else {
@@ -103,7 +103,7 @@ public:
         int amount = std::stoi(input);
         if ((amount >= 25) && (amount <= 3000)) {
           message_sender_->sendMessage(std::make_shared<ChangeWagerMessage>("Player", std::to_string(amount)));
-          state_machine_->transition("WaitState");
+          state_machine_->transition(StateKind::Wait);
           break;
         } else {
           std::cout << "Invalid amount. Min is 25. Max is 3000.\n";

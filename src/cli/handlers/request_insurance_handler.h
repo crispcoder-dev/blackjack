@@ -27,15 +27,18 @@ public:
       std::cout << "Insurance?: <Yes> <No>\n";
       std::string input = "";
       Utils::receiveInput(input);
+
       if (input == "yes") {
         message_sender_->sendMessage(std::make_shared<InsuranceMessage>("Player", "Accepted"));
-        break;
-      } else if (input == "no") {
-        message_sender_->sendMessage(std::make_shared<InsuranceMessage>("Player", "Rejected"));
-        break;
-      } else {
-        std::cout << "Invalid option\n";
+        return;
       }
+
+      if (input == "no") {
+        message_sender_->sendMessage(std::make_shared<InsuranceMessage>("Player", "Rejected"));
+        return;
+      }
+
+      std::cout << "Invalid option\n";
     }
   }
 

@@ -3,11 +3,11 @@
 #include "message.h"
 #include "message_sender.h"
 #include "state.h"
+#include "state_kind.h"
 #include "state_machine.h"
 #include "table.h"
 #include <memory>
 #include <set>
-#include <string>
 
 class WagerState : public State {
 public:
@@ -19,8 +19,8 @@ public:
     table_ = table;
   }
 
-  std::string getName() const override {
-    return "WagerState";
+  StateKind kind() const override {
+    return StateKind::Wager;
   }
 
   bool accept(const std::shared_ptr<Message> &msg) override {

@@ -3,6 +3,7 @@
 #include "message.h"
 #include "message_handler.h"
 #include "message_sender.h"
+#include "state_kind.h"
 #include "state_machine.h"
 #include <memory>
 #include <string>
@@ -23,7 +24,7 @@ public:
 
   void handle(const std::shared_ptr<Message> &msg) override {
     message_sender_->sendMessage(std::make_shared<PlayHandMessage>("Player", ""));
-    state_machine_->transition("WaitState");
+    state_machine_->transition(StateKind::Wait);
   }
 
 private:

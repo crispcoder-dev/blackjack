@@ -2,16 +2,16 @@
 
 #include "message.h"
 #include "state.h"
+#include "state_kind.h"
 #include <memory>
 #include <set>
-#include <string>
 
 class PlayState : public State {
 public:
   PlayState() {}
 
-  std::string getName() const override {
-    return "PlayState";
+  StateKind kind() const override {
+    return StateKind::Play;
   }
 
   bool accept(const std::shared_ptr<Message> &msg) override {

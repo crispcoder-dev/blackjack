@@ -3,6 +3,7 @@
 #include "message.h"
 #include "message_handler.h"
 #include "message_sender.h"
+#include "state_kind.h"
 #include "state_machine.h"
 #include <iostream>
 #include <memory>
@@ -22,7 +23,7 @@ public:
 
   void handle(const std::shared_ptr<Message> &msg) override {
     std::cout << "Balance is " << msg->getBody() << "\n";
-    state_machine_->transition("CLIStartState");
+    state_machine_->transition(StateKind::CLIStart);
   }
 
 private:

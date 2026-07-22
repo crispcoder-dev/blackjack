@@ -3,6 +3,7 @@
 #include "message.h"
 #include "message_handler.h"
 #include "message_sender.h"
+#include "state_kind.h"
 #include "state_machine.h"
 
 class QuitHandler : public MessageHandler {
@@ -18,7 +19,7 @@ public:
   }
 
   void handle(const std::shared_ptr<Message> &msg) override {
-    state_machine_->transition("QuitState");
+    state_machine_->transition(StateKind::Quit);
   }
 
 private:

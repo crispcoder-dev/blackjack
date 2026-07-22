@@ -4,11 +4,11 @@
 #include "message.h"
 #include "message_sender.h"
 #include "state.h"
+#include "state_kind.h"
 #include "state_machine.h"
 #include "table.h"
 #include <memory>
 #include <set>
-#include <string>
 
 class InsuranceState : public State {
 public:
@@ -20,8 +20,8 @@ public:
     table_ = table;
   }
 
-  std::string getName() const override {
-    return "InsuranceState";
+  StateKind kind() const override {
+    return StateKind::Insurance;
   }
 
   bool accept(const std::shared_ptr<Message> &msg) override {

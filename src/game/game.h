@@ -1,7 +1,5 @@
 #pragma once
 
-#include <ctime>
-
 #include "dispatcher.h"
 #include "message_receiver.h"
 #include "message_sender.h"
@@ -49,7 +47,7 @@ public:
     // State machine
     std::shared_ptr<StateMachine> state_machine =
         std::make_shared<StateMachine>();
-    state_machine->setName("Game State Machine");
+    state_machine->setName("GameStateMachine");
     std::shared_ptr<State> game_start_state =
         std::make_shared<GameStartState>(message_sender, state_machine, table);
     std::shared_ptr<State> insurance_state =
@@ -124,7 +122,7 @@ public:
     table_ = table;
   }
 
-  std::shared_ptr<Table> getTable() {
+  const std::shared_ptr<Table> &getTable() const {
     return table_;
   }
 

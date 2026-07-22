@@ -3,10 +3,10 @@
 #include "message.h"
 #include "message_sender.h"
 #include "state.h"
+#include "state_kind.h"
 #include "state_machine.h"
 #include "table.h"
 #include <set>
-#include <string>
 
 class GameStartState : public State {
 public:
@@ -18,8 +18,8 @@ public:
     table_ = table;
   }
 
-  std::string getName() const override {
-    return "GameStartState";
+  StateKind kind() const override {
+    return StateKind::GameStart;
   }
 
   bool accept(const std::shared_ptr<Message> &msg) override {

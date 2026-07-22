@@ -3,6 +3,7 @@
 #include "message.h"
 #include "message_handler.h"
 #include "message_sender.h"
+#include "state_kind.h"
 #include "state_machine.h"
 #include <memory>
 #include <string>
@@ -21,13 +22,17 @@ public:
 
   void handle(const std::shared_ptr<Message> &msg) override {
     if (msg->getBody() == "Accepted") {
-      state_machine_->transition("PlayingHandState");
-    } else if (msg->getBody() == "Rejected") {
-      std::cout << "Play hand rejected.\n";
-      state_machine_->transition("CLIStartState");
-    } else {
-      logger.LOG(bjlogger::ERROR, "CLI::PlayResponseHandler: received bad message.");
+      state_machine_->transition(StateKind::PlayingHand);
+      return;
     }
+
+    if (msg->getBody() == "Rejected") {
+      std::cout << "Play hand rejected.\n";
+      state_machine_->transition(StateKind::CLIStart);
+      return;
+    }
+
+    logger.LOG(bjlogger::ERROR, "CLI::PlayResponseHandler: received bad message.");
   }
 
 private:

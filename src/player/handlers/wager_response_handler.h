@@ -5,6 +5,7 @@
 #include "message_handler.h"
 #include "message_sender.h"
 #include "player/messages/to_interface/play_response_message.h"
+#include "state_kind.h"
 #include "state_machine.h"
 #include <memory>
 #include <string>
@@ -24,13 +25,13 @@ public:
   void handle(const std::shared_ptr<Message> &msg) override {
     if (msg->getBody() == "Accepted") {
       message_sender_->sendMessage(std::make_shared<PlayResponseMessage>("CLI", "Accepted"));
-      state_machine_->transition("PlayState");
+      state_machine_->transition(StateKind::Play);
       return;
     }
 
     if (msg->getBody() == "Rejected") {
       message_sender_->sendMessage(std::make_shared<PlayResponseMessage>("CLI", "Rejected"));
-      state_machine_->transition("PlayerStartState");
+      state_machine_->transition(StateKind::PlayerStart);
       return;
     }
 

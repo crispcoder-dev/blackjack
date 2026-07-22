@@ -3,10 +3,10 @@
 #include "game/messages/to_player/table_data_message.h"
 #include "message_sender.h"
 #include "state.h"
+#include "state_kind.h"
 #include "state_machine.h"
 #include "table.h"
 #include <memory>
-#include <string>
 
 class DealState : public State {
 public:
@@ -18,8 +18,8 @@ public:
     table_ = table;
   }
 
-  std::string getName() const override {
-    return "DealState";
+  StateKind kind() const override {
+    return StateKind::Deal;
   }
 
   void onEntry() override {
@@ -31,12 +31,16 @@ public:
     message_sender_->sendMessage(std::make_shared<TableDataMessage>("Player", table_->encode()));
 
     if (table_->playerCanInsure()) {
-      state_machine_->transition("InsuranceState");
-    } else if (table_->checkPlayerNatural() || table_->checkDealerNatural()) {
-      state_machine_->transition("DealerTurnState");
-    } else {
-      state_machine_->transition("PlayerTurnState");
+      state_machine_->transition(StateKind::Insurance);
+      return;
     }
+
+    if (table_->checkPlayerNatural() || table_->checkDealerNatural()) {
+      state_machine_->transition(StateKind::DealerTurn);
+      return;
+    }
+
+    state_machine_->transition(StateKind::PlayerTurn);
   }
 
 private:

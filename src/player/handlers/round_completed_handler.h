@@ -4,6 +4,7 @@
 #include "message_handler.h"
 #include "message_sender.h"
 #include "player/messages/to_interface/cli_round_completed_message.h"
+#include "state_kind.h"
 #include "state_machine.h"
 #include <memory>
 #include <string>
@@ -21,7 +22,7 @@ public:
   }
 
   void handle(const std::shared_ptr<Message> &msg) override {
-    state_machine_->transition("PlayerStartState");
+    state_machine_->transition(StateKind::PlayerStart);
     message_sender_->sendMessage(std::make_shared<CLIRoundCompletedMessage>("CLI", ""));
   }
 

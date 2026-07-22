@@ -6,6 +6,7 @@
 #include "message.h"
 #include "message_handler.h"
 #include "message_sender.h"
+#include "state_kind.h"
 #include "state_machine.h"
 #include "table.h"
 #include <memory>
@@ -28,30 +29,37 @@ public:
   void handle(const std::shared_ptr<Message> &msg) override {
     if (!table_->playerCanInsure()) {
       logger.LOG(bjlogger::ERROR, "Game::InsuranceResponseHandler: insurance not allowed in current state.");
-      state_machine_->transition("PlayerTurnState");
+      state_machine_->transition(StateKind::PlayerTurn);
       return;
     }
 
     if (msg->getBody() == "Accepted") {
+
       if (table_->checkDealerNatural()) {
         message_sender_->sendMessage(std::make_shared<InsuranceResultMessage>("Player", "Win"));
         table_->setDealerHoleCardFaceUp();
         message_sender_->sendMessage(std::make_shared<TableDataMessage>("Player", table_->encode()));
-        state_machine_->transition("ShowdownState");
-      } else {
-        message_sender_->sendMessage(std::make_shared<InsuranceResultMessage>("Player", "Lose"));
-        state_machine_->transition("PlayerTurnState");
+        state_machine_->transition(StateKind::Showdown);
+        return;
       }
-    } else if (msg->getBody() == "Rejected") {
+
+      message_sender_->sendMessage(std::make_shared<InsuranceResultMessage>("Player", "Lose"));
+      state_machine_->transition(StateKind::PlayerTurn);
+      return;
+    }
+
+    if (msg->getBody() == "Rejected") {
       if (table_->checkDealerNatural()) {
         message_sender_->sendMessage(std::make_shared<TableDataMessage>("Player", table_->encode()));
-        state_machine_->transition("ShowdownState");
-      } else {
-        state_machine_->transition("PlayerTurnState");
+        state_machine_->transition(StateKind::Showdown);
+        return;
       }
-    } else {
-      logger.LOG(bjlogger::ERROR, "Game::InsuranceResponseHandler: bad message received.");
+
+      state_machine_->transition(StateKind::PlayerTurn);
+      return;
     }
+
+    logger.LOG(bjlogger::ERROR, "Game::InsuranceResponseHandler: bad message received.");
   }
 
 private:

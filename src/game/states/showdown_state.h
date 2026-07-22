@@ -1,20 +1,19 @@
 #pragma once
 
-#include "message_sender.h"
-#include "state.h"
-#include "state_machine.h"
-#include "table.h"
-#include <memory>
-#include <string>
-
 #include "game/messages/to_player/player_blackjack_message.h"
 #include "game/messages/to_player/player_bust_message.h"
 #include "game/messages/to_player/player_lose_message.h"
 #include "game/messages/to_player/player_push_message.h"
 #include "game/messages/to_player/player_surrender_message.h"
 #include "game/messages/to_player/player_win_message.h"
-
 #include "game/messages/to_player/round_completed_message.h"
+#include "message_sender.h"
+#include "state.h"
+#include "state_kind.h"
+#include "state_machine.h"
+#include "table.h"
+#include <memory>
+#include <string>
 
 class ShowdownState : public State {
 public:
@@ -26,8 +25,8 @@ public:
     table_ = table;
   }
 
-  std::string getName() const override {
-    return "ShowdownState";
+  StateKind kind() const override {
+    return StateKind::Showdown;
   }
 
   void onEntry() override {
@@ -57,7 +56,7 @@ public:
     } while (table_->nextHand());
 
     message_sender_->sendMessage(std::make_shared<RoundCompletedMessage>("Player", ""));
-    state_machine_->transition("GameStartState");
+    state_machine_->transition(StateKind::GameStart);
   }
 
 private:

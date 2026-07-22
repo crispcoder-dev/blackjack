@@ -2,14 +2,15 @@
 
 #include "bjlogger.h"
 #include "state.h"
+#include "state_kind.h"
 #include <string>
 
 class QuitState : public State {
 public:
   QuitState() {}
 
-  std::string getName() const override {
-    return "QuitState";
+  StateKind kind() const override {
+    return StateKind::Quit;
   }
 
   void onEntry() override {

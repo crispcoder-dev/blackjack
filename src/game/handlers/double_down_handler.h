@@ -5,6 +5,7 @@
 #include "message.h"
 #include "message_handler.h"
 #include "message_sender.h"
+#include "state_kind.h"
 #include "state_machine.h"
 #include "table.h"
 #include <memory>
@@ -27,7 +28,7 @@ public:
   void handle(const std::shared_ptr<Message> &msg) override {
     if (!table_->playerCanDoubleDown()) {
       logger.LOG(bjlogger::ERROR, "Game::DoubleDownHandler: double down not allowed in current state.");
-      state_machine_->transition("PlayerTurnState");
+      state_machine_->transition(StateKind::PlayerTurn);
       return;
     }
 
@@ -35,19 +36,17 @@ public:
     table_->dealCardToPlayer(true);
     message_sender_->sendMessage(std::make_shared<TableDataMessage>("Player", table_->encode()));
 
-    if (table_->checkPlayerBust() || table_->checkPlayerHas21()) {
-      if (table_->nextHand()) {
-        state_machine_->transition("PlayerTurnState");
-      } else {
-        state_machine_->transition("DealerTurnState");
-      }
-    } else {
-      state_machine_->transition("DealerTurnState");
+    if (table_->nextHand()) {
+      state_machine_->transition(StateKind::PlayerTurn);
+      return;
     }
+
+    state_machine_->transition(StateKind::DealerTurn);
   }
 
 private:
-  std::shared_ptr<MessageSender> message_sender_;
+  std::shared_ptr<MessageSender>
+      message_sender_;
   std::shared_ptr<StateMachine> state_machine_;
   std::shared_ptr<Table> table_;
 };

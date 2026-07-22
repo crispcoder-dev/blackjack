@@ -1,37 +1,53 @@
 #pragma once
 
-#include <map>
-#include <memory>
-
 #include "bjlogger.h"
 #include "state.h"
+#include "state_kind.h"
+#include <cassert>
+#include <map>
+#include <memory>
+#include <string>
 
 class StateMachine {
 public:
   StateMachine() {}
 
-  void setCurrentState(std::shared_ptr<State> state) { current_state_ = state; }
+  void setCurrentState(const std::shared_ptr<State> &state) {
+    current_state_ = state;
+  }
 
-  void transition(std::shared_ptr<State> state) {
-    logger.LOG(bjlogger::INFO, name_ + ": transition to " + state->getName());
+  void transition(StateKind kind) {
+    auto it = states_.find(kind);
+    assert(it != states_.end() && "StateMachine: attempted to transition to unregistered state");
+    transition(it->second);
+  }
+
+  const std::shared_ptr<State> &getCurrentState() const {
+    return current_state_;
+  }
+
+  void registerState(const std::shared_ptr<State> &state) {
+    states_[state->kind()] = state;
+  }
+
+  std::string getName() const {
+    return name_;
+  }
+
+  void setName(const std::string &name) {
+    name_ = name;
+  }
+
+protected:
+  void transition(const std::shared_ptr<State> &state) {
+    assert(state != nullptr && "StateMachine: attempted to transition to a null state");
+    logger.LOG(bjlogger::INFO, name_ + ": state transition to " + state->getName());
     setCurrentState(state);
     state->onEntry();
   }
 
-  void transition(std::string name) { transition(states_[name]); }
-
-  std::shared_ptr<State> getCurrentState() { return current_state_; }
-
-  void registerState(std::shared_ptr<State> state) {
-    states_[state->getName()] = state;
-  }
-
-  std::string getName() { return name_; }
-
-  void setName(std::string name) { name_ = name; }
-
 private:
   std::shared_ptr<State> current_state_;
-  std::map<std::string, std::shared_ptr<State>> states_;
+  std::map<StateKind, std::shared_ptr<State>> states_;
   std::string name_;
 };

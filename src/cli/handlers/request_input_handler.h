@@ -1,7 +1,4 @@
 #pragma once
-#include <iostream>
-#include <sstream>
-#include <vector>
 
 #include "cli/messages/to_player/input_message.h"
 #include "message.h"
@@ -9,6 +6,9 @@
 #include "message_sender.h"
 #include "state_machine.h"
 #include "utils.h"
+#include <iostream>
+#include <sstream>
+#include <vector>
 
 class RequestInputHandler : public MessageHandler {
 public:
@@ -38,27 +38,34 @@ public:
         std::cout << "<" << option << "> ";
       }
       std::cout << "\n";
-
       std::string input = "";
       Utils::receiveInput(input);
       if (input == "hit") {
         message_sender_->sendMessage(std::make_shared<InputMessage>("Player", "Hit"));
         break;
-      } else if (input == "stand") {
+      }
+
+      if (input == "stand") {
         message_sender_->sendMessage(std::make_shared<InputMessage>("Player", "Stand"));
         break;
-      } else if (input == "double down") {
+      }
+
+      if (input == "double down") {
         message_sender_->sendMessage(std::make_shared<InputMessage>("Player", "DoubleDown"));
         break;
-      } else if (input == "split") {
+      }
+
+      if (input == "split") {
         message_sender_->sendMessage(std::make_shared<InputMessage>("Player", "Split"));
         break;
-      } else if (input == "surrender") {
+      }
+
+      if (input == "surrender") {
         message_sender_->sendMessage(std::make_shared<InputMessage>("Player", "Surrender"));
         break;
-      } else {
-        std::cout << "Invalid option\n";
       }
+
+      std::cout << "Invalid option\n";
     }
   }
 

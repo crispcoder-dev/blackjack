@@ -140,8 +140,8 @@ public:
     uint32_t num_hard_aces = countAces(hand);
     uint32_t value = rawValue(hand);
 
-    while (value > 21 && num_hard_aces) {
-      value -= 10;
+    while (value + 10 <= 21 && num_hard_aces) {
+      value += 10;
       num_hard_aces--;
     }
 
@@ -157,10 +157,10 @@ public:
     uint32_t value = rawValue(hand);
     uint32_t num_soft_aces = 0;
 
-    while (value > 21 && num_soft_aces) {
-      value -= 10;
-      num_soft_aces--;
-      num_hard_aces++;
+    while (value + 10 <= 21 && num_soft_aces) {
+      value += 10;
+      num_soft_aces++;
+      num_hard_aces--;
     }
 
     return num_soft_aces == 0;

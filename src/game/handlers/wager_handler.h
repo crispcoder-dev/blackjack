@@ -5,6 +5,7 @@
 #include "message.h"
 #include "message_handler.h"
 #include "message_sender.h"
+#include "state_kind.h"
 #include "state_machine.h"
 #include "table.h"
 #include "utils.h"
@@ -28,22 +29,22 @@ public:
   }
 
   void handle(const std::shared_ptr<Message> &msg) override {
-    state_machine_->transition("WagerState");
+    state_machine_->transition(StateKind::Wager);
     if (!Utils::isInteger(msg->getBody())) {
       logger.LOG(bjlogger::ERROR, "Game::WagerHandler: wager is not an integer");
       message_sender_->sendMessage(std::make_shared<WagerResponseMessage>("Player", "Rejected"));
-      state_machine_->transition("GameStartState");
+      state_machine_->transition(StateKind::GameStart);
       return;
     }
 
     int wager_amount = std::stoi(msg->getBody());
     if (wager_amount < min_wager_ || wager_amount > max_wager_) {
       message_sender_->sendMessage(std::make_shared<WagerResponseMessage>("Player", "Rejected"));
-      state_machine_->transition("GameStartState");
+      state_machine_->transition(StateKind::GameStart);
     } else {
       message_sender_->sendMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
       table_->setPlayerWager(wager_amount);
-      state_machine_->transition("DealState");
+      state_machine_->transition(StateKind::Deal);
     }
   }
 

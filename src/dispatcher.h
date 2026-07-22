@@ -6,7 +6,6 @@
 #include "message_kind.h"
 #include "state_machine.h"
 #include <map>
-#include <string>
 #include <vector>
 
 class Dispatcher {

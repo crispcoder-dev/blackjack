@@ -3,6 +3,7 @@
 #include "game/messages/to_player/table_data_message.h"
 #include "message_sender.h"
 #include "state.h"
+#include "state_kind.h"
 #include "state_machine.h"
 #include "table.h"
 
@@ -16,8 +17,8 @@ public:
     table_ = table;
   }
 
-  std::string getName() const override {
-    return "DealerTurnState";
+  StateKind kind() const override {
+    return StateKind::DealerTurn;
   }
 
   void onEntry() override {
@@ -29,10 +30,8 @@ public:
       }
     }
 
-    TableDataMessage table_data_msg("Player", table_->encode());
     message_sender_->sendMessage(std::make_shared<TableDataMessage>("Player", table_->encode()));
-
-    state_machine_->transition("ShowdownState");
+    state_machine_->transition(StateKind::Showdown);
   }
 
 private:

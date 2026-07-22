@@ -3,6 +3,7 @@
 #include "message.h"
 #include "message_handler.h"
 #include "message_sender.h"
+#include "state_kind.h"
 #include "state_machine.h"
 
 class CashInResponseHandler : public MessageHandler {
@@ -19,14 +20,18 @@ public:
 
   void handle(const std::shared_ptr<Message> &msg) override {
     if (msg->getBody() == "Accepted") {
-      state_machine_->transition("CLIStartState");
-    } else if (msg->getBody() == "Rejected") {
+      state_machine_->transition(StateKind::CLIStart);
+      return;
+    }
+
+    if (msg->getBody() == "Rejected") {
       std::cout << "Error cashing in...\n";
       logger.LOG(bjlogger::ERROR, "Error cashing in...");
-      state_machine_->transition("CLIStartState");
-    } else {
-      logger.LOG(bjlogger::ERROR, "CLI::CashInResponseHandler: received bad message.");
+      state_machine_->transition(StateKind::CLIStart);
+      return;
     }
+
+    logger.LOG(bjlogger::ERROR, "CLI::CashInResponseHandler: received bad message.");
   }
 
 private:

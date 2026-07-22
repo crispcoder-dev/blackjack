@@ -5,6 +5,7 @@
 #include "message.h"
 #include "message_handler.h"
 #include "message_sender.h"
+#include "state_kind.h"
 #include "state_machine.h"
 #include "table.h"
 #include <memory>
@@ -27,13 +28,13 @@ public:
   void handle(const std::shared_ptr<Message> &msg) override {
     if (!table_->playerCanSplit()) {
       logger.LOG(bjlogger::ERROR, "Game::SplitHandler: split not allowed in current state.");
-      state_machine_->transition("PlayerTurnState");
+      state_machine_->transition(StateKind::PlayerTurn);
       return;
     }
 
     table_->splitPlayerHand();
     message_sender_->sendMessage(std::make_shared<TableDataMessage>("Player", table_->encode()));
-    state_machine_->transition("PlayerTurnState");
+    state_machine_->transition(StateKind::PlayerTurn);
   }
 
 private:

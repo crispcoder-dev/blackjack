@@ -3,6 +3,7 @@
 #include "message.h"
 #include "message_sender.h"
 #include "state.h"
+#include "state_kind.h"
 #include "state_machine.h"
 #include <memory>
 #include <set>
@@ -15,8 +16,8 @@ public:
     state_machine_ = state_machine;
   }
 
-  std::string getName() const override {
-    return "PlayingHandState";
+  StateKind kind() const override {
+    return StateKind::PlayingHand;
   }
 
   bool accept(const std::shared_ptr<Message> &msg) override {

@@ -4,6 +4,7 @@
 #include "message.h"
 #include "message_handler.h"
 #include "message_sender.h"
+#include "state_kind.h"
 #include "state_machine.h"
 #include "table.h"
 #include <memory>
@@ -25,17 +26,18 @@ public:
 
   void handle(const std::shared_ptr<Message> &msg) override {
     if (!table_->playerCanSurrender()) {
-      logger.LOG(bjlogger::LL::ERROR, "Game::SurrenderHandler: surrender not allowed in current state.");
-      state_machine_->transition("PlayerTurnState");
+      logger.LOG(bjlogger::ERROR, "Game::SurrenderHandler: surrender not allowed in current state.");
+      state_machine_->transition(StateKind::PlayerTurn);
       return;
     }
 
     table_->surrenderPlayerHand();
     if (table_->nextHand()) {
-      state_machine_->transition("PlayerTurnState");
-    } else {
-      state_machine_->transition("DealerTurnState");
+      state_machine_->transition(StateKind::PlayerTurn);
+      return;
     }
+
+    state_machine_->transition(StateKind::DealerTurn);
   }
 
 private:
