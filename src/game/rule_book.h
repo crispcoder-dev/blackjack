@@ -79,12 +79,12 @@ public:
     }
 
     // First card is face up
-    if (!cards[0]->isFaceUp() && cards[1]->isFaceUp()) {
+    if (cards[0]->isFaceUp() && !cards[1]->isFaceUp()) {
       return cards[0]->getRank() == Rank::Ace;
     }
 
     // Second card is face up
-    if (cards[0]->isFaceUp() && !cards[1]->isFaceUp()) {
+    if (!cards[0]->isFaceUp() && cards[1]->isFaceUp()) {
       return cards[1]->getRank() == Rank::Ace;
     }
 

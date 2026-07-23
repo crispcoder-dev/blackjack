@@ -16,13 +16,13 @@ public:
   }
 
   void sendMessage(const std::shared_ptr<Message> &msg) override {
-    logger.LOG(bjlogger::LL::INFO, "MessageSender::Routing message " + msg->getName() + " to " + msg->getRecipient());
-    logger.LOG(bjlogger::LL::INFO, msg->getBody());
+    logger.LOG(bjlogger::INFO, "MessageSender::Routing message " + msg->getName() + " to " + msg->getRecipient());
+    logger.LOG(bjlogger::DEBUG, "Body: \n" + msg->getBody());
 
     auto it = registry_.find(msg->getRecipient());
     if (it == registry_.end()) {
       logger.LOG(bjlogger::LL::ERROR, "MessageSender:: No receiver for " + msg->getName() + " to " + msg->getRecipient());
-      logger.LOG(bjlogger::LL::ERROR, msg->getBody());
+      logger.LOG(bjlogger::LL::ERROR, "Body: \n" + msg->getBody());
     }
     it->second->receiveMessage(msg);
   }

@@ -45,14 +45,14 @@ public:
    * Increments number of responses received.
    * */
   void receiveMessage(const std::shared_ptr<Message> &received_msg) override {
-    logger.LOG(bjlogger::INFO,
-               "TestRunner::" + test_->getName() + " received message " + received_msg->getName() + "\n" +
-                   received_msg->getBody());
+    logger.LOG(bjlogger::DEBUG, "TestRunner::" + test_->getName() + " received message " + received_msg->getName());
+    logger.LOG(bjlogger::DEBUG, "Body:\n" + received_msg->getBody());
 
     std::shared_ptr<Message> expected_msg = test_->getNextResponse();
     if (received_msg->kind() != expected_msg->kind()) {
-      logger.LOG(bjlogger::ERROR,
-                 "TestRunner::" + test_->getName() + " unexpected message received " + received_msg->getName());
+      logger.LOG(bjlogger::ERROR, "TestRunner::" + test_->getName() + " unexpected message received " +
+                                      received_msg->getName());
+
       failed_ = true;
       return;
     }
@@ -67,8 +67,8 @@ public:
   bool executeTest() {
     failed_ = false;
     message_count_ = 0;
-    logger.LOG(bjlogger::INFO, "#############################################");
-    logger.LOG(bjlogger::INFO, "Begin " + test_->getName());
+    logger.LOG(bjlogger::DEBUG, "#############################################");
+    logger.LOG(bjlogger::DEBUG, "Begin " + test_->getName());
 
     test_->setup(msg_sender_, target_msg_receiver_);
 

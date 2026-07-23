@@ -15,37 +15,41 @@ public:
   void reset() override {
     cards_.clear();
 
+    // P: 16 D: 17
     cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Five));
     cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Seven));
     cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Ace));
     cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Jack));
 
+    // P: 6 D: 16
     cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Two));
-    cards_.push_back(std::make_shared<Card>(Suit::Clubs, Rank::Ace));
+    cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Six));
     cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Four));
     cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Queen));
 
+    // P: 12 D: 18
     cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Six));
     cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Eight));
     cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Nine));
     cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Ten));
 
+    // P: 12 D: 20
     cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Two));
     cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Queen));
+    cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Ten));
     cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::King));
-    cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Ace));
 
     cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Three));
     cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Four));
     cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Five));
-    cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Six));
     cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Seven));
     cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Eight));
     cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Nine));
-    cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Ten));
     cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Jack));
     cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::King));
 
+    cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Ace));
+    cards_.push_back(std::make_shared<Card>(Suit::Clubs, Rank::Ace));
     cards_.push_back(std::make_shared<Card>(Suit::Clubs, Rank::Two));
     cards_.push_back(std::make_shared<Card>(Suit::Clubs, Rank::Three));
     cards_.push_back(std::make_shared<Card>(Suit::Clubs, Rank::Four));
