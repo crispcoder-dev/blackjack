@@ -65,7 +65,7 @@ public:
       } else if (input == "quit") {
         message_sender_->sendMessage(std::make_shared<QuitMessage>("Player", ""));
         message_sender_->sendMessage(std::make_shared<QuitMessage>("Game", ""));
-        state_machine_->transition(StateKind::Wait);
+        state_machine_->transition(StateKind::Quit);
         break;
       } else {
         std::cout << "Invalid option.\n";

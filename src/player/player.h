@@ -32,7 +32,6 @@ class Player : public Subsystem {
 public:
   Player(const std::shared_ptr<MessageSender> &message_sender,
          const std::shared_ptr<MessageReceiver> &message_receiver) {
-    setName("Player");
     setMessageSender(message_sender);
     setMessageReceiver(message_receiver);
     bank_ = std::make_shared<Bank>();
@@ -150,6 +149,10 @@ public:
     dispatcher->registerHandler(MessageKind::RoundCompleted, round_completed_handler);
     dispatcher->registerHandler(MessageKind::WagerResponse, wager_response_handler);
     setDispatcher(dispatcher);
+  }
+
+  const std::string getName() const override {
+    return "Player";
   }
 
 private:

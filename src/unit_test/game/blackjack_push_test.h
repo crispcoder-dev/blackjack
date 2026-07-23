@@ -13,8 +13,6 @@
 class BlackjackPushTest : public Test {
 public:
   BlackjackPushTest() {
-    setName("BlackjackPushTest");
-
     addMessage(std::make_shared<WagerMessage>("Game", "25"));
     addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
     // Second table data message is dealer flipping hole card
@@ -30,6 +28,10 @@ public:
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
     addResponseMessage(std::make_shared<PlayerPushMessage>("Player", ""));
     addResponseMessage(std::make_shared<RoundCompletedMessage>("Player", ""));
+  }
+
+  std::string getName() const override {
+    return "BlackjackPushTest";
   }
 
   void setup(const std::shared_ptr<MessageSender> &msg_sender,

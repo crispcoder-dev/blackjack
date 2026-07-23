@@ -33,7 +33,6 @@ class Game : public Subsystem {
 public:
   Game(const std::shared_ptr<MessageSender> &message_sender,
        const std::shared_ptr<MessageReceiver> &message_receiver) {
-    setName("Game");
     setMessageSender(message_sender);
     setMessageReceiver(message_receiver);
 
@@ -116,6 +115,10 @@ public:
     dispatcher->registerHandler(MessageKind::Surrender, surrender_handler);
     dispatcher->registerHandler(MessageKind::InsuranceResponse, insurance_resp_handler);
     setDispatcher(dispatcher);
+  }
+
+  const std::string getName() const override {
+    return "Game";
   }
 
   void setTable(const std::shared_ptr<Table> &table) {

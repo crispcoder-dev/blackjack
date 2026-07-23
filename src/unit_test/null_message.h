@@ -6,6 +6,7 @@
 
 class NullMessage : public Message {
 public:
+  NullMessage() {}
   NullMessage(const std::string &recipient, const std::string &body) {
     setRecipient(recipient);
     setBody(body);

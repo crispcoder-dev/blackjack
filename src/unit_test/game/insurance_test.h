@@ -14,8 +14,6 @@
 class InsuranceTest : public Test {
 public:
   InsuranceTest() {
-    setName("InsuranceTest");
-
     // Start Hand
     addMessage(std::make_shared<WagerMessage>("Game", "25"));
     addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
@@ -73,6 +71,10 @@ public:
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
     addResponseMessage(std::make_shared<PlayerLoseMessage>("Player", ""));
     addResponseMessage(std::make_shared<RoundCompletedMessage>("Player", ""));
+  }
+
+  std::string getName() const override {
+    return "InsuranceTest";
   }
 
   void setup(const std::shared_ptr<MessageSender> &msg_sender,

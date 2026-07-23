@@ -10,9 +10,12 @@
 class NegativeWagerTest : public Test {
 public:
   NegativeWagerTest() {
-    setName("NegativeWagerTest");
     addMessage(std::make_shared<WagerMessage>("Game", "-100"));
     addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Rejected"));
+  }
+
+  std::string getName() const override {
+    return "NegativeWagerTest";
   }
 
   void setup(const std::shared_ptr<MessageSender> &msg_sender,

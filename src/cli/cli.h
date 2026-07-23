@@ -17,13 +17,17 @@
 #include "cli/states/playing_hand_state.h"
 #include "cli/states/quit_state.h"
 #include "cli/states/wait_state.h"
+#include "message_receiver.h"
+#include "message_sender.h"
+#include "state_kind.h"
+#include "state_machine.h"
 #include "subsystem.h"
+#include <memory>
 
 class CLI : public Subsystem {
 public:
   CLI(const std::shared_ptr<MessageSender> &message_sender,
       const std::shared_ptr<MessageReceiver> &message_receiver) {
-    setName("CLI");
     setMessageSender(message_sender);
     setMessageReceiver(message_receiver);
 
@@ -106,7 +110,11 @@ public:
     setDispatcher(dispatcher);
   }
 
+  const std::string getName() const override {
+    return "CLI";
+  }
+
   bool isQuitState() override {
-    return state_machine_->getCurrentState()->getName() == "QuitState";
+    return state_machine_->getCurrentState()->kind() == StateKind::Quit;
   }
 };

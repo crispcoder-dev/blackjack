@@ -8,9 +8,12 @@
 class ReshuffleDeckTest : public Test {
 public:
   ReshuffleDeckTest() {
-    setName("ReshuffleDeckTest");
     // TODO: Deal cards until reshuffle is called and assert that all 52 cards
     // are unique, and every card is accounted for.
+  }
+
+  std::string getName() const override {
+    return "ReshuffleDeckTest";
   }
 
   void setup(const std::shared_ptr<MessageSender> &msg_sender,

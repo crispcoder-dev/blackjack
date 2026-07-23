@@ -11,11 +11,14 @@
 class MinWagerTest : public Test {
 public:
   MinWagerTest() {
-    setName("MinWagerTest");
     addMessage(std::make_shared<WagerMessage>("Game", "25"));
     addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
     addResponseMessage(std::make_shared<PlayerChoiceMessage>("Player", ""));
+  }
+
+  std::string getName() const override {
+    return "MinWagerTest";
   }
 
   void setup(const std::shared_ptr<MessageSender> &msg_sender,

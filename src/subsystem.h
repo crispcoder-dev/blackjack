@@ -9,7 +9,7 @@
 
 class Subsystem {
 public:
-  Subsystem() {}
+  Subsystem() : max_msgs_per_tick_(100) {}
   virtual ~Subsystem() {}
 
   void setMessageSender(const std::shared_ptr<MessageSender> &msg_sender) {
@@ -42,13 +42,18 @@ public:
     }
   }
 
-  virtual std::string getName() const {
-    return name_;
+  void processAllMessages() {
+    uint32_t count = 0;
+    while (msg_receiver_->hasMessages() && count < max_msgs_per_tick_) {
+      count++;
+      dispatcher_->dispatch(msg_receiver_->getMessage());
+    }
+    if (count >= max_msgs_per_tick_) {
+      logger.LOG(bjlogger::ERROR, "Subsystem " + getName() + " hit max_msgs_per_tick_ cap");
+    }
   }
 
-  void setName(const std::string &name) {
-    name_ = name;
-  }
+  virtual const std::string getName() const = 0;
 
   virtual bool isQuitState() {
     return false;
@@ -58,8 +63,8 @@ protected:
   std::shared_ptr<StateMachine> state_machine_;
   std::shared_ptr<MessageSender> msg_sender_;
   std::shared_ptr<MessageReceiver> msg_receiver_;
+  uint32_t max_msgs_per_tick_;
 
 private:
-  std::string name_;
   std::shared_ptr<Dispatcher> dispatcher_;
 };

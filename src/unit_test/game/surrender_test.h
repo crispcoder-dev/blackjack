@@ -10,8 +10,6 @@
 class SurrenderTest : public Test {
 public:
   SurrenderTest() {
-    setName("SurrenderTest");
-
     addMessage(std::make_shared<WagerMessage>("Game", "25"));
     addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
@@ -38,6 +36,10 @@ public:
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
     addResponseMessage(std::make_shared<PlayerSurrenderMessage>("Player", ""));
     addResponseMessage(std::make_shared<RoundCompletedMessage>("Player", ""));
+  }
+
+  std::string getName() const override {
+    return "SurrenderTest";
   }
 
   void setup(const std::shared_ptr<MessageSender> &msg_sender,

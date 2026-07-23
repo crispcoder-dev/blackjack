@@ -12,7 +12,7 @@
 
 #include "bjlogger.h"
 
-// Make global logger and open log file in logs directory
+// LOGGER
 bjlogger::Logger logger("logs/blackjack_runtime.log", bjlogger::LL::ERROR);
 
 int main(int argc, char **argv) {
@@ -37,18 +37,19 @@ int main(int argc, char **argv) {
   msg_sender->registerReceiver(player_queue);
   msg_sender->registerReceiver(cli_queue);
 
+  // Starts the game
   msg_sender->sendMessage(std::make_shared<RestartMessage>("CLI", ""));
 
-  // Handle queued messages every tick.
   while (true) {
     if (cli->isQuitState()) {
-      player->processMessage();
-      game->processMessage();
+      player->processAllMessages();
+      game->processAllMessages();
       break;
     }
-    player->processMessage();
-    game->processMessage();
-    cli->processMessage();
+
+    player->processAllMessages();
+    game->processAllMessages();
+    cli->processAllMessages();
     std::this_thread::sleep_for(std::chrono::milliseconds(16));
   }
 
