@@ -1,35 +1,20 @@
 #pragma once
 
 #include "card.h"
+#include "game_test.h"
 #include "single_deck.h"
 #include <cmath>
 #include <map>
 #include <memory>
-#include <set>
 #include <utility>
 
-class ShuffleTest {
+class DistributionShuffleTest : public GameTest {
 public:
-  ShuffleTest() {}
-  bool testShuffleIsLossless() {
-    auto deck = std::make_shared<SingleDeck>();
-
-    std::multiset<std::pair<Suit, Rank>> before;
-    for (const auto &c : deck->getCards()) {
-      before.insert({ c->getSuit(), c->getRank() });
-    }
-
-    deck->shuffle();
-
-    std::multiset<std::pair<Suit, Rank>> after;
-    for (const auto &c : deck->getCards()) {
-      after.insert({ c->getSuit(), c->getRank() });
-    }
-
-    return before != after;
+  std::string getName() const override {
+    return "DistributionShuffleTest";
   }
 
-  bool testShuffleDistribution() {
+  bool run() override {
     const int kTrials = 52000; // 1000 expected occurrences per card
     std::map<std::pair<Suit, Rank>, int> position_zero_counts;
 
@@ -45,9 +30,10 @@ public:
 
     for (const auto &entry : position_zero_counts) {
       if (std::abs(entry.second - expected) > tolerance) {
-        return true; // some card is landing here way more/less than expected
+        return false; // some card is landing here way more/less than expected
       }
     }
-    return false;
+
+    return true;
   }
 };

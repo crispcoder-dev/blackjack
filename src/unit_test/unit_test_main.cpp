@@ -1,10 +1,10 @@
-#include "message_queue.h"
-#include "single_process_message_sender.h"
-#include "test_runner.h"
 #include <iostream>
 #include <memory>
 
-// GAME TESTS
+// Game test interfaces
+#include "game_test.h"
+
+// Scripted game tests
 #include "blackjack_push_test.h"
 #include "blackjack_win_test.h"
 #include "bust_test.h"
@@ -24,32 +24,20 @@
 #include "win_test.h"
 #include "zero_wager_test.h"
 
-#include "shuffle_test.h"
+// Reactive game tests
+#include "reshuffle_deck_test.h"
+
+// Deck tests
+#include "distribution_shuffle_test.h"
+#include "lossless_shuffle_test.h"
 
 #include "bjlogger.h"
 bjlogger::Logger logger("logs/game_test_runtime.log", bjlogger::INFO);
 
 int main(int argc, char **argv) {
-  logger.LOG(bjlogger::INFO, "Starting game unit test main...");
 
-  // Using a shared single message sender that routes messages between test runner and game.
-  std::shared_ptr<MessageSender> msg_sender = std::make_shared<SingleProcessMessageSender>();
-
-  std::shared_ptr<MessageReceiver> test_runner_msg_receiver = std::make_shared<MessageQueue>("Player");
-  std::shared_ptr<MessageReceiver> game_msg_receiver = std::make_shared<MessageQueue>("Game");
-  msg_sender->registerReceiver(game_msg_receiver);
-  msg_sender->registerReceiver(test_runner_msg_receiver);
-
-  std::shared_ptr<TestRunner> test_runner = std::make_shared<TestRunner>(
-      msg_sender,
-      test_runner_msg_receiver,
-      game_msg_receiver);
-
-  test_runner->setName("Player");
-
-  logger.LOG(bjlogger::INFO, "-------GAME UNIT TESTS------");
-
-  std::vector<std::shared_ptr<Test>> game_tests{
+  std::vector<std::shared_ptr<GameTest>> all_tests{
+    // Scripted game tests
     std::make_shared<ZeroWagerTest>(),
     std::make_shared<EmptyWagerTest>(),
     std::make_shared<NegativeWagerTest>(),
@@ -68,26 +56,22 @@ int main(int argc, char **argv) {
     std::make_shared<BustTest>(),
     std::make_shared<BlackjackWinTest>(),
     std::make_shared<BlackjackPushTest>(),
+
+    // Reactive game tests
+    std::make_shared<ReshuffleDeckTest>(),
+
+    // Deck tests
+    std::make_shared<DistributionShuffleTest>(),
+    std::make_shared<LosslessShuffleTest>(),
   };
 
+  logger.LOG(bjlogger::INFO, "-------Game Unit Tests-------");
   bool any_failed = false;
-  for (const auto &test : game_tests) {
-    test_runner->setTest(test);
-    if (test_runner->executeTest()) {
-      std::cout << test->getName() + " failed" + "\n";
+  for (const auto &test : all_tests) {
+    if (!test->run()) {
+      std::cout << test->getName() << " failed\n";
       any_failed = true;
     }
-  }
-
-  ShuffleTest shuffle_test;
-
-  if (shuffle_test.testShuffleIsLossless()) {
-    std::cout << "ShuffleIsLosslessTest failed\n";
-    any_failed = true;
-  }
-  if (shuffle_test.testShuffleDistribution()) {
-    std::cout << "ShuffleDistributionTest failed\n";
-    any_failed = true;
   }
 
   return any_failed;

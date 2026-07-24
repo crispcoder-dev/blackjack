@@ -1,26 +1,25 @@
 #pragma once
 
-#include "game.h"
 #include "game/messages/to_player/round_completed_message.h"
 #include "game/messages/to_player/table_data_message.h"
 #include "game/messages/to_player/wager_response_message.h"
 #include "insurance_test_deck.h"
-#include "message_sender.h"
 #include "player/messages/to_game/insurance_response_message.h"
 #include "player/messages/to_game/stand_message.h"
 #include "player/messages/to_game/wager_message.h"
-#include "test.h"
+#include "scripted_game_test.h"
 
-class InsuranceTest : public Test {
+class InsuranceTest : public ScriptedGameTest {
 public:
-  InsuranceTest() {
+  InsuranceTest() : ScriptedGameTest(std::make_shared<InsuranceTestDeck>()) {
     // Start Hand
     addMessage(std::make_shared<WagerMessage>("Game", "25"));
     addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
     addResponseMessage(std::make_shared<InsuranceOfferMessage>("Player", ""));
+    // Insurance bet accepted
     addMessage(std::make_shared<InsuranceResponseMessage>("Game", "Accepted"));
-    // Insurance bet accepted and win
+    // Insurance bet win
     addResponseMessage(std::make_shared<InsuranceResultMessage>("Player", ""));
 
     // Hand lose
@@ -33,8 +32,8 @@ public:
     addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
     addResponseMessage(std::make_shared<InsuranceOfferMessage>("Player", ""));
-    addMessage(std::make_shared<InsuranceResponseMessage>("Game", "Rejected"));
     // Insurance bet rejected
+    addMessage(std::make_shared<InsuranceResponseMessage>("Game", "Rejected"));
 
     // Hand lose
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
@@ -46,8 +45,9 @@ public:
     addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
     addResponseMessage(std::make_shared<InsuranceOfferMessage>("Player", ""));
+    // Insurance bet accepted
     addMessage(std::make_shared<InsuranceResponseMessage>("Game", "Accepted"));
-    // Insurance bet accepted and lose
+    // Insurance bet lose
     addResponseMessage(std::make_shared<InsuranceResultMessage>("Player", ""));
 
     // Hand win
@@ -62,8 +62,8 @@ public:
     addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
     addResponseMessage(std::make_shared<InsuranceOfferMessage>("Player", ""));
-    addMessage(std::make_shared<InsuranceResponseMessage>("Game", "Rejected"));
     // Insurance bet rejected
+    addMessage(std::make_shared<InsuranceResponseMessage>("Game", "Rejected"));
 
     // Hand Lose
     addResponseMessage(std::make_shared<PlayerChoiceMessage>("Player", ""));
@@ -76,16 +76,4 @@ public:
   std::string getName() const override {
     return "InsuranceTest";
   }
-
-  void setup(const std::shared_ptr<MessageSender> &msg_sender,
-             const std::shared_ptr<MessageReceiver> &game_msg_receiver) override {
-    game_ = std::make_shared<Game>(msg_sender, game_msg_receiver);
-    deck_ = std::make_shared<InsuranceTestDeck>();
-    game_->getTable()->setDeck(deck_);
-    setTarget(game_);
-  }
-
-private:
-  std::shared_ptr<Deck> deck_;
-  std::shared_ptr<Game> game_;
 };
