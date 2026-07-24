@@ -63,6 +63,7 @@ target_include_directories(
 
     ${CMAKE_SOURCE_DIR}/src/utils
     ${CMAKE_SOURCE_DIR}/src/unit_test
+    ${CMAKE_SOURCE_DIR}/src/unit_test/deck
     ${CMAKE_SOURCE_DIR}/src/unit_test/game
     ${CMAKE_SOURCE_DIR}/src/unit_test/cli
     ${CMAKE_SOURCE_DIR}/src/unit_test/player

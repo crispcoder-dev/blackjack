@@ -28,17 +28,21 @@ public:
     return card;
   }
 
-  virtual uint32_t getCardsRemaining() {
+  virtual uint32_t getCardsRemaining() const {
     return cards_.size();
   }
 
-  virtual uint32_t getMaxSize() {
+  virtual uint32_t getMaxSize() const {
     return max_size_;
   }
 
   virtual void shuffle() {
     static std::mt19937 rng(std::random_device{}());
     std::shuffle(cards_.begin(), cards_.end(), rng);
+  }
+
+  virtual std::vector<std::shared_ptr<Card>> getCards() const {
+    return cards_;
   }
 
 protected:

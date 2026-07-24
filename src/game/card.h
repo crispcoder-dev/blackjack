@@ -73,7 +73,7 @@ public:
     rank_ = r;
   }
 
-  Rank getRank() {
+  Rank getRank() const {
     return rank_;
   }
 
@@ -81,7 +81,7 @@ public:
     suit_ = s;
   }
 
-  Suit getSuit() {
+  Suit getSuit() const {
     return suit_;
   }
 
@@ -93,7 +93,7 @@ public:
     return face_up_;
   }
 
-  uint8_t getValue() {
+  uint8_t getValue() const {
     switch (rank_) {
       case Rank::Ace: return 1;
       case Rank::Two: return 2;

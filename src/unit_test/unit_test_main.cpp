@@ -24,6 +24,8 @@
 #include "win_test.h"
 #include "zero_wager_test.h"
 
+#include "shuffle_test.h"
+
 #include "bjlogger.h"
 bjlogger::Logger logger("logs/game_test_runtime.log", bjlogger::INFO);
 
@@ -75,6 +77,17 @@ int main(int argc, char **argv) {
       std::cout << test->getName() + " failed" + "\n";
       any_failed = true;
     }
+  }
+
+  ShuffleTest shuffle_test;
+
+  if (shuffle_test.testShuffleIsLossless()) {
+    std::cout << "ShuffleIsLosslessTest failed\n";
+    any_failed = true;
+  }
+  if (shuffle_test.testShuffleDistribution()) {
+    std::cout << "ShuffleDistributionTest failed\n";
+    any_failed = true;
   }
 
   return any_failed;
