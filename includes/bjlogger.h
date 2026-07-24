@@ -28,7 +28,7 @@ public:
   }
 
   Logger(const std::string &filename) {
-    mask_ = LL::INFO;
+    mask_ = ERROR;
     logFile.open(filename.c_str(), std::ios::app);
     if (!logFile.is_open()) {
       std::cout << "Failed to open log file." << std::endl;
@@ -43,7 +43,7 @@ public:
    * Prints message to log file.
    * */
   void LOG(const std::string &msg) {
-    logFile << msg << std::endl;
+    logFile << msg << "\n";
   }
 
   /**
@@ -55,21 +55,20 @@ public:
     if (mask_ >= level) {
       switch (level) {
         case LL::INFO:
-          logFile << "INFO: ";
+          logFile << "INFO: " << msg << "\n";
           break;
         case LL::DEBUG:
-          logFile << "DEBUG: ";
+          logFile << "DEBUG: " << msg << "\n";
           break;
         case LL::WARN:
-          logFile << "WARN: ";
+          logFile << "WARN: " << msg << "\n";
           break;
         case LL::ERROR:
-          logFile << "ERROR: ";
+          logFile << "ERROR: " << msg << std::endl;
           break;
         default: { /* do nothing.*/
         }
       }
-      logFile << msg << std::endl;
     }
   }
 

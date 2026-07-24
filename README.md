@@ -1,7 +1,6 @@
 # Blackjack
 
-This is a blackjack game written in c++ for the linux terminal.
-It is currently playable from the terminal only.
+This is a blackjack game written in c++.
 It was made as a personal project for boot.dev
 
 ## Disclaimer
