@@ -28,6 +28,8 @@ compile="g++ -std=c++11 $src/unit_test/unit_test_main.cpp \
 -I$src \
 -I$src/unit_test \
 -I$src/unit_test/game \
+-I$src/unit_test/player \
+-I$src/unit_test/cli \
 -I$src/cli \
 -I$src/cli/messages \
 -I$src/cli/states \

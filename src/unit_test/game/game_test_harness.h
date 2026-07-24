@@ -10,7 +10,7 @@
 #include <vector>
 
 class GameTestHarness {
-protected:
+public:
   void setupGame(const std::shared_ptr<Deck> &deck) {
     msg_sender_ = std::make_shared<SingleProcessMessageSender>();
     game_msg_receiver_ = std::make_shared<MessageQueue>("Game");

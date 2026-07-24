@@ -3,22 +3,21 @@
 #include <string>
 
 class Connection {
-    public:
-        Connection(std::string name, int sockfd){
-            name_ = name;
-            sockfd_ = sockfd;
-        }
+public:
+  Connection(const std::string &name, int sockfd) {
+    name_ = name;
+    sockfd_ = sockfd;
+  }
 
-        std::string getName(){
-            return name_;
-        }
+  std::string getName() const {
+    return name_;
+  }
 
-        int getSockfd(){
-            return sockfd_;
-        }
+  int getSockfd() const {
+    return sockfd_;
+  }
 
-    private:
-        std::string name_;
-        int sockfd_;
+private:
+  std::string name_;
+  int sockfd_;
 };
-
