@@ -56,7 +56,7 @@ public:
   virtual const std::string getName() const = 0;
 
   virtual bool isQuitState() {
-    return false;
+    return state_machine_->getCurrentState()->kind() == StateKind::Quit;
   }
 
 protected:

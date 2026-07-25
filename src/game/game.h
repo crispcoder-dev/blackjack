@@ -39,7 +39,7 @@ public:
     // Game objects
     std::shared_ptr<Table> table = std::make_shared<Table>();
     std::shared_ptr<Deck> deck = std::make_shared<DoubleDeck>();
-    deck->shuffle();
+    deck->shuffleFisherYatesCSPRNG();
     table->setDeck(deck);
     setTable(table);
 

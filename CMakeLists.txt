@@ -4,67 +4,41 @@ project(Blackjack LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+find_package(OpenSSL REQUIRED)
+
 # Required for clangd/coc
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/logs")
 
-
 set(INCLUDES_DIR ${CMAKE_SOURCE_DIR}/includes)
 
-add_executable(
-    blackjack
-    ${CMAKE_SOURCE_DIR}/src/mains/single_process_main.cpp
-)
+add_executable(bj_single    ${CMAKE_SOURCE_DIR}/src/mains/single_process_main.cpp)
+add_executable(bj_single_unit_tests    ${CMAKE_SOURCE_DIR}/src/unit_test/unit_test_main.cpp)
+add_executable(bj_cli    ${CMAKE_SOURCE_DIR}/src/mains/cli_main.cpp)
+add_executable(bj_game   ${CMAKE_SOURCE_DIR}/src/mains/game_main.cpp)
+add_executable(bj_player ${CMAKE_SOURCE_DIR}/src/mains/player_main.cpp)
 
-target_include_directories(
-    blackjack PRIVATE
+foreach(tgt bj_single bj_single_unit_tests bj_cli bj_game bj_player)
+  target_include_directories(${tgt} PRIVATE
     ${INCLUDES_DIR}
-
     ${CMAKE_SOURCE_DIR}/src
-
+    ${CMAKE_SOURCE_DIR}/src/ipc
     ${CMAKE_SOURCE_DIR}/src/cli
     ${CMAKE_SOURCE_DIR}/src/cli/messages
     ${CMAKE_SOURCE_DIR}/src/cli/states
-
     ${CMAKE_SOURCE_DIR}/src/game
     ${CMAKE_SOURCE_DIR}/src/game/messages
     ${CMAKE_SOURCE_DIR}/src/game/states
-
     ${CMAKE_SOURCE_DIR}/src/player
     ${CMAKE_SOURCE_DIR}/src/player/messages
     ${CMAKE_SOURCE_DIR}/src/player/states
-
-    ${CMAKE_SOURCE_DIR}/src/utils
-)
-
-add_executable(
-    blackjack_unit_tests
-    ${CMAKE_SOURCE_DIR}/src/unit_test/unit_test_main.cpp
-)
-
-target_include_directories(
-    blackjack_unit_tests PRIVATE
-    ${INCLUDES_DIR}
-
-    ${CMAKE_SOURCE_DIR}/src
-
-    ${CMAKE_SOURCE_DIR}/src/cli
-    ${CMAKE_SOURCE_DIR}/src/cli/messages
-    ${CMAKE_SOURCE_DIR}/src/cli/states
-
-    ${CMAKE_SOURCE_DIR}/src/game
-    ${CMAKE_SOURCE_DIR}/src/game/messages
-    ${CMAKE_SOURCE_DIR}/src/game/states
-
-    ${CMAKE_SOURCE_DIR}/src/player
-    ${CMAKE_SOURCE_DIR}/src/player/messages
-    ${CMAKE_SOURCE_DIR}/src/player/states
-
-    ${CMAKE_SOURCE_DIR}/src/utils
     ${CMAKE_SOURCE_DIR}/src/unit_test
-    ${CMAKE_SOURCE_DIR}/src/unit_test/deck
     ${CMAKE_SOURCE_DIR}/src/unit_test/game
-    ${CMAKE_SOURCE_DIR}/src/unit_test/cli
     ${CMAKE_SOURCE_DIR}/src/unit_test/player
-)
+    ${CMAKE_SOURCE_DIR}/src/unit_test/cli
+    ${CMAKE_SOURCE_DIR}/src/utils
+  )
+  target_link_libraries(${tgt} PRIVATE OpenSSL::SSL OpenSSL::Crypto)
+endforeach()
+

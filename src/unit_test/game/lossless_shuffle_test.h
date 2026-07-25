@@ -21,7 +21,7 @@ public:
       before.insert({ c->getSuit(), c->getRank() });
     }
 
-    deck->shuffle();
+    deck->shuffleFisherYatesCSPRNG();
 
     std::multiset<std::pair<Suit, Rank>> after;
     for (const auto &c : deck->getCards()) {

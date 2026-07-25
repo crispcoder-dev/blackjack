@@ -28,6 +28,7 @@
 #include "reshuffle_deck_test.h"
 
 // Deck tests
+#include "chi_squared_shuffle_test.h"
 #include "distribution_shuffle_test.h"
 #include "lossless_shuffle_test.h"
 
@@ -62,6 +63,7 @@ int main(int argc, char **argv) {
 
     // Deck tests
     std::make_shared<DistributionShuffleTest>(),
+    std::make_shared<ChiSquaredPosition0Test>(),
     std::make_shared<LosslessShuffleTest>(),
   };
 

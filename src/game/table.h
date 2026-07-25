@@ -178,7 +178,7 @@ public:
 
   void shuffleDeck() {
     deck_->reset();
-    deck_->shuffle();
+    deck_->shuffleFisherYatesCSPRNG();
   }
 
   void clearHands() {

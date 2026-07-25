@@ -25,6 +25,7 @@
 #include "player/states/play_state.h"
 #include "player/states/player_start_state.h"
 #include "player/wager_control.h"
+#include "quit_state.h"
 #include "subsystem.h"
 #include <memory>
 
@@ -46,8 +47,10 @@ public:
     state_machine->setName("Player State Machine");
     std::shared_ptr<State> player_start_state = std::make_shared<PlayerStartState>();
     std::shared_ptr<State> play_state = std::make_shared<PlayState>();
+    std::shared_ptr<State> quit_state = std::make_shared<QuitState>();
     state_machine->registerState(player_start_state);
     state_machine->registerState(play_state);
+    state_machine->registerState(quit_state);
     state_machine->setCurrentState(player_start_state);
     setStateMachine(state_machine);
 

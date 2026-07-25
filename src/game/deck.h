@@ -2,6 +2,7 @@
 
 #include "bjlogger.h"
 #include "card.h"
+#include "ssl_random.h"
 #include <algorithm>
 #include <cassert>
 #include <cstdint>
@@ -36,9 +37,16 @@ public:
     return max_size_;
   }
 
-  virtual void shuffle() {
+  virtual void shuffleMT19937() {
     static std::mt19937 rng(std::random_device{}());
     std::shuffle(cards_.begin(), cards_.end(), rng);
+  }
+
+  void shuffleFisherYatesCSPRNG() {
+    for (uint32_t i = cards_.size() - 1; i > 0; --i) {
+      uint32_t j = rng_.uniformIndex(i);
+      std::swap(cards_[i], cards_[j]);
+    }
   }
 
   virtual std::vector<std::shared_ptr<Card>> getCards() const {
@@ -48,4 +56,7 @@ public:
 protected:
   std::vector<std::shared_ptr<Card>> cards_;
   uint32_t max_size_;
+
+private:
+  OpenSSLRandom rng_;
 };

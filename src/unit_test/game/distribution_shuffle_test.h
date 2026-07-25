@@ -3,7 +3,6 @@
 #include "card.h"
 #include "game_test.h"
 #include "single_deck.h"
-#include <cmath>
 #include <map>
 #include <memory>
 #include <utility>
@@ -20,13 +19,13 @@ public:
 
     for (int i = 0; i < kTrials; i++) {
       auto deck = std::make_shared<SingleDeck>();
-      deck->shuffle();
+      deck->shuffleFisherYatesCSPRNG();
       auto card = deck->getCards()[0];
       position_zero_counts[{ card->getSuit(), card->getRank() }]++;
     }
 
     double expected = static_cast<double>(kTrials) / 52.0; // 1000
-    double tolerance = expected * 0.25;                    // allow 25% deviation
+    double tolerance = expected * 0.12;                    // allow 12% deviation
 
     for (const auto &entry : position_zero_counts) {
       if (std::abs(entry.second - expected) > tolerance) {

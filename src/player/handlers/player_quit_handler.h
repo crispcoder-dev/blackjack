@@ -21,7 +21,7 @@ public:
   }
 
   void handle(const std::shared_ptr<Message> &msg) override {
-    state_machine_->transition(StateKind::PlayerStart);
+    state_machine_->transition(StateKind::Quit);
   }
 
 private:
