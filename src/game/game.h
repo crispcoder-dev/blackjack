@@ -44,23 +44,15 @@ public:
     setTable(table);
 
     // State machine
-    std::shared_ptr<StateMachine> state_machine =
-        std::make_shared<StateMachine>();
+    std::shared_ptr<StateMachine> state_machine = std::make_shared<StateMachine>();
     state_machine->setName("GameStateMachine");
-    std::shared_ptr<State> game_start_state =
-        std::make_shared<GameStartState>(message_sender, state_machine, table);
-    std::shared_ptr<State> insurance_state =
-        std::make_shared<InsuranceState>(message_sender, state_machine, table);
-    std::shared_ptr<State> wager_state =
-        std::make_shared<WagerState>(message_sender, state_machine, table);
-    std::shared_ptr<State> deal_state =
-        std::make_shared<DealState>(message_sender, state_machine, table);
-    std::shared_ptr<State> player_turn_state =
-        std::make_shared<PlayerTurnState>(message_sender, state_machine, table);
-    std::shared_ptr<State> dealer_turn_state =
-        std::make_shared<DealerTurnState>(message_sender, state_machine, table);
-    std::shared_ptr<State> showdown_state =
-        std::make_shared<ShowdownState>(message_sender, state_machine, table);
+    std::shared_ptr<State> game_start_state = std::make_shared<GameStartState>(message_sender, state_machine, table);
+    std::shared_ptr<State> insurance_state = std::make_shared<InsuranceState>(message_sender, state_machine, table);
+    std::shared_ptr<State> wager_state = std::make_shared<WagerState>(message_sender, state_machine, table);
+    std::shared_ptr<State> deal_state = std::make_shared<DealState>(message_sender, state_machine, table);
+    std::shared_ptr<State> player_turn_state = std::make_shared<PlayerTurnState>(message_sender, state_machine, table);
+    std::shared_ptr<State> dealer_turn_state = std::make_shared<DealerTurnState>(message_sender, state_machine, table);
+    std::shared_ptr<State> showdown_state = std::make_shared<ShowdownState>(message_sender, state_machine, table);
     state_machine->registerState(game_start_state);
     state_machine->registerState(insurance_state);
     state_machine->registerState(wager_state);
@@ -72,36 +64,15 @@ public:
     setStateMachine(state_machine);
 
     // Handlers
-    std::shared_ptr<MessageHandler> wager_handler =
-        std::make_shared<WagerHandler>(message_sender, state_machine, table);
-
-    std::shared_ptr<MessageHandler> hit_handler =
-        std::make_shared<HitHandler>(message_sender, state_machine, table);
-
-    std::shared_ptr<MessageHandler> double_down_handler =
-        std::make_shared<DoubleDownHandler>(message_sender, state_machine,
-                                            table);
-
-    std::shared_ptr<MessageHandler> stand_handler =
-        std::make_shared<StandHandler>(message_sender, state_machine, table);
-
-    std::shared_ptr<MessageHandler> split_handler =
-        std::make_shared<SplitHandler>(message_sender, state_machine, table);
-
-    std::shared_ptr<MessageHandler> surrender_handler =
-        std::make_shared<SurrenderHandler>(message_sender, state_machine,
-                                           table);
-
-    std::shared_ptr<MessageHandler> game_restart_handler =
-        std::make_shared<GameRestartHandler>(message_sender, state_machine,
-                                             table);
-
-    std::shared_ptr<MessageHandler> game_quit_handler =
-        std::make_shared<GameQuitHandler>(message_sender, state_machine, table);
-
-    std::shared_ptr<MessageHandler> insurance_resp_handler =
-        std::make_shared<InsuranceResponseHandler>(message_sender,
-                                                   state_machine, table);
+    std::shared_ptr<MessageHandler> wager_handler = std::make_shared<WagerHandler>(message_sender, state_machine, table);
+    std::shared_ptr<MessageHandler> hit_handler = std::make_shared<HitHandler>(message_sender, state_machine, table);
+    std::shared_ptr<MessageHandler> double_down_handler = std::make_shared<DoubleDownHandler>(message_sender, state_machine, table);
+    std::shared_ptr<MessageHandler> stand_handler = std::make_shared<StandHandler>(message_sender, state_machine, table);
+    std::shared_ptr<MessageHandler> split_handler = std::make_shared<SplitHandler>(message_sender, state_machine, table);
+    std::shared_ptr<MessageHandler> surrender_handler = std::make_shared<SurrenderHandler>(message_sender, state_machine, table);
+    std::shared_ptr<MessageHandler> game_restart_handler = std::make_shared<GameRestartHandler>(message_sender, state_machine, table);
+    std::shared_ptr<MessageHandler> game_quit_handler = std::make_shared<GameQuitHandler>(message_sender, state_machine, table);
+    std::shared_ptr<MessageHandler> insurance_resp_handler = std::make_shared<InsuranceResponseHandler>(message_sender, state_machine, table);
 
     // Dispatcher
     std::shared_ptr<Dispatcher> dispatcher = std::make_shared<Dispatcher>(state_machine);
@@ -119,6 +90,10 @@ public:
 
   const std::string getName() const override {
     return "Game";
+  }
+
+  bool isConnected() override {
+    return false;
   }
 
   void setTable(const std::shared_ptr<Table> &table) {

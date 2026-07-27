@@ -45,7 +45,7 @@ public:
     }
 
     // Copy message bytes from receive buffer to output buffer.
-    payload_out = recv_buffer_.substr(sizeof(uint32_t) + frame_len);
+    payload_out = recv_buffer_.substr(sizeof(uint32_t), frame_len);
 
     // Clear the receive buffer
     recv_buffer_.erase(0, sizeof(uint32_t) + frame_len);

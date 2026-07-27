@@ -1,34 +1,35 @@
+#include "arg_parser.h"
 #include "bjlogger.h"
 #include "config.h"
 #include "game.h"
 #include "game_message_factory.h"
-#include "message_queue.h"
 #include "message_receiver.h"
+#include "multi_process_message_receiver.h"
+#include "multi_process_message_sender.h"
 #include "subsystem.h"
 #include "unix_socket_server.h"
 #include <chrono>
 #include <memory>
 #include <thread>
 
-// Make global logger and open log file in logs directory
-bjlogger::Logger logger(Config::GAME_LOG_PATH, Config::GAME_LOG_LEVEL);
+bjlogger::Logger logger;
 
 int main(int argc, char **argv) {
+  Config::GAME_LOG_LEVEL = Config::ParseLogLevel(GetArg(argc, argv, "--log-level", "INFO"));
+  Config::GAME_LOG_PATH = GetArg(argc, argv, "--log-path", Config::GAME_LOG_PATH);
+  Config::GAME_UNIX_SOCKET_PATH = GetArg(argc, argv, "--socket-path", Config::GAME_UNIX_SOCKET_PATH);
+
+  logger.open(Config::GAME_LOG_PATH, Config::GAME_LOG_LEVEL);
   logger.LOG("Starting Game Process...");
 
-  // Build message factory
   std::shared_ptr<MessageFactory> message_factory = std::make_shared<GameMessageFactory>();
+  std::shared_ptr<UNIXSocketServer> game_server = std::make_shared<UNIXSocketServer>("Game", Config::GAME_UNIX_SOCKET_PATH, message_factory);
+  std::shared_ptr<MessageReceiver> message_receiver = std::make_shared<MultiProcessMessageReceiver>("Game", nullptr, game_server);
+  std::shared_ptr<MultiProcessMessageSender> message_sender = std::make_shared<MultiProcessMessageSender>(nullptr, game_server);
 
-  // Build game server
-  std::shared_ptr<UNIXSocketServer> game_server =
-      std::make_shared<UNIXSocketServer>(Config::GAME_UNIX_SOCKET_PATH, message_factory);
-
-  // Build game subsytem and local message queue
-  std::shared_ptr<MessageReceiver> game_queue = std::make_shared<MessageQueue>("Game");
-  std::shared_ptr<Subsystem> game = std::make_shared<Game>(game_server, game_queue);
-
-  // Register local queue with server
-  game_server->registerReceiver(game_queue);
+  // Register that the player is a client connection.
+  message_sender->registerReceiver("Player", false);
+  std::shared_ptr<Subsystem> game = std::make_shared<Game>(message_sender, message_receiver);
 
   while (true) {
     game_server->pump();

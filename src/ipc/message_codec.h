@@ -14,6 +14,7 @@
 // The 4-byte length prefix is handled by Connection::extractFrame/pump()
 // callers; everything here operates on the payload only.
 
+namespace MessageCodec {
 struct DecodedFrame {
   MessageKind kind;
   std::string recipient;
@@ -49,3 +50,4 @@ inline bool decodeFrame(const std::string &payload, DecodedFrame &out) {
   out.body = payload.substr(2 + recipient_len);
   return true;
 }
+}; // namespace MessageCodec

@@ -45,6 +45,7 @@ public:
   void processAllMessages() {
     uint32_t count = 0;
     while (msg_receiver_->hasMessages() && count < max_msgs_per_tick_) {
+      logger.LOG(bjlogger::INFO, "Subsystem " + getName() + ": Processing a received message...");
       count++;
       dispatcher_->dispatch(msg_receiver_->getMessage());
     }
@@ -57,6 +58,10 @@ public:
 
   virtual bool isQuitState() {
     return state_machine_->getCurrentState()->kind() == StateKind::Quit;
+  }
+
+  virtual bool isConnected() {
+    return msg_sender_->isConnected();
   }
 
 protected:

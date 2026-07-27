@@ -1,45 +1,60 @@
+#include "arg_parser.h"
 #include "bjlogger.h"
 #include "cli.h"
 #include "cli_message_factory.h"
 #include "config.h"
 #include "message_factory.h"
-#include "message_queue.h"
 #include "message_receiver.h"
+#include "multi_process_message_receiver.h"
+#include "multi_process_message_sender.h"
 #include "subsystem.h"
 #include "unix_socket_client.h"
 #include <chrono>
 #include <memory>
 #include <thread>
 
-bjlogger::Logger logger(Config::CLI_LOG_PATH, Config::CLI_LOG_LEVEL);
+bjlogger::Logger logger;
 
 int main(int argc, char **argv) {
+
+  // Args
+  Config::CLI_LOG_LEVEL = Config::ParseLogLevel(GetArg(argc, argv, "--log-level", "INFO"));
+  Config::CLI_LOG_PATH = GetArg(argc, argv, "--log-path", Config::CLI_LOG_PATH);
+  Config::CLI_UNIX_SOCKET_PATH = GetArg(argc, argv, "--socket-path", Config::CLI_UNIX_SOCKET_PATH);
+  Config::PLAYER_UNIX_SOCKET_PATH = GetArg(argc, argv, "--peer-socket-path", Config::PLAYER_UNIX_SOCKET_PATH);
+
+  // Logger
+  logger.open(Config::CLI_LOG_PATH, Config::CLI_LOG_LEVEL);
   logger.LOG("Starting CLI Process...");
 
-  // Build message factory
+  // Build CLI Subsystem
   std::shared_ptr<MessageFactory> message_factory = std::make_shared<CLIMessageFactory>();
-
-  // Create CLI client
   std::shared_ptr<UNIXSocketClient> cli_client = std::make_shared<UNIXSocketClient>("CLI", message_factory);
 
-  // Build CLI subsystem and local message queue
-  std::shared_ptr<MessageReceiver> msg_receiver = std::make_shared<MessageQueue>("CLI");
-  std::shared_ptr<Subsystem> cli = std::make_shared<CLI>(cli_client, msg_receiver);
+  // Message receiver doesn't need server for cli
+  std::shared_ptr<MessageReceiver> msg_receiver = std::make_shared<MultiProcessMessageReceiver>("CLI", cli_client, nullptr);
 
-  // Register local queue with client
-  cli_client->registerReceiver(msg_receiver);
-
-  // CLI connects to Player
-  cli_client->connect(Config::PLAYER_UNIX_SOCKET_PATH);
-
-  // Restart CLI
-  cli_client->sendMessage(std::make_shared<RestartMessage>("CLI", ""));
+  // Message sender doesn't need server for cli
+  std::shared_ptr<MultiProcessMessageSender> msg_sender = std::make_shared<MultiProcessMessageSender>(cli_client, nullptr);
+  msg_sender->registerReceiver("Player", true);
+  std::shared_ptr<Subsystem> cli = std::make_shared<CLI>(msg_sender, msg_receiver);
 
   while (!cli->isQuitState()) {
+    // Reconnect if disconnected before quitting.
+    if (!cli->isConnected()) {
+      cli_client->connect(Config::PLAYER_UNIX_SOCKET_PATH);
+      cli->receiveMessage(std::make_shared<RestartMessage>("CLI", ""));
+      sleep(1);
+    }
+
+    // Pump method reads from client and distributes messages.
     cli_client->pump();
+
+    // Process all received messages this tick.
     cli->processAllMessages();
     std::this_thread::sleep_for(std::chrono::milliseconds(16));
   }
 
+  logger.LOG("Exiting CLI Process...");
   return 0;
 }

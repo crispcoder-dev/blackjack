@@ -1,5 +1,6 @@
 #pragma once
 
+#include "bjlogger.h"
 #include "message.h"
 #include "message_receiver.h"
 #include <memory>
@@ -8,8 +9,11 @@
 
 class MessageQueue : public MessageReceiver {
 public:
-  MessageQueue() {}
+  MessageQueue() {
+    max_size_ = 1000;
+  }
   MessageQueue(const std::string &name) {
+    max_size_ = 1000;
     name_ = name;
   }
 
@@ -20,6 +24,10 @@ public:
   }
 
   void receiveMessage(const std::shared_ptr<Message> &message) override {
+    if (queue_.size() >= max_size_) {
+      logger.LOG(bjlogger::ERROR, "MessageQueue: queue is full!");
+      return;
+    }
     queue_.push(message);
   }
 
@@ -34,4 +42,5 @@ public:
 private:
   std::queue<std::shared_ptr<Message>> queue_;
   std::string name_;
+  uint32_t max_size_;
 };

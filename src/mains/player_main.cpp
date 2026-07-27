@@ -1,8 +1,10 @@
+#include "arg_parser.h"
 #include "bjlogger.h"
 #include "config.h"
 #include "message_factory.h"
-#include "message_queue.h"
 #include "message_receiver.h"
+#include "multi_process_message_receiver.h"
+#include "multi_process_message_sender.h"
 #include "player.h"
 #include "player_message_factory.h"
 #include "subsystem.h"
@@ -12,41 +14,50 @@
 #include <memory>
 #include <thread>
 
-bjlogger::Logger logger(Config::PLAYER_LOG_PATH, Config::PLAYER_LOG_LEVEL);
+bjlogger::Logger logger;
 
 int main(int argc, char **argv) {
+
+  // Args
+  Config::PLAYER_LOG_LEVEL =
+      Config::ParseLogLevel(GetArg(argc, argv, "--log-level", "INFO"));
+  Config::PLAYER_LOG_PATH =
+      GetArg(argc, argv, "--log-path", Config::PLAYER_LOG_PATH);
+  Config::PLAYER_UNIX_SOCKET_PATH =
+      GetArg(argc, argv, "--socket-path", Config::PLAYER_UNIX_SOCKET_PATH);
+  Config::GAME_UNIX_SOCKET_PATH =
+      GetArg(argc, argv, "--peer-socket-path", Config::GAME_UNIX_SOCKET_PATH);
+
+  // Logger
+  logger.open(Config::PLAYER_LOG_PATH, Config::PLAYER_LOG_LEVEL);
   logger.LOG("Starting Player Process...");
 
-  // Build message factory
+  // Build player subsystem
   std::shared_ptr<MessageFactory> message_factory = std::make_shared<PlayerMessageFactory>();
-
-  // Create Player server
-  std::shared_ptr<UNIXSocketServer> player_server =
-      std::make_shared<UNIXSocketServer>(Config::PLAYER_UNIX_SOCKET_PATH, message_factory);
-
-  // Create Player client
-  std::shared_ptr<UNIXSocketClient> player_client =
-      std::make_shared<UNIXSocketClient>("Player", message_factory);
-
-  // Build Player subsystem and local message queue
-  std::shared_ptr<MessageReceiver> player_queue = std::make_shared<MessageQueue>("Player");
-  std::shared_ptr<Subsystem> player = std::make_shared<Player>(player_client, player_queue);
-
-  // Register local queue with client
-  player_client->registerReceiver(player_queue);
-
-  // Register local queue with server
-  player_server->registerReceiver(player_queue);
-
-  // Player connects to game
-  player_client->connect(Config::GAME_UNIX_SOCKET_PATH);
+  std::shared_ptr<UNIXSocketServer> player_server = std::make_shared<UNIXSocketServer>("Player", Config::PLAYER_UNIX_SOCKET_PATH, message_factory);
+  std::shared_ptr<UNIXSocketClient> player_client = std::make_shared<UNIXSocketClient>("Player", message_factory);
+  std::shared_ptr<MultiProcessMessageSender> message_sender = std::make_shared<MultiProcessMessageSender>(player_client, player_server);
+  message_sender->registerReceiver("CLI", false);
+  message_sender->registerReceiver("Game", true);
+  std::shared_ptr<MessageReceiver> message_receiver = std::make_shared<MultiProcessMessageReceiver>("Player", player_client, player_server);
+  std::shared_ptr<Subsystem> player = std::make_shared<Player>(message_sender, message_receiver);
 
   while (!player->isQuitState()) {
-    player_client->pump();
+    // Reconnect if disconnected before quitting
+    if (!player->isConnected()) {
+      player_client->connect(Config::GAME_UNIX_SOCKET_PATH);
+      sleep(1);
+    }
+
+    // Receive messages and distribute
     player_server->pump();
+    player_client->pump();
+
+    // Process all received messages this tick
     player->processAllMessages();
     std::this_thread::sleep_for(std::chrono::milliseconds(16));
   }
 
+  logger.LOG("Exiting Player Process...");
   return 0;
 }

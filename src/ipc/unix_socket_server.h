@@ -5,10 +5,10 @@
 #include "message.h"
 #include "message_codec.h"
 #include "message_factory.h"
-#include "message_receiver.h"
-#include "message_sender.h"
+#include "message_queue.h"
 #include <arpa/inet.h>
 #include <cassert>
+#include <chrono>
 #include <cstdint>
 #include <cstring>
 #include <fcntl.h>
@@ -22,53 +22,62 @@
 #include <unistd.h>
 #include <vector>
 
-// The server owns the listening socket for one process (e.g. Game) and acts
-// as the routing hub: any client that connects (Player, CLI, ...) can send a
-// message to any other connected client, or to this process itself, by name.
-// Non-blocking throughout - call pump() once per tick, the same way
-// UNIXSocketClient::pump() is called.
-class UNIXSocketServer : public MessageSender {
+class UNIXSocketServer {
 public:
-  UNIXSocketServer(const std::string &address,
+  UNIXSocketServer(const std::string &name,
+                   const std::string &address,
                    const std::shared_ptr<MessageFactory> &message_factory)
-      : address_(address), message_factory_(message_factory) {
+      : name_(name), address_(address), message_factory_(message_factory) {
     assert(address != "" && "address must not be empty");
 
+    queue_ = std::make_shared<MessageQueue>();
+
+    logger.LOG(bjlogger::INFO, "UNIXSocketServer: unlinking " + address_);
     // Unlink address if it is in use from a previous run.
     unlink(address_.c_str());
-
-    if ((listen_sockfd_ = socket(AF_UNIX, SOCK_STREAM, 0)) == -1) {
+    listen_sockfd_ = socket(AF_UNIX, SOCK_STREAM, 0);
+    if (listen_sockfd_ == -1) {
       logger.LOG(bjlogger::ERROR, "UNIXSocketServer: failed to create socket");
       throw std::runtime_error("UNIXSocketServer: failed to create socket");
     }
 
+    logger.LOG(bjlogger::INFO, "UNIXSocketServer: constructing sun path " + address_);
+    // Construct sun_path for use with unix socket
     struct sockaddr_un server_sockaddr;
     memset(&server_sockaddr, 0, sizeof(struct sockaddr_un));
     server_sockaddr.sun_family = AF_UNIX;
     strncpy(server_sockaddr.sun_path, address.c_str(), sizeof(server_sockaddr.sun_path) - 1);
 
+    logger.LOG(bjlogger::INFO, "UNIXSocketServer: binding to socket");
+    // Bind socket to address
     if (bind(listen_sockfd_, (struct sockaddr *)&server_sockaddr, sizeof(struct sockaddr_un)) == -1) {
       close(listen_sockfd_);
       unlink(server_sockaddr.sun_path);
       throw std::runtime_error("UNIXSocketServer: failed to bind socket");
     }
 
+    logger.LOG(bjlogger::INFO, "UNIXSocketServer: listening for connection");
+    // Listen for socket connections
     if (listen(listen_sockfd_, 5) == -1) {
       close(listen_sockfd_);
       unlink(server_sockaddr.sun_path);
       throw std::runtime_error("UNIXSocketServer: failed to listen on socket");
     }
 
-    // Non-blocking so pump() never stalls the caller's tick loop - matters
-    // even here, since a pending connection can still reset before accept()
-    // actually runs.
-    int flags = fcntl(listen_sockfd_, F_GETFL, 0);
-    fcntl(listen_sockfd_, F_SETFL, flags | O_NONBLOCK);
+    logger.LOG(bjlogger::INFO, "UNIXSocketServer: setting nonblocking on listen_sockfd_");
+    // Set listen socket file descriptor to non blocking mode
+    setNonBlocking(listen_sockfd_);
   }
 
-  ~UNIXSocketServer() override {
-    for (const auto &c : registry_) {
+  /**
+   * Destructor clears connections and closes socket and unlinks address.
+   */
+  ~UNIXSocketServer() {
+    for (const auto &c : conn_registry_) {
       close(c.second->getSockfd());
+    }
+    for (const auto &p : pending_) {
+      close(p.first);
     }
 
     if (listen_sockfd_ != -1) {
@@ -77,118 +86,227 @@ public:
     }
   }
 
+  /**
+   * Get unix socket address
+   */
   std::string getAddress() const {
     return address_;
   }
 
-  // Registers a receiver living in this same process (e.g. Game's own
-  // queue). Messages addressed to its name are delivered directly - never
-  // touch a socket.
-  void registerReceiver(std::shared_ptr<MessageReceiver> m) override {
-    local_receivers_[m->getName()] = m;
-  }
-
-  // Sends a message this process constructed locally. Routes to a local
-  // receiver if the recipient is this process itself; otherwise encodes and
-  // writes it to the matching connected client.
-  void sendMessage(const std::shared_ptr<Message> &msg) override {
+  /**
+   * Sends a message this process constructed locally.
+   * Routes to remote receiver only
+   */
+  void sendMessage(const std::shared_ptr<Message> &msg) {
     const std::string &recipient = msg->getRecipient();
-
     logger.LOG(bjlogger::INFO, "UNIXSocketServer: sending " + msg->getName() + " to " + recipient);
-
-    auto local_it = local_receivers_.find(recipient);
-    if (local_it != local_receivers_.end()) {
-      local_it->second->receiveMessage(msg);
-      return;
-    }
-
-    auto remote_it = registry_.find(recipient);
-    if (remote_it == registry_.end()) {
+    auto remote_it = conn_registry_.find(recipient);
+    if (remote_it == conn_registry_.end()) {
       logger.LOG(bjlogger::ERROR, "UNIXSocketServer: no receiver registered for recipient '" + recipient + "'");
       return;
     }
 
-    writeFrame(remote_it->second->getSockfd(), encodeMessage(msg));
+    writeFrame(remote_it->second->getSockfd(), MessageCodec::encodeMessage(msg));
   }
 
-  // Call once per tick. Never blocks: accepts a pending connection if there
-  // is one, then drains and decodes whatever bytes are available on each
-  // connected client, routing every decoded message the same way
-  // sendMessage() routes a locally-constructed one.
+  /**
+   * Called every tick.
+   * Polls the listen socket, every pending (not-yet-identified) connection,
+   * and every registered client connection. Never blocks: a peer that's slow
+   * to send its handshake just stays pending until a later pump() call
+   * completes it, instead of stalling this one.
+   * */
   void pump() {
+    evictStalePendingConnections();
     std::vector<pollfd> poll_fds;
-    std::vector<std::string> names; // parallel to poll_fds; index 0 (listen socket) unused
     poll_fds.push_back({ listen_sockfd_, POLLIN, 0 });
-    names.push_back("");
 
-    for (const auto &kv : registry_) {
+    std::vector<int> pending_fds;
+    for (const auto &kv : pending_) {
+      poll_fds.push_back({ kv.first, POLLIN, 0 });
+      pending_fds.push_back(kv.first);
+    }
+
+    std::vector<std::string> names;
+    for (const auto &kv : conn_registry_) {
       poll_fds.push_back({ kv.second->getSockfd(), POLLIN, 0 });
       names.push_back(kv.first);
     }
 
-    int ready = poll(poll_fds.data(), poll_fds.size(), 0); // 0 timeout: never blocks
+    int ready = poll(poll_fds.data(), poll_fds.size(), 0);
     if (ready <= 0) {
       return;
     }
 
-    if (poll_fds[0].revents & POLLIN) {
+    size_t idx = 0;
+    if (poll_fds[idx].revents & POLLIN) {
       acceptConnection();
     }
+    idx++;
 
-    for (size_t i = 1; i < poll_fds.size(); ++i) {
-      if (poll_fds[i].revents & POLLIN) {
+    for (size_t i = 0; i < pending_fds.size(); i++, idx++) {
+      if (poll_fds[idx].revents & POLLIN) {
+        advanceHandshake(pending_fds[i]);
+      }
+    }
+
+    for (size_t i = 0; i < names.size(); i++, idx++) {
+      if (poll_fds[idx].revents & POLLIN) {
         readFromClient(names[i]);
       }
     }
   }
 
+  /**
+   * Gets a message from the message queue.
+   * This method is destructive.
+   * */
+  std::shared_ptr<Message> getMessage() {
+    return queue_->getMessage();
+  }
+
+  /**
+   * Stores a message in the message queue.
+   */
+  void receiveMessage(const std::shared_ptr<Message> &msg) {
+    queue_->receiveMessage(msg);
+  }
+
+  /**
+   * Checks if queue has messages.
+   */
+  bool hasMessages() const {
+    return queue_->hasMessages();
+  }
+
 private:
+  // A socket that's been accept()-ed but hasn't finished identifying itself
+  // yet. Handshake wire format: [1-byte name length][name bytes].
+  struct PendingHandshake {
+    std::string buffer;
+    std::chrono::steady_clock::time_point accepted_at;
+  };
+
+  static const size_t MAX_HANDSHAKE_BYTES = 256;  // far more than any real name needs
+  static const int HANDSHAKE_TIMEOUT_SECONDS = 5; // evict peers that never finish
+
+  static void setNonBlocking(int fd) {
+    int flags = fcntl(fd, F_GETFL, 0);
+    fcntl(fd, F_SETFL, flags | O_NONBLOCK);
+  }
+
+  /**
+   * Accepts every pending connection currently waiting in the backlog.
+   * Never reads from them here - just marks each one pending until its
+   * handshake bytes actually arrive, so a slow or silent peer can never
+   * block this or any other connection.
+   */
   void acceptConnection() {
-    int client_sockfd = accept(listen_sockfd_, nullptr, nullptr);
-    if (client_sockfd == -1) {
-      logger.LOG(bjlogger::ERROR, "UNIXSocketServer: accept failed");
+    while (true) {
+      int client_sockfd = accept(listen_sockfd_, nullptr, nullptr);
+      if (client_sockfd == -1) {
+        break; // no more pending connections right now
+      }
+
+      setNonBlocking(client_sockfd);
+      pending_[client_sockfd] = PendingHandshake{ "", std::chrono::steady_clock::now() };
+    }
+  }
+
+  /**
+   * Reads whatever handshake bytes are currently available for one pending
+   * socket. Promotes it to conn_registry_ once a full name has arrived,
+   * however many pump() calls that takes. Any bytes received past the
+   * handshake (e.g. a message sent immediately after connecting) are
+   * preserved into the new connection's own buffer, not discarded.
+   */
+  void advanceHandshake(int fd) {
+    logger.LOG(bjlogger::INFO, "UNIXSocketServer: performing handshake");
+    auto it = pending_.find(fd);
+    if (it == pending_.end()) {
       return;
     }
 
-    // Handshake: the client sends its own name right after connecting.
-    uint8_t name_len;
-    if (read(client_sockfd, &name_len, sizeof(name_len)) <= 0) {
-      logger.LOG(bjlogger::ERROR, "UNIXSocketServer: failed to read client identification");
-      close(client_sockfd);
-      return;
-    }
-
-    std::string name;
-    char buf[256];
-    while (name.size() < name_len) {
-      long n = read(client_sockfd, buf, name_len - name.size());
-      if (n <= 0) {
-        logger.LOG(bjlogger::ERROR, "UNIXSocketServer: failed to read client identification");
-        close(client_sockfd);
+    char buf[64];
+    while (true) {
+      ssize_t n = read(fd, buf, sizeof(buf));
+      if (n > 0) {
+        it->second.buffer.append(buf, n);
+        continue;
+      }
+      if (n == 0) {
+        logger.LOG(bjlogger::ERROR, "UNIXSocketServer: connection closed during handshake");
+        close(fd);
+        pending_.erase(it);
         return;
       }
-      name.append(buf, n);
+      break; // no more data right now
     }
 
-    if (!(name == "Player" || name == "Game" || name == "CLI" || name == "GUI")) {
-      logger.LOG(bjlogger::ERROR, "UNIXSocketServer: bad client name '" + name + "', connection rejected");
-      close(client_sockfd);
+    if (it->second.buffer.size() > MAX_HANDSHAKE_BYTES) {
+      logger.LOG(bjlogger::ERROR, "UNIXSocketServer: handshake exceeded max size, rejecting");
+      close(fd);
+      pending_.erase(it);
       return;
     }
 
-    std::shared_ptr<Connection> conn = std::make_shared<Connection>(name, client_sockfd);
-    conn->setNonBlocking();
-    registry_[name] = conn;
+    const std::string &buffer = it->second.buffer;
+    if (buffer.size() < 1) {
+      return; // haven't even received the length byte yet
+    }
+
+    uint8_t name_len = (uint8_t)buffer[0];
+    if (buffer.size() < (size_t)(1 + name_len)) {
+      return; // length known, name isn't fully here yet
+    }
+
+    std::string name = buffer.substr(1, name_len);
+    std::string leftover = buffer.substr(1 + name_len);
+    pending_.erase(it);
+
+    // Verify client name
+    if (!(name == "Player" || name == "Game" || name == "CLI" || name == "GUI")) {
+      logger.LOG(bjlogger::ERROR, "UNIXSocketServer: bad client name '" + name + "', connection rejected");
+      close(fd);
+      return;
+    }
+
+    std::shared_ptr<Connection> conn = std::make_shared<Connection>(name, fd);
+    if (!leftover.empty()) {
+      conn->appendToBuffer(leftover.data(), leftover.size());
+    }
+    conn_registry_[name] = conn;
 
     logger.LOG(bjlogger::INFO, "UNIXSocketServer: " + name + " connected");
   }
 
+  /**
+   * Evicts any pending connection that never finished its handshake within
+   * HANDSHAKE_TIMEOUT_SECONDS, so a stalled or malicious peer can't hold a
+   * slot forever.
+   */
+  void evictStalePendingConnections() {
+    auto now = std::chrono::steady_clock::now();
+    for (auto it = pending_.begin(); it != pending_.end();) {
+      auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(now - it->second.accepted_at).count();
+      if (elapsed >= HANDSHAKE_TIMEOUT_SECONDS) {
+        logger.LOG(bjlogger::ERROR, "UNIXSocketServer: evicting connection, handshake never completed");
+        close(it->first);
+        it = pending_.erase(it);
+      } else {
+        ++it;
+      }
+    }
+  }
+
   void readFromClient(const std::string &name) {
-    auto it = registry_.find(name);
-    if (it == registry_.end()) {
-      return; // connection may already have been dropped earlier this same pump()
+    // Find client connection, stop reading if not found
+    auto it = conn_registry_.find(name);
+    if (it == conn_registry_.end()) {
+      return;
     }
 
+    // Read until no bytes received
     std::shared_ptr<Connection> conn = it->second;
     char buffer[4096];
     while (true) {
@@ -200,51 +318,46 @@ private:
       if (n == 0) {
         logger.LOG(bjlogger::ERROR, "UNIXSocketServer: " + name + " closed connection");
         close(conn->getSockfd());
-        registry_.erase(it);
+        conn_registry_.erase(it);
         return;
       }
-      break; // EAGAIN/EWOULDBLOCK: no more data right now
+      break;
     }
 
+    // Extract, decode, and deliver all received frames to the local queue.
+    // A malformed or misaddressed frame is logged and skipped - it must not
+    // stop the remaining, valid frames already sitting in the buffer from
+    // being processed this same tick.
     std::string payload;
     while (conn->extractFrame(payload)) {
-      routeIncoming(payload);
-    }
-  }
+      MessageCodec::DecodedFrame frame;
+      if (!decodeFrame(payload, frame)) {
+        logger.LOG(bjlogger::ERROR, "UNIXSocketServer: malformed frame, dropping");
+        continue;
+      }
 
-  // A frame received from one client, destined for either a local receiver
-  // or another connected client.
-  void routeIncoming(const std::string &payload) {
-    DecodedFrame frame;
-    if (!decodeFrame(payload, frame)) {
-      logger.LOG(bjlogger::ERROR, "UNIXSocketServer: malformed frame, dropping");
-      return;
-    }
+      if (frame.recipient != name_) {
+        logger.LOG(bjlogger::ERROR, "UNIXSocketServer: msg not addressed to this server");
+        continue;
+      }
 
-    auto local_it = local_receivers_.find(frame.recipient);
-    if (local_it != local_receivers_.end()) {
       std::shared_ptr<Message> msg;
       try {
         msg = message_factory_->create(frame.kind, frame.recipient, frame.body);
       } catch (const std::exception &e) {
         logger.LOG(bjlogger::ERROR, std::string("UNIXSocketServer: ") + e.what());
-        return;
+        continue;
       }
-      local_it->second->receiveMessage(msg);
-      return;
-    }
 
-    auto remote_it = registry_.find(frame.recipient);
-    if (remote_it == registry_.end()) {
-      logger.LOG(bjlogger::ERROR, "UNIXSocketServer: no receiver for recipient '" + frame.recipient + "'");
-      return;
+      receiveMessage(msg);
     }
-
-    // Already correctly framed as received - just forward the same payload.
-    writeFrame(remote_it->second->getSockfd(), payload);
   }
 
+  /**
+   * Sends a frame over the socket.
+   */
   void writeFrame(int sockfd, const std::string &payload) {
+    logger.LOG(bjlogger::INFO, "UNIXSocketServer: writing frame");
     uint32_t len = htonl((uint32_t)payload.size());
     if (write(sockfd, &len, sizeof(len)) == -1 ||
         write(sockfd, payload.data(), payload.size()) == -1) {
@@ -252,9 +365,11 @@ private:
     }
   }
 
+  std::string name_;
   std::string address_;
   int listen_sockfd_ = -1;
+  std::map<int, PendingHandshake> pending_;                          // accepted, not yet identified
+  std::map<std::string, std::shared_ptr<Connection>> conn_registry_; // remote clients, by name
   std::shared_ptr<MessageFactory> message_factory_;
-  std::map<std::string, std::shared_ptr<Connection>> registry_;             // remote clients, by name
-  std::map<std::string, std::shared_ptr<MessageReceiver>> local_receivers_; // in-process receivers, by name
+  std::shared_ptr<MessageQueue> queue_;
 };

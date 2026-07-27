@@ -1,0 +1,257 @@
+#pragma once
+
+#include "bjlogger.h"
+#include "connection.h"
+#include "message.h"
+#include "message_codec.h"
+#include "message_factory.h"
+#include "message_receiver.h"
+#include "message_sender.h"
+#include <arpa/inet.h>
+#include <cassert>
+#include <cstdint>
+#include <cstring>
+#include <fcntl.h>
+#include <map>
+#include <memory>
+#include <poll.h>
+#include <stdexcept>
+#include <string>
+#include <sys/socket.h>
+#include <sys/un.h>
+#include <unistd.h>
+#include <vector>
+
+class UNIXSocketServer : public MessageSender {
+public:
+  UNIXSocketServer(const std::string &address,
+                   const std::shared_ptr<MessageFactory> &message_factory)
+      : address_(address), message_factory_(message_factory) {
+    assert(address != "" && "address must not be empty");
+
+    // Unlink address if it is in use from a previous run.
+    unlink(address_.c_str());
+    listen_sockfd_ = socket(AF_UNIX, SOCK_STREAM, 0);
+    if (listen_sockfd_ == -1) {
+      logger.LOG(bjlogger::ERROR, "UNIXSocketServer: failed to create socket");
+      throw std::runtime_error("UNIXSocketServer: failed to create socket");
+    }
+
+    // Construct sun_path for use with unix socket
+    struct sockaddr_un server_sockaddr;
+    memset(&server_sockaddr, 0, sizeof(struct sockaddr_un));
+    server_sockaddr.sun_family = AF_UNIX;
+    strncpy(server_sockaddr.sun_path, address.c_str(), sizeof(server_sockaddr.sun_path) - 1);
+
+    // Bind socket to address
+    if (bind(listen_sockfd_, (struct sockaddr *)&server_sockaddr, sizeof(struct sockaddr_un)) == -1) {
+      close(listen_sockfd_);
+      unlink(server_sockaddr.sun_path);
+      throw std::runtime_error("UNIXSocketServer: failed to bind socket");
+    }
+
+    // Listen for socket connections
+    if (listen(listen_sockfd_, 5) == -1) {
+      close(listen_sockfd_);
+      unlink(server_sockaddr.sun_path);
+      throw std::runtime_error("UNIXSocketServer: failed to listen on socket");
+    }
+
+    // Set listen socket file descriptor to non blocking mode
+    int flags = fcntl(listen_sockfd_, F_GETFL, 0);
+    fcntl(listen_sockfd_, F_SETFL, flags | O_NONBLOCK);
+  }
+
+  /**
+   * Destructor clears connections and closes socket and unlinks address.
+   */
+  ~UNIXSocketServer() override {
+    for (const auto &c : conn_registry_) {
+      close(c.second->getSockfd());
+    }
+
+    if (listen_sockfd_ != -1) {
+      close(listen_sockfd_);
+      unlink(address_.c_str());
+    }
+  }
+
+  /**
+   * Get unix socket address
+   */
+  std::string getAddress() const {
+    return address_;
+  }
+
+  /**
+   * Registers a message queue for local delivery of messages.
+   */
+  void registerReceiver(std::shared_ptr<MessageReceiver> m) override {
+    local_receivers_[m->getName()] = m;
+  }
+
+  /**
+   * Sends a message this process constructed locally.
+   * Routes to remote receiver only
+   */
+  void sendMessage(const std::shared_ptr<Message> &msg) override {
+    const std::string &recipient = msg->getRecipient();
+    logger.LOG(bjlogger::INFO, "UNIXSocketServer: sending " + msg->getName() + " to " + recipient);
+    auto remote_it = conn_registry_.find(recipient);
+    if (remote_it == conn_registry_.end()) {
+      logger.LOG(bjlogger::ERROR, "UNIXSocketServer: no receiver registered for recipient '" + recipient + "'");
+      return;
+    }
+
+    writeFrame(remote_it->second->getSockfd(), MessageCodec::encodeMessage(msg));
+  }
+
+  /**
+   * Called every tick.
+   * Polls all connections for input
+   * */
+  void pump() {
+    std::vector<pollfd> poll_fds;
+    std::vector<std::string> names;
+    poll_fds.push_back({ listen_sockfd_, POLLIN, 0 });
+    names.push_back("");
+
+    for (const auto &kv : conn_registry_) {
+      poll_fds.push_back({ kv.second->getSockfd(), POLLIN, 0 });
+      names.push_back(kv.first);
+    }
+
+    int ready = poll(poll_fds.data(), poll_fds.size(), 0);
+    if (ready <= 0) {
+      return;
+    }
+
+    if (poll_fds[0].revents & POLLIN) {
+      acceptConnection();
+    }
+
+    for (size_t i = 1; i < poll_fds.size(); ++i) {
+      if (poll_fds[i].revents & POLLIN) {
+        readFromClient(names[i]);
+      }
+    }
+  }
+
+private:
+  bool handshake(int client_sockfd, std::string &out) {
+    uint8_t name_len;
+    if (read(client_sockfd, &name_len, sizeof(name_len)) <= 0) {
+      logger.LOG(bjlogger::ERROR, "UNIXSocketServer: failed to read client identification");
+      close(client_sockfd);
+      return false;
+    }
+
+    // Read until name is received
+    std::string name;
+    char buf[256];
+    while (name.size() < name_len) {
+      long n = read(client_sockfd, buf, name_len - name.size());
+      if (n <= 0) {
+        logger.LOG(bjlogger::ERROR, "UNIXSocketServer: failed to read client identification");
+        close(client_sockfd);
+        return false;
+      }
+      name.append(buf, n);
+    }
+
+    // Verify client name
+    if (!(name == "Player" || name == "Game" || name == "CLI" || name == "GUI")) {
+      logger.LOG(bjlogger::ERROR, "UNIXSocketServer: bad client name '" + name + "', connection rejected");
+      close(client_sockfd);
+      return false;
+    }
+
+    out = name;
+    return true;
+  }
+
+  void acceptConnection() {
+    int client_sockfd = accept(listen_sockfd_, nullptr, nullptr);
+    if (client_sockfd == -1) {
+      logger.LOG(bjlogger::ERROR, "UNIXSocketServer: accept failed");
+      return;
+    }
+
+    std::string name;
+    if (!handshake(client_sockfd, name)) {
+      return;
+    }
+
+    // Save connection and set nonblocking
+    std::shared_ptr<Connection> conn = std::make_shared<Connection>(name, client_sockfd);
+    conn->setNonBlocking();
+    conn_registry_[name] = conn;
+
+    logger.LOG(bjlogger::INFO, "UNIXSocketServer: " + name + " connected");
+  }
+
+  void readFromClient(const std::string &name) {
+    // Find client connection, stop reading if not found
+    auto it = conn_registry_.find(name);
+    if (it == conn_registry_.end()) {
+      return;
+    }
+
+    // Read until no bytes received
+    std::shared_ptr<Connection> conn = it->second;
+    char buffer[4096];
+    while (true) {
+      ssize_t n = read(conn->getSockfd(), buffer, sizeof(buffer));
+      if (n > 0) {
+        conn->appendToBuffer(buffer, n);
+        continue;
+      }
+      if (n == 0) {
+        logger.LOG(bjlogger::ERROR, "UNIXSocketServer: " + name + " closed connection");
+        close(conn->getSockfd());
+        conn_registry_.erase(it);
+        return;
+      }
+      break;
+    }
+
+    // Extract, decode, and send all received frames to local queue
+    std::string payload;
+    while (conn->extractFrame(payload)) {
+      MessageCodec::DecodedFrame frame;
+      if (!MessageCodec::decodeFrame(payload, frame)) {
+        logger.LOG(bjlogger::ERROR, "UNIXSocketServer: malformed frame, dropping");
+        continue;
+      }
+
+      auto local_it = local_receivers_.find(frame.recipient);
+      if (local_it != local_receivers_.end()) {
+        std::shared_ptr<Message> msg;
+        try {
+          msg = message_factory_->create(frame.kind, frame.recipient, frame.body);
+        } catch (const std::exception &e) {
+          logger.LOG(bjlogger::ERROR, std::string("UNIXSocketServer: ") + e.what());
+          continue;
+        }
+        local_it->second->receiveMessage(msg);
+      }
+    }
+  }
+
+  /**
+   * Sends a frame over the socket.
+   */
+  void writeFrame(int sockfd, const std::string &payload) {
+    uint32_t len = htonl((uint32_t)payload.size());
+    if (write(sockfd, &len, sizeof(len)) == -1 ||
+        write(sockfd, payload.data(), payload.size()) == -1) {
+      logger.LOG(bjlogger::ERROR, "UNIXSocketServer: failed to write frame");
+    }
+  }
+
+  std::string address_;
+  int listen_sockfd_ = -1;
+  std::shared_ptr<MessageFactory> message_factory_;
+  std::map<std::string, std::shared_ptr<Connection>> conn_registry_;        // remote clients, by name
+  std::map<std::string, std::shared_ptr<MessageReceiver>> local_receivers_; // in-process receivers, by name
+};

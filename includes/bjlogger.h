@@ -15,28 +15,21 @@ enum LL : uint8_t {
 
 class Logger {
 public:
+  Logger() {}
   Logger(const std::string &filename, LL mask) {
-    mask_ = mask;
-    logFile.open(filename.c_str(), std::ios::app);
-    if (!logFile.is_open()) {
-      std::cout << "Failed to open log file." << std::endl;
-    }
-  }
-
-  void setMask(LL mask) {
-    mask_ = mask;
+    open(filename, mask);
   }
 
   Logger(const std::string &filename) {
-    mask_ = ERROR;
-    logFile.open(filename.c_str(), std::ios::app);
-    if (!logFile.is_open()) {
-      std::cout << "Failed to open log file." << std::endl;
-    }
+    open(filename, LL::ERROR);
   }
 
   ~Logger() {
     logFile.close();
+  }
+
+  void setMask(LL mask) {
+    mask_ = mask;
   }
 
   /**
@@ -55,13 +48,13 @@ public:
     if (mask_ >= level) {
       switch (level) {
         case LL::INFO:
-          logFile << "INFO: " << msg << "\n";
+          logFile << "INFO: " << msg << std::endl;
           break;
         case LL::DEBUG:
-          logFile << "DEBUG: " << msg << "\n";
+          logFile << "DEBUG: " << msg << std::endl;
           break;
         case LL::WARN:
-          logFile << "WARN: " << msg << "\n";
+          logFile << "WARN: " << msg << std::endl;
           break;
         case LL::ERROR:
           logFile << "ERROR: " << msg << std::endl;
@@ -105,6 +98,14 @@ public:
       }
     }
     return logFile;
+  }
+
+  void open(const std::string &filename, LL mask) {
+    mask_ = mask;
+    logFile.open(filename.c_str(), std::ios::app);
+    if (!logFile.is_open()) {
+      std::cout << "Failed to open log file." << std::endl;
+    }
   }
 
 private:

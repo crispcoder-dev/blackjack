@@ -11,7 +11,7 @@ class SingleProcessMessageSender : public MessageSender {
 public:
   SingleProcessMessageSender() {}
 
-  void registerReceiver(std::shared_ptr<MessageReceiver> receiver) override {
+  void registerReceiver(const std::shared_ptr<MessageReceiver> &receiver) override {
     registry_[receiver->getName()] = receiver;
   }
 
@@ -25,6 +25,10 @@ public:
       logger.LOG(bjlogger::LL::ERROR, "Body: \n" + msg->getBody());
     }
     it->second->receiveMessage(msg);
+  }
+
+  bool isConnected() override {
+    return true;
   }
 
 private:
