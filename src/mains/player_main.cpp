@@ -30,7 +30,7 @@ int main(int argc, char **argv) {
 
   // Logger
   logger.open(Config::PLAYER_LOG_PATH, Config::PLAYER_LOG_LEVEL);
-  logger.LOG("Starting Player Process...");
+  logger.LOG(bjlogger::INFO, "Starting Player Process...");
 
   // Build player subsystem
   std::shared_ptr<MessageFactory> message_factory = std::make_shared<PlayerMessageFactory>();
@@ -58,6 +58,6 @@ int main(int argc, char **argv) {
     std::this_thread::sleep_for(std::chrono::milliseconds(16));
   }
 
-  logger.LOG("Exiting Player Process...");
+  logger.LOG(bjlogger::INFO, "Exiting Player Process...");
   return 0;
 }

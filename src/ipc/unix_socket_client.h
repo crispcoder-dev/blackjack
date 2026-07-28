@@ -2,13 +2,11 @@
 
 #include "bjlogger.h"
 #include "connection.h"
-#include "message_codec.h"
 #include "message_factory.h"
 #include "message_queue.h"
 #include <cstdint>
 #include <cstring>
 #include <memory>
-#include <stdexcept>
 #include <string>
 #include <sys/socket.h>
 #include <sys/un.h>
@@ -16,8 +14,7 @@
 
 class UNIXSocketClient {
 public:
-  UNIXSocketClient(const std::string &name,
-                   const std::shared_ptr<MessageFactory> &message_factory)
+  UNIXSocketClient(const std::string &name, const std::shared_ptr<MessageFactory> &message_factory)
       : name_(name), message_factory_(message_factory), is_connected_(false) {
 
     queue_ = std::make_shared<MessageQueue>();
@@ -57,7 +54,7 @@ public:
     }
 
     // Save connection
-    conn_ = std::make_shared<Connection>(name_, sockfd);
+    conn_ = std::make_shared<Connection>(name_, sockfd, queue_, message_factory_);
     conn_->setNonBlocking();
 
     is_connected_ = true;
@@ -71,66 +68,15 @@ public:
    * Encodes and sends a message over the unix socket.
    */
   void sendMessage(const std::shared_ptr<Message> &msg) {
-    std::string payload = MessageCodec::encodeMessage(msg);
-    uint32_t len = htonl((uint32_t)payload.size());
-
     logger.LOG(bjlogger::INFO, "UNIXSocketClient: sending " + msg->getName() + " to " + msg->getRecipient());
-
-    if (write(conn_->getSockfd(), &len, sizeof(len)) == -1 ||
-        write(conn_->getSockfd(), payload.data(), payload.size()) == -1) {
-      logger.LOG(bjlogger::ERROR, "UNIXSocketClient: failed to write message " + msg->getName());
-    }
+    conn_->sendMessage(msg);
   }
 
   /**
    * Utility function for receiving messages over the unix socket.
    */
   void pump() {
-    char buffer[4096];
-    while (true) {
-      ssize_t n = read(conn_->getSockfd(), buffer, sizeof(buffer));
-      if (n > 0) {
-        conn_->appendToBuffer(buffer, n);
-        continue;
-      }
-      if (n == 0) {
-        logger.LOG(bjlogger::ERROR, "UNIXSocketClient: server closed connection");
-      }
-      break;
-    }
-
-    std::string payload;
-    while (conn_->extractFrame(payload)) {
-      deliverMessage(payload);
-    }
-  }
-
-  /**
-   * Decode message from payload and store in local message queue.
-   */
-  void deliverMessage(const std::string &payload) {
-    MessageCodec::DecodedFrame frame;
-    if (!MessageCodec::decodeFrame(payload, frame)) {
-      logger.LOG(bjlogger::ERROR, "UNIXSocketClient: decode frame failed, bad frame");
-      return;
-    }
-
-    // Attempt to build received message
-    std::shared_ptr<Message> msg;
-    try {
-      msg = message_factory_->create(frame.kind, frame.recipient, frame.body);
-    } catch (std::exception &e) {
-      logger.LOG(bjlogger::ERROR, std::string("UNIXSocketClient: factory failed to create message: ") + e.what());
-      return;
-    }
-
-    if (!msg) {
-      logger.LOG(bjlogger::ERROR, "UNIXSocketClient: invalid message format, dropping message");
-      return;
-    }
-
-    // Send message to local recipient
-    receiveMessage(msg);
+    conn_->pump();
   }
 
   /**
@@ -158,7 +104,7 @@ public:
 private:
   std::string name_;
   std::shared_ptr<Connection> conn_;
-  std::shared_ptr<MessageFactory> message_factory_;
   std::shared_ptr<MessageQueue> queue_;
+  std::shared_ptr<MessageFactory> message_factory_;
   bool is_connected_;
 };

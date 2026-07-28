@@ -18,6 +18,7 @@
 #include "game/states/player_turn_state.h"
 #include "game/states/showdown_state.h"
 #include "game/states/wager_state.h"
+#include "quit_state.h"
 
 #include "game/handlers/double_down_handler.h"
 #include "game/handlers/game_quit_handler.h"
@@ -46,6 +47,7 @@ public:
     // State machine
     std::shared_ptr<StateMachine> state_machine = std::make_shared<StateMachine>();
     state_machine->setName("GameStateMachine");
+    std::shared_ptr<State> quit_state = std::make_shared<QuitState>();
     std::shared_ptr<State> game_start_state = std::make_shared<GameStartState>(message_sender, state_machine, table);
     std::shared_ptr<State> insurance_state = std::make_shared<InsuranceState>(message_sender, state_machine, table);
     std::shared_ptr<State> wager_state = std::make_shared<WagerState>(message_sender, state_machine, table);
@@ -53,6 +55,7 @@ public:
     std::shared_ptr<State> player_turn_state = std::make_shared<PlayerTurnState>(message_sender, state_machine, table);
     std::shared_ptr<State> dealer_turn_state = std::make_shared<DealerTurnState>(message_sender, state_machine, table);
     std::shared_ptr<State> showdown_state = std::make_shared<ShowdownState>(message_sender, state_machine, table);
+    state_machine->registerState(quit_state);
     state_machine->registerState(game_start_state);
     state_machine->registerState(insurance_state);
     state_machine->registerState(wager_state);

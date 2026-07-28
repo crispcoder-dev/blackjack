@@ -25,7 +25,7 @@ public:
 
   void handle(const std::shared_ptr<Message> &msg) override {
     table_->reset();
-    state_machine_->transition(StateKind::GameStart);
+    state_machine_->transition(StateKind::Quit);
   }
 
 private:

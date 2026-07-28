@@ -20,7 +20,7 @@ int main(int argc, char **argv) {
   Config::GAME_UNIX_SOCKET_PATH = GetArg(argc, argv, "--socket-path", Config::GAME_UNIX_SOCKET_PATH);
 
   logger.open(Config::GAME_LOG_PATH, Config::GAME_LOG_LEVEL);
-  logger.LOG("Starting Game Process...");
+  logger.LOG(bjlogger::INFO, "Starting Game Process...");
 
   std::shared_ptr<MessageFactory> message_factory = std::make_shared<GameMessageFactory>();
   std::shared_ptr<UNIXSocketServer> game_server = std::make_shared<UNIXSocketServer>("Game", Config::GAME_UNIX_SOCKET_PATH, message_factory);
@@ -32,11 +32,14 @@ int main(int argc, char **argv) {
   std::shared_ptr<Subsystem> game = std::make_shared<Game>(message_sender, message_receiver);
 
   while (true) {
+    if (game->isQuitState()) {
+      break;
+    }
     game_server->pump();
     game->processAllMessages();
     std::this_thread::sleep_for(std::chrono::milliseconds(16));
   }
 
-  logger.LOG("Exiting Game Process...");
+  logger.LOG(bjlogger::INFO, "Exiting Game Process...");
   return 0;
 }

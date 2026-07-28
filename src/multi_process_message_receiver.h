@@ -14,6 +14,10 @@ public:
                               const std::shared_ptr<UNIXSocketServer> &server)
       : name_(name), client_(client), server_(server) {}
 
+  /**
+   * Pulls a message from the message queue.
+   * Message will be pulled from client queue first, an if empty, pulled from server queue.
+   */
   std::shared_ptr<Message> getMessage() override {
     if (client_ && client_->hasMessages()) {
       return client_->getMessage();
@@ -27,19 +31,28 @@ public:
     return nullptr;
   }
 
+  /**
+   * Stores a message in the underlying message queue.
+   * Since we could have a client and/or a server, we only store in one.
+   */
   void receiveMessage(const std::shared_ptr<Message> &msg) override {
     if (client_) {
       client_->receiveMessage(msg);
-    }
-    if (server_) {
+    } else if (server_) {
       server_->receiveMessage(msg);
     }
   }
 
-  bool hasMessages() override {
+  /**
+   * Returns true if any messages are present in either client or server.
+   */
+  bool hasMessages() const override {
     return (client_ && client_->hasMessages()) || (server_ && server_->hasMessages());
   }
 
+  /**
+   * Gets the receiver name.
+   */
   std::string getName() const override {
     return name_;
   }

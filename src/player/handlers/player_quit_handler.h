@@ -3,6 +3,7 @@
 #include "message.h"
 #include "message_handler.h"
 #include "message_sender.h"
+#include "quit_message.h"
 #include "state_kind.h"
 #include "state_machine.h"
 #include <memory>
@@ -21,6 +22,7 @@ public:
   }
 
   void handle(const std::shared_ptr<Message> &msg) override {
+    message_sender_->sendMessage(std::make_shared<QuitMessage>("Game", ""));
     state_machine_->transition(StateKind::Quit);
   }
 

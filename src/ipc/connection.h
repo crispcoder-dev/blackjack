@@ -1,14 +1,59 @@
 #pragma once
 
+#include "bjlogger.h"
+#include "message_codec.h"
+#include "message_factory.h"
+#include "message_framer.h"
+#include "message_queue.h"
 #include <arpa/inet.h>
-#include <cstdint>
-#include <cstring>
 #include <fcntl.h>
 #include <string>
+#include <unistd.h>
 
 class Connection {
 public:
-  Connection(const std::string &name, int sockfd) : name_(name), sockfd_(sockfd) {}
+  Connection(const std::string &name,
+             int sockfd,
+             const std::shared_ptr<MessageQueue> &queue,
+             const std::shared_ptr<MessageFactory> &message_factory)
+      : name_(name), sockfd_(sockfd), queue_(queue), message_factory_(message_factory) {}
+
+  /**
+   * Called every tick to "pump" data in from the connection
+   * Also decodes received messages and places them in the connection's
+   * message queue.
+   */
+  void pump() {
+    readFromConnection();
+
+    // Attempt to pull frame from buffer
+    std::string frame;
+    if (!MessageFramer::extractFrame(recv_buffer_, frame)) {
+      return;
+    }
+
+    // Attempt to decode frame
+    MessageCodec::DecodedFrame decodedFrame;
+    if (!MessageCodec::decodeFrame(frame, decodedFrame)) {
+      logger.LOG(bjlogger::ERROR, "Connection " + name_ + ": failed to decode frame");
+      return;
+    }
+
+    // Atempt to derive message
+    deriveMessage(decodedFrame);
+  }
+
+  void deriveMessage(const MessageCodec::DecodedFrame &frame) {
+    std::shared_ptr<Message> msg;
+    try {
+      msg = message_factory_->create(frame.kind, frame.recipient, frame.body);
+    } catch (const std::exception &e) {
+      logger.LOG(bjlogger::ERROR, std::string("Connection " + name_ + ": ") + e.what());
+      return;
+    }
+
+    queue_->receiveMessage(msg);
+  }
 
   std::string getName() const {
     return name_;
@@ -18,42 +63,74 @@ public:
     return sockfd_;
   }
 
+  /**
+   * Sets nonblocking flags on socket's file descriptor
+   */
   void setNonBlocking() {
     int flags = fcntl(sockfd_, F_GETFL, 0);
     fcntl(sockfd_, F_SETFL, flags | O_NONBLOCK);
   }
 
-  void appendToBuffer(const char *data, size_t len) {
-    recv_buffer_.append(data, len);
+  /**
+   * Appends payload to the connections receive buffer.
+   * Used to carry over bytes that have been received but not consumed by a framer
+   * or handshake process.
+   */
+  void appendToBuffer(const std::string &payload, size_t len) {
+    recv_buffer_.append(payload, len);
   }
 
-  bool extractFrame(std::string &payload_out) {
-    // If the bytes of the frame len haven't arrived, stop.
-    if (recv_buffer_.size() < sizeof(uint32_t)) {
-      return false;
+  /**
+   * Reads from the socket until no more bytes are received.
+   * Stores received bytes in recv_buffer_;
+   */
+  bool readFromConnection() {
+    char buffer[4096];
+    while (true) {
+      ssize_t n = read(sockfd_, buffer, sizeof(buffer));
+      if (n > 0) {
+        recv_buffer_.append(buffer, n);
+        continue;
+      }
+      if (n == 0) {
+        logger.LOG(bjlogger::ERROR, "Connection: " + name_ + " closed the connection");
+        close(sockfd_);
+        return false;
+      }
+      break;
     }
 
-    // Read length data from receive buffer
-    uint32_t frame_len;
-    memcpy(&frame_len, recv_buffer_.data(), sizeof(uint32_t));
-    // Convert length to host byte order
-    frame_len = ntohl(frame_len);
+    return true;
+  };
 
-    // If all bytes of the message have not been received, stop.
-    if (recv_buffer_.size() < sizeof(uint32_t) + frame_len) {
-      return false;
+  /**
+   * Writes the message to the connection
+   */
+  bool sendMessage(const std::shared_ptr<Message> &msg) {
+    logger.LOG(bjlogger::INFO, "Connection: writing " + msg->getName() + " to " + msg->getRecipient());
+    std::string payload = MessageCodec::encodeMessage(msg);
+    std::string frame;
+    MessageFramer::insertFrame(payload, frame);
+
+    size_t total = 0;
+    while (total < frame.size()) {
+      ssize_t n = write(sockfd_, frame.data() + total, frame.size() - total);
+      if (n > 0) {
+        total += n;
+        continue;
+      }
+      if (n == -1 && (errno == EAGAIN || errno == EWOULDBLOCK)) {
+        continue; // or buffer + retry next pump
+      }
+      return false; // real error
     }
-
-    // Copy message bytes from receive buffer to output buffer.
-    payload_out = recv_buffer_.substr(sizeof(uint32_t), frame_len);
-
-    // Clear the receive buffer
-    recv_buffer_.erase(0, sizeof(uint32_t) + frame_len);
     return true;
   }
 
 private:
-  std::string name_;
+  std::shared_ptr<MessageFactory> message_factory_;
+  std::shared_ptr<MessageQueue> queue_;
   std::string recv_buffer_;
+  std::string name_;
   int sockfd_;
 };

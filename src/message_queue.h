@@ -31,7 +31,7 @@ public:
     queue_.push(message);
   }
 
-  bool hasMessages() override {
+  bool hasMessages() const override {
     return !queue_.empty();
   }
 
