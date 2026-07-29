@@ -19,11 +19,17 @@ if [ ! -d $LOGS_DIR ]; then
     mkdir "$LOGS_DIR"
 fi
 
+# Create tmp directory.
+if [ ! -d $TMP_DIR ]; then
+    echo "Making tmp dir."
+    mkdir "$TMP_DIR"
+fi
+
 # Generate compilation command.
 BUILD_LOG="$LOGS_DIR/build_log.txt"
 includes="$BLACKJACK_DIR/includes"
 src="$BLACKJACK_DIR/src"
-compile="g++ -std=c++11 $src/mains/single_process_main.cpp \
+compile="g++ -std=c++11 $src/mains/single_process.cpp $src/config/config.cpp \
 -I$includes \
 -I$src \
 -I$src/cli \
@@ -36,7 +42,8 @@ compile="g++ -std=c++11 $src/mains/single_process_main.cpp \
 -I$src/player/messages \
 -I$src/player/states \
 -I$src/utils \
--o $TARGET_DIR/blackjack"
+-o $TARGET_DIR/blackjack_single \
+-lcrypto -lssl"
 
 # Check that compile command is what was expected.
 echo "$compile"

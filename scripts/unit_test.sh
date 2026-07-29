@@ -23,7 +23,7 @@ fi
 BUILD_LOG="$LOGS_DIR/unit_test_build_log.txt"
 includes="$BLACKJACK_DIR/includes"
 src="$BLACKJACK_DIR/src"
-compile="g++ -std=c++11 $src/unit_test/unit_test_main.cpp \
+compile="g++ -std=c++11 $UNITTEST_DIR/unit_test_main.cpp \
 -I$includes \
 -I$src \
 -I$src/unit_test \
@@ -40,7 +40,8 @@ compile="g++ -std=c++11 $src/unit_test/unit_test_main.cpp \
 -I$src/player/messages \
 -I$src/player/states \
 -I$src/utils \
--o $TARGET_DIR/unit_test"
+-o $TARGET_DIR/unit_test \
+-lcrypto -lssl"
 
 # Check that compile command is what was expected.
 echo "$compile"

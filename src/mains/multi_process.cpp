@@ -79,9 +79,9 @@ pid_t SpawnProcess(const std::string &path, std::vector<std::string> args) {
 } // namespace
 
 int main(int argc, char **argv) {
-  auto config = ParseConfigFile(".bj-config");
+  auto config = ParseConfigFile(".blackjack-config");
 
-  pid_t game_pid = SpawnProcess("./build/bj_game",
+  pid_t game_pid = SpawnProcess("./build/blackjack_game",
                                 {
                                     "--log-level=" + config["Game.GAME_LOG_LEVEL"],
                                     "--log-path=" + config["Game.GAME_LOG_PATH"],
@@ -90,7 +90,7 @@ int main(int argc, char **argv) {
 
   usleep(100000);
 
-  pid_t player_pid = SpawnProcess("./build/bj_player",
+  pid_t player_pid = SpawnProcess("./build/blackjack_player",
                                   {
                                       "--log-level=" + config["Player.PLAYER_LOG_LEVEL"],
                                       "--log-path=" + config["Player.PLAYER_LOG_PATH"],
@@ -100,7 +100,7 @@ int main(int argc, char **argv) {
 
   usleep(100000);
 
-  pid_t cli_pid = SpawnProcess("./build/bj_cli",
+  pid_t cli_pid = SpawnProcess("./build/blackjack_cli",
                                {
                                    "--log-level=" + config["CLI.CLI_LOG_LEVEL"],
                                    "--log-path=" + config["CLI.CLI_LOG_PATH"],
