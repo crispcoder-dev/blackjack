@@ -14,11 +14,11 @@ file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/tmp")
 
 set(INCLUDES_DIR ${CMAKE_SOURCE_DIR}/includes)
 
-add_executable(bj_single    ${CMAKE_SOURCE_DIR}/src/mains/single_process_main.cpp ${CMAKE_SOURCE_DIR}/src/config.cpp)
-add_executable(bj_single_unit_tests ${CMAKE_SOURCE_DIR}/src/unit_test/unit_test_main.cpp ${CMAKE_SOURCE_DIR}/src/config.cpp)
-add_executable(bj_cli    ${CMAKE_SOURCE_DIR}/src/mains/cli_main.cpp ${CMAKE_SOURCE_DIR}/src/config.cpp)
-add_executable(bj_game   ${CMAKE_SOURCE_DIR}/src/mains/game_main.cpp ${CMAKE_SOURCE_DIR}/src/config.cpp)
-add_executable(bj_player ${CMAKE_SOURCE_DIR}/src/mains/player_main.cpp ${CMAKE_SOURCE_DIR}/src/config.cpp)
+add_executable(bj_single    ${CMAKE_SOURCE_DIR}/src/mains/single_process_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
+add_executable(bj_single_unit_tests ${CMAKE_SOURCE_DIR}/src/unit_test/unit_test_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
+add_executable(bj_cli    ${CMAKE_SOURCE_DIR}/src/mains/cli_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
+add_executable(bj_game   ${CMAKE_SOURCE_DIR}/src/mains/game_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
+add_executable(bj_player ${CMAKE_SOURCE_DIR}/src/mains/player_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
 add_executable(bj_multi  ${CMAKE_SOURCE_DIR}/src/mains/multi_process_main.cpp)
 
 foreach(tgt bj_single bj_single_unit_tests bj_cli bj_game bj_player bj_multi)

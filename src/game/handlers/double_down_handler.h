@@ -2,12 +2,12 @@
 
 #include "bjlogger.h"
 #include "game/messages/to_player/table_data_message.h"
-#include "message.h"
-#include "message_handler.h"
-#include "message_sender.h"
-#include "state_kind.h"
-#include "state_machine.h"
-#include "table.h"
+#include "game/table.h"
+#include "subsystem/message/message.h"
+#include "subsystem/message/message_handler.h"
+#include "subsystem/message/message_sender.h"
+#include "subsystem/state/state_kind.h"
+#include "subsystem/state_machine.h"
 #include <memory>
 #include <string>
 

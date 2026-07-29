@@ -1,10 +1,10 @@
 #pragma once
 
 #include "bjlogger.h"
-#include "dealer.h"
-#include "deck.h"
-#include "hand.h"
-#include "rule_book.h"
+#include "game/dealer.h"
+#include "game/deck.h"
+#include "game/hand.h"
+#include "game/rule_book.h"
 #include <cstdint>
 #include <memory>
 #include <sstream>

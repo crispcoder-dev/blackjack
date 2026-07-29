@@ -1,0 +1,18 @@
+#pragma once
+
+#include "game/decks/test_deck.h"
+#include "game/messages/to_player/wager_response_message.h"
+#include "player/messages/to_game/wager_message.h"
+#include "scripted_game_test.h"
+
+class NegativeWagerTest : public ScriptedGameTest {
+public:
+  NegativeWagerTest() : ScriptedGameTest(std::make_shared<TestDeck>()) {
+    addMessage(std::make_shared<WagerMessage>("Game", "-100"));
+    addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Rejected"));
+  }
+
+  std::string getName() const override {
+    return "NegativeWagerTest";
+  }
+};

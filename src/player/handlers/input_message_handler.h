@@ -1,25 +1,21 @@
 #pragma once
 
 #include "bjlogger.h"
-#include "message.h"
-#include "message_handler.h"
-#include "message_sender.h"
 #include "player/bank.h"
-#include "state_machine.h"
-#include <memory>
-#include <string>
-
-#include "player/bank.h"
-#include "player/wager_control.h"
-
 #include "player/messages/to_game/double_down_message.h"
 #include "player/messages/to_game/hit_message.h"
 #include "player/messages/to_game/split_message.h"
 #include "player/messages/to_game/stand_message.h"
 #include "player/messages/to_game/surrender_message.h"
-
 #include "player/messages/to_interface/insufficient_funds_message.h"
 #include "player/messages/to_interface/request_input_message.h"
+#include "player/wager_control.h"
+#include "subsystem/message/message.h"
+#include "subsystem/message/message_handler.h"
+#include "subsystem/message/message_sender.h"
+#include "subsystem/state_machine.h"
+#include <memory>
+#include <string>
 
 class InputMessageHandler : public MessageHandler {
 public:

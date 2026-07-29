@@ -1,10 +1,11 @@
 #pragma once
 
-#include "dispatcher.h"
-#include "message_receiver.h"
-#include "message_sender.h"
-#include "state_machine.h"
-#include "subsystem.h"
+#include "subsystem/dispatcher.h"
+#include "subsystem/message/message_receiver.h"
+#include "subsystem/message/message_sender.h"
+#include "subsystem/state/quit_state.h"
+#include "subsystem/state_machine.h"
+#include "subsystem/subsystem.h"
 
 #include "game/deck.h"
 #include "game/double_deck.h"
@@ -18,7 +19,6 @@
 #include "game/states/player_turn_state.h"
 #include "game/states/showdown_state.h"
 #include "game/states/wager_state.h"
-#include "quit_state.h"
 
 #include "game/handlers/double_down_handler.h"
 #include "game/handlers/game_quit_handler.h"

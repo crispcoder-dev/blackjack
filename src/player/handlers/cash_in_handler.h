@@ -1,14 +1,13 @@
 #pragma once
 
 #include "bjlogger.h"
-#include "message.h"
-#include "message_handler.h"
-#include "message_sender.h"
 #include "player/bank.h"
 #include "player/messages/to_interface/cash_in_response_message.h"
-#include "state_machine.h"
+#include "subsystem/message/message.h"
+#include "subsystem/message/message_handler.h"
+#include "subsystem/message/message_sender.h"
+#include "subsystem/state_machine.h"
 #include "utils/utils.h"
-
 #include <memory>
 #include <string>
 

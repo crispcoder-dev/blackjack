@@ -1,10 +1,12 @@
 #pragma once
 
-#include "message.h"
-#include "message_handler.h"
-#include "message_sender.h"
-#include "state_machine.h"
+#include "subsystem/message/message.h"
+#include "subsystem/message/message_handler.h"
+#include "subsystem/message/message_sender.h"
+#include "subsystem/state_machine.h"
 #include <iostream>
+#include <memory>
+#include <string>
 
 class InsufficientFundsHandler : public MessageHandler {
 public:

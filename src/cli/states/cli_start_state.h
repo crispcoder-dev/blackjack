@@ -5,10 +5,10 @@
 #include "cli/messages/to_player/change_wager_message.h"
 #include "cli/messages/to_player/check_balance_message.h"
 #include "cli/messages/to_player/play_hand_message.h"
-#include "message_sender.h"
-#include "state.h"
-#include "state_kind.h"
-#include "state_machine.h"
+#include "subsystem/message/message_sender.h"
+#include "subsystem/state/state.h"
+#include "subsystem/state/state_kind.h"
+#include "subsystem/state_machine.h"
 #include "utils.h"
 #include <iostream>
 #include <memory>

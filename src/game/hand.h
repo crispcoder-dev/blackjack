@@ -1,7 +1,7 @@
 #pragma once
 
 #include "bjlogger.h"
-#include "card.h"
+#include "game/card.h"
 #include <cassert>
 #include <memory>
 #include <vector>

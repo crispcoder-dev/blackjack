@@ -1,36 +1,35 @@
-#include <iostream>
 #include <memory>
 
 // Game test interfaces
-#include "game_test.h"
+#include "unit_test/game/game_test.h"
 
 // Scripted game tests
-#include "blackjack_push_test.h"
-#include "blackjack_win_test.h"
-#include "bust_test.h"
-#include "double_down_test.h"
-#include "empty_wager_test.h"
-#include "hit_test.h"
-#include "insurance_test.h"
-#include "lose_test.h"
-#include "max_wager_test.h"
-#include "min_wager_test.h"
-#include "nan_wager_test.h"
-#include "negative_wager_test.h"
-#include "push_test.h"
-#include "split_test.h"
-#include "stand_test.h"
-#include "surrender_test.h"
-#include "win_test.h"
-#include "zero_wager_test.h"
+#include "unit_test/game/tests/blackjack_push_test.h"
+#include "unit_test/game/tests/blackjack_win_test.h"
+#include "unit_test/game/tests/bust_test.h"
+#include "unit_test/game/tests/double_down_test.h"
+#include "unit_test/game/tests/empty_wager_test.h"
+#include "unit_test/game/tests/hit_test.h"
+#include "unit_test/game/tests/insurance_test.h"
+#include "unit_test/game/tests/lose_test.h"
+#include "unit_test/game/tests/max_wager_test.h"
+#include "unit_test/game/tests/min_wager_test.h"
+#include "unit_test/game/tests/nan_wager_test.h"
+#include "unit_test/game/tests/negative_wager_test.h"
+#include "unit_test/game/tests/push_test.h"
+#include "unit_test/game/tests/split_test.h"
+#include "unit_test/game/tests/stand_test.h"
+#include "unit_test/game/tests/surrender_test.h"
+#include "unit_test/game/tests/win_test.h"
+#include "unit_test/game/tests/zero_wager_test.h"
 
 // Reactive game tests
-#include "reshuffle_deck_test.h"
+#include "unit_test/game/tests/reshuffle_deck_test.h"
 
 // Deck tests
-#include "chi_squared_shuffle_test.h"
-#include "distribution_shuffle_test.h"
-#include "lossless_shuffle_test.h"
+#include "unit_test/game/tests/chi_squared_shuffle_test.h"
+#include "unit_test/game/tests/distribution_shuffle_test.h"
+#include "unit_test/game/tests/lossless_shuffle_test.h"
 
 #include "bjlogger.h"
 bjlogger::Logger logger("logs/game_test_runtime.log", bjlogger::INFO);

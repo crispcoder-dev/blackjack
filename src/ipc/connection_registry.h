@@ -1,7 +1,8 @@
 #pragma once
 
-#include "connection.h"
-#include "message_factory.h"
+#include "ipc/connection.h"
+#include "subsystem/message/message_factory.h"
+#include <cassert>
 #include <map>
 #include <memory>
 #include <poll.h>
@@ -89,8 +90,7 @@ public:
     if (conn_it != connections_.end()) {
       return connections_[name];
     }
-
-    return nullptr;
+    assert(false && "Must not get connection that is not registered!");
   }
 
 private:

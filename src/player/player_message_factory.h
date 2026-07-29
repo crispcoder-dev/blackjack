@@ -1,6 +1,7 @@
 #pragma once
 
 #include "bjlogger.h"
+#include "cli/messages/quit_message.h"
 #include "cli/messages/restart_message.h"
 #include "cli/messages/to_player/cash_in_message.h"
 #include "cli/messages/to_player/change_wager_message.h"
@@ -8,13 +9,6 @@
 #include "cli/messages/to_player/input_message.h"
 #include "cli/messages/to_player/insurance_message.h"
 #include "cli/messages/to_player/play_hand_message.h"
-#include "message.h"
-#include "message_factory.h"
-#include "message_kind.h"
-#include "messages/quit_message.h"
-#include <memory>
-#include <stdexcept>
-
 #include "game/messages/to_player/hand_result_message.h"
 #include "game/messages/to_player/insurance_offer_message.h"
 #include "game/messages/to_player/insurance_result_message.h"
@@ -28,6 +22,11 @@
 #include "game/messages/to_player/round_completed_message.h"
 #include "game/messages/to_player/table_data_message.h"
 #include "game/messages/to_player/wager_response_message.h"
+#include "subsystem/message/message.h"
+#include "subsystem/message/message_factory.h"
+#include "subsystem/message/message_kind.h"
+#include <memory>
+#include <stdexcept>
 
 class PlayerMessageFactory : public MessageFactory {
 public:

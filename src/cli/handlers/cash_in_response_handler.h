@@ -1,10 +1,12 @@
 #pragma once
 
-#include "message.h"
-#include "message_handler.h"
-#include "message_sender.h"
-#include "state_kind.h"
-#include "state_machine.h"
+#include "subsystem/message/message.h"
+#include "subsystem/message/message_handler.h"
+#include "subsystem/message/message_sender.h"
+#include "subsystem/state/state_kind.h"
+#include "subsystem/state_machine.h"
+#include <memory>
+#include <string>
 
 class CashInResponseHandler : public MessageHandler {
 public:

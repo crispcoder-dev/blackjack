@@ -1,16 +1,14 @@
+#include "bjlogger.h"
+#include "cli/cli.h"
+#include "cli/messages/restart_message.h"
+#include "game/game.h"
+#include "player/player.h"
+#include "subsystem/message/message_queue.h"
+#include "subsystem/single_process/message_sender.h"
+#include "subsystem/subsystem.h"
 #include <chrono>
 #include <memory>
 #include <thread>
-
-#include "cli.h"
-#include "cli/messages/restart_message.h"
-#include "game.h"
-#include "message_queue.h"
-#include "player.h"
-#include "single_process_message_sender.h"
-#include "subsystem.h"
-
-#include "bjlogger.h"
 
 // LOGGER
 bjlogger::Logger logger("logs/bj_single_process.log", bjlogger::LL::ERROR);

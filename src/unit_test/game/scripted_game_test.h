@@ -1,7 +1,7 @@
 #pragma once
 
-#include "game_test.h"
-#include "game_test_harness.h"
+#include "unit_test/game/game_test.h"
+#include "unit_test/game/game_test_harness.h"
 #include <memory>
 #include <queue>
 

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "bjlogger.h"
-#include "connection_registry.h"
+#include "ipc/connection_registry.h"
 #include <chrono>
 #include <poll.h>
 #include <vector>

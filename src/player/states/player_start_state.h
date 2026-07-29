@@ -1,8 +1,8 @@
 #pragma once
 
-#include "message.h"
-#include "state.h"
-#include "state_kind.h"
+#include "subsystem/message/message.h"
+#include "subsystem/state/state.h"
+#include "subsystem/state/state_kind.h"
 #include <memory>
 #include <set>
 

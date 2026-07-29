@@ -1,7 +1,7 @@
 #pragma once
 
-#include "message.h"
-#include "message_kind.h"
+#include "subsystem/message/message.h"
+#include "subsystem/message/message_kind.h"
 #include <string>
 
 class QuitMessage : public Message {

@@ -1,10 +1,10 @@
 #pragma once
 
-#include "message.h"
-#include "message_sender.h"
-#include "state.h"
-#include "state_kind.h"
-#include "state_machine.h"
+#include "subsystem/message/message.h"
+#include "subsystem/message/message_sender.h"
+#include "subsystem/state/state.h"
+#include "subsystem/state/state_kind.h"
+#include "subsystem/state_machine.h"
 #include <memory>
 #include <set>
 

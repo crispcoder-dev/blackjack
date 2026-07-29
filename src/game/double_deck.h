@@ -1,7 +1,7 @@
 #pragma once
 
-#include "card.h"
-#include "deck.h"
+#include "game/card.h"
+#include "game/deck.h"
 #include <memory>
 #include <vector>
 

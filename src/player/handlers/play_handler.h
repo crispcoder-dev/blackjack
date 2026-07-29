@@ -1,18 +1,16 @@
 #pragma once
 
-#include "message.h"
-#include "message_handler.h"
-#include "message_sender.h"
-#include "state_machine.h"
-#include <memory>
-#include <string>
-
 #include "player/bank.h"
-#include "player/wager_control.h"
-
 #include "player/messages/to_game/wager_message.h"
 #include "player/messages/to_interface/insufficient_funds_message.h"
 #include "player/messages/to_interface/play_response_message.h"
+#include "player/wager_control.h"
+#include "subsystem/message/message.h"
+#include "subsystem/message/message_handler.h"
+#include "subsystem/message/message_sender.h"
+#include "subsystem/state_machine.h"
+#include <memory>
+#include <string>
 
 class PlayHandler : public MessageHandler {
 public:

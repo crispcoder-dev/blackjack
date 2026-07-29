@@ -3,9 +3,6 @@
 #include "bjlogger.h"
 #include "cli/messages/quit_message.h"
 #include "cli/messages/restart_message.h"
-#include "message.h"
-#include "message_factory.h"
-#include "message_kind.h"
 #include "player/messages/to_interface/cash_in_response_message.h"
 #include "player/messages/to_interface/change_wager_response_message.h"
 #include "player/messages/to_interface/cli_round_completed_message.h"
@@ -17,6 +14,9 @@
 #include "player/messages/to_interface/play_response_message.h"
 #include "player/messages/to_interface/request_input_message.h"
 #include "player/messages/to_interface/request_insurance_message.h"
+#include "subsystem/message/message.h"
+#include "subsystem/message/message_factory.h"
+#include "subsystem/message/message_kind.h"
 #include <memory>
 #include <stdexcept>
 

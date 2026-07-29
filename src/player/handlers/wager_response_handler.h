@@ -1,12 +1,11 @@
 #pragma once
 
 #include "bjlogger.h"
-#include "message.h"
-#include "message_handler.h"
-#include "message_sender.h"
 #include "player/messages/to_interface/play_response_message.h"
-#include "state_kind.h"
-#include "state_machine.h"
+#include "subsystem/message/message.h"
+#include "subsystem/message/message_handler.h"
+#include "subsystem/message/message_sender.h"
+#include "subsystem/state_machine.h"
 #include <memory>
 #include <string>
 

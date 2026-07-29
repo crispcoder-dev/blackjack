@@ -2,10 +2,10 @@
 
 #include "deck.h"
 #include "game.h"
-#include "message_kind.h"
-#include "message_queue.h"
-#include "message_sender.h"
-#include "single_process_message_sender.h"
+#include "subsystem/message/message_kind.h"
+#include "subsystem/message/message_queue.h"
+#include "subsystem/message/message_sender.h"
+#include "subsystem/single_process/message_sender.h"
 #include <memory>
 #include <vector>
 
@@ -38,7 +38,8 @@ public:
     return drained;
   }
 
-  // Helper method for use by subclass to check if an expected message was received.
+  // checks if a "kind" of message is present.
+  // purpose is to help a test class inspect the presence of an expected message
   bool containsKind(const std::vector<std::shared_ptr<Message>> &msgs, MessageKind kind) {
     for (const auto &m : msgs) {
       if (m->kind() == kind) {

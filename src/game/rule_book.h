@@ -1,7 +1,7 @@
 #pragma once
 
-#include "deck.h"
-#include "hand.h"
+#include "game/deck.h"
+#include "game/hand.h"
 #include <memory>
 
 class RuleBook {

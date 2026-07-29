@@ -16,12 +16,13 @@
 #include "cli/states/cli_start_state.h"
 #include "cli/states/playing_hand_state.h"
 #include "cli/states/wait_state.h"
-#include "message_receiver.h"
-#include "message_sender.h"
-#include "quit_state.h"
-#include "state_kind.h"
-#include "state_machine.h"
-#include "subsystem.h"
+#include "subsystem/message/message_receiver.h"
+#include "subsystem/message/message_sender.h"
+#include "subsystem/state/quit_state.h"
+#include "subsystem/state/state.h"
+#include "subsystem/state/state_kind.h"
+#include "subsystem/state_machine.h"
+#include "subsystem/subsystem.h"
 #include <memory>
 
 class CLI : public Subsystem {

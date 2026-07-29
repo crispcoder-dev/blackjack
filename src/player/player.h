@@ -1,6 +1,5 @@
 #pragma once
 
-#include "message_sender.h"
 #include "player/bank.h"
 #include "player/handlers/cash_in_handler.h"
 #include "player/handlers/change_wager_handler.h"
@@ -25,8 +24,13 @@
 #include "player/states/play_state.h"
 #include "player/states/player_start_state.h"
 #include "player/wager_control.h"
-#include "quit_state.h"
-#include "subsystem.h"
+#include "subsystem/dispatcher.h"
+#include "subsystem/message/message_receiver.h"
+#include "subsystem/message/message_sender.h"
+#include "subsystem/state/quit_state.h"
+#include "subsystem/state/state.h"
+#include "subsystem/state_machine.h"
+#include "subsystem/subsystem.h"
 #include <memory>
 
 class Player : public Subsystem {

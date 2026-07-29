@@ -7,11 +7,11 @@
 #include "game/messages/to_player/player_surrender_message.h"
 #include "game/messages/to_player/player_win_message.h"
 #include "game/messages/to_player/round_completed_message.h"
-#include "message_sender.h"
-#include "state.h"
-#include "state_kind.h"
-#include "state_machine.h"
-#include "table.h"
+#include "game/table.h"
+#include "subsystem/message/message_sender.h"
+#include "subsystem/state/state.h"
+#include "subsystem/state/state_kind.h"
+#include "subsystem/state_machine.h"
 #include <memory>
 #include <string>
 
@@ -36,23 +36,37 @@ public:
         uint32_t wager = table_->getPlayerWager();
         uint32_t surrender_payout = (wager / 2);
         message_sender_->sendMessage(std::make_shared<PlayerSurrenderMessage>("Player", std::to_string(surrender_payout)));
-      } else if (table_->checkPlayerNatural() && !table_->checkDealerNatural()) {
+        continue;
+      }
+
+      if (table_->checkPlayerNatural() && !table_->checkDealerNatural()) {
         uint32_t wager = table_->getPlayerWager();
         uint32_t blackjack_payout = wager + (wager * 3) / 2;
         message_sender_->sendMessage(std::make_shared<PlayerBlackjackMessage>("Player", std::to_string(blackjack_payout)));
-      } else if (table_->checkPlayerWin()) {
+        continue;
+      }
+
+      if (table_->checkPlayerWin()) {
         uint32_t wager = table_->getPlayerWager();
         uint32_t payout = wager + wager;
         message_sender_->sendMessage(std::make_shared<PlayerWinMessage>("Player", std::to_string(payout)));
-      } else if (table_->checkPlayerPush() || (table_->checkPlayerNatural() && table_->checkDealerNatural())) {
+        continue;
+      }
+
+      if (table_->checkPlayerPush() || (table_->checkPlayerNatural() && table_->checkDealerNatural())) {
         uint32_t wager = table_->getPlayerWager();
         uint32_t payout = wager;
         message_sender_->sendMessage(std::make_shared<PlayerPushMessage>("Player", std::to_string(payout)));
-      } else if (table_->checkPlayerBust()) {
-        message_sender_->sendMessage(std::make_shared<PlayerBustMessage>("Player", "0"));
-      } else {
-        message_sender_->sendMessage(std::make_shared<PlayerLoseMessage>("Player", "0"));
+        continue;
       }
+
+      if (table_->checkPlayerBust()) {
+        message_sender_->sendMessage(std::make_shared<PlayerBustMessage>("Player", "0"));
+        continue;
+      }
+
+      // Player must have lost
+      message_sender_->sendMessage(std::make_shared<PlayerLoseMessage>("Player", "0"));
     } while (table_->nextHand());
 
     message_sender_->sendMessage(std::make_shared<RoundCompletedMessage>("Player", ""));
