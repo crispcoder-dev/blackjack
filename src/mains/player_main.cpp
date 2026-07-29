@@ -10,6 +10,7 @@
 #include "subsystem.h"
 #include "unix_socket_client.h"
 #include "unix_socket_server.h"
+#include "utils.h"
 #include <chrono>
 #include <memory>
 #include <thread>
@@ -20,13 +21,13 @@ int main(int argc, char **argv) {
 
   // Args
   Config::PLAYER_LOG_LEVEL =
-      Config::ParseLogLevel(GetArg(argc, argv, "--log-level", "INFO"));
+      Config::ParseLogLevel(Utils::GetArg(argc, argv, "--log-level", "INFO"));
   Config::PLAYER_LOG_PATH =
-      GetArg(argc, argv, "--log-path", Config::PLAYER_LOG_PATH);
+      Utils::GetArg(argc, argv, "--log-path", Config::PLAYER_LOG_PATH);
   Config::PLAYER_UNIX_SOCKET_PATH =
-      GetArg(argc, argv, "--socket-path", Config::PLAYER_UNIX_SOCKET_PATH);
+      Utils::GetArg(argc, argv, "--socket-path", Config::PLAYER_UNIX_SOCKET_PATH);
   Config::GAME_UNIX_SOCKET_PATH =
-      GetArg(argc, argv, "--peer-socket-path", Config::GAME_UNIX_SOCKET_PATH);
+      Utils::GetArg(argc, argv, "--peer-socket-path", Config::GAME_UNIX_SOCKET_PATH);
 
   // Logger
   logger.open(Config::PLAYER_LOG_PATH, Config::PLAYER_LOG_LEVEL);

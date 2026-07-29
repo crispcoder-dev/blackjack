@@ -18,10 +18,10 @@ bjlogger::Logger logger;
 int main(int argc, char **argv) {
 
   // Args
-  Config::CLI_LOG_LEVEL = Config::ParseLogLevel(GetArg(argc, argv, "--log-level", "INFO"));
-  Config::CLI_LOG_PATH = GetArg(argc, argv, "--log-path", Config::CLI_LOG_PATH);
-  Config::CLI_UNIX_SOCKET_PATH = GetArg(argc, argv, "--socket-path", Config::CLI_UNIX_SOCKET_PATH);
-  Config::PLAYER_UNIX_SOCKET_PATH = GetArg(argc, argv, "--peer-socket-path", Config::PLAYER_UNIX_SOCKET_PATH);
+  Config::CLI_LOG_LEVEL = Config::ParseLogLevel(Utils::GetArg(argc, argv, "--log-level", "INFO"));
+  Config::CLI_LOG_PATH = Utils::GetArg(argc, argv, "--log-path", Config::CLI_LOG_PATH);
+  Config::CLI_UNIX_SOCKET_PATH = Utils::GetArg(argc, argv, "--socket-path", Config::CLI_UNIX_SOCKET_PATH);
+  Config::PLAYER_UNIX_SOCKET_PATH = Utils::GetArg(argc, argv, "--peer-socket-path", Config::PLAYER_UNIX_SOCKET_PATH);
 
   // Logger
   logger.open(Config::CLI_LOG_PATH, Config::CLI_LOG_LEVEL);
@@ -44,7 +44,6 @@ int main(int argc, char **argv) {
     if (!cli->isConnected()) {
       cli_client->connect(Config::PLAYER_UNIX_SOCKET_PATH);
       cli->receiveMessage(std::make_shared<RestartMessage>("CLI", ""));
-      sleep(1);
     }
 
     // Pump method reads from client and distributes messages.

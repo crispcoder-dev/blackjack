@@ -42,34 +42,46 @@ public:
       std::cout << "Main Menu: <play> <cash in> <change wager> <check balance> "
                    "<quit> <help>\n";
       std::string input = "";
-      Utils::receiveInput(input);
-      if (input == "play") {
-        message_sender_->sendMessage(std::make_shared<PlayHandMessage>("Player", ""));
-        state_machine_->transition(StateKind::Wait);
-        break;
-      } else if (input == "cash in") {
-        cashIn();
-        break;
-      } else if (input == "change wager") {
-        changeWager();
-        break;
-      } else if (input == "check balance") {
-        message_sender_->sendMessage(std::make_shared<CheckBalanceMessage>("Player", ""));
-        break;
-      } else if (input == "help") {
+      Utils::receiveInput(std::cin, input);
+
+      if (input == "help") {
         std::cout << "Type \"play\" to begin a round of blackjack.\n";
         std::cout << "Type \"check balance\" to display player balance.\n";
         std::cout << "Type \"cash in\" to add money to player balance.\n";
         std::cout << "Type \"change wager\" to set a new wager amount per hand.\n";
         std::cout << "Type \"quit\" to exit the game.\n";
-      } else if (input == "quit") {
+        continue;
+      }
+
+      if (input == "quit") {
         message_sender_->sendMessage(std::make_shared<QuitMessage>("Player", ""));
         message_sender_->sendMessage(std::make_shared<QuitMessage>("Game", ""));
         state_machine_->transition(StateKind::Quit);
         break;
-      } else {
-        std::cout << "Invalid option.\n";
       }
+
+      if (input == "play") {
+        message_sender_->sendMessage(std::make_shared<PlayHandMessage>("Player", ""));
+        state_machine_->transition(StateKind::Wait);
+        break;
+      }
+
+      if (input == "cash in") {
+        cashIn();
+        break;
+      }
+
+      if (input == "change wager") {
+        changeWager();
+        break;
+      }
+
+      if (input == "check balance") {
+        message_sender_->sendMessage(std::make_shared<CheckBalanceMessage>("Player", ""));
+        break;
+      }
+
+      std::cout << "Invalid option.\n";
     }
   }
 
@@ -77,7 +89,7 @@ public:
     while (true) {
       std::cout << "Enter an amount betwwn 25 and 10000 to cash in:\n";
       std::string input = "";
-      Utils::receiveInput(input);
+      Utils::receiveInput(std::cin, input);
       if (Utils::isInteger(input)) {
         int amount = std::stoi(input);
         if ((amount >= 25) && (amount <= 10000)) {
@@ -98,7 +110,7 @@ public:
     while (true) {
       std::cout << "Enter an amount between 25 and 3000 to wager:\n";
       std::string input = "";
-      Utils::receiveInput(input);
+      Utils::receiveInput(std::cin, input);
       if (Utils::isInteger(input)) {
         int amount = std::stoi(input);
         if ((amount >= 25) && (amount <= 3000)) {

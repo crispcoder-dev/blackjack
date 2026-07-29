@@ -5,7 +5,7 @@
 #include "message_handler.h"
 #include "message_sender.h"
 #include "state_machine.h"
-#include "utils.h"
+#include "utils/utils.h"
 #include <iostream>
 #include <memory>
 #include <string>
@@ -25,8 +25,8 @@ public:
   void handle(const std::shared_ptr<Message> &msg) override {
     while (true) {
       std::cout << "Insurance?: <Yes> <No>\n";
-      std::string input = "";
-      Utils::receiveInput(input);
+      std::string input;
+      Utils::receiveInput(std::cin, input);
 
       if (input == "yes") {
         message_sender_->sendMessage(std::make_shared<InsuranceMessage>("Player", "Accepted"));

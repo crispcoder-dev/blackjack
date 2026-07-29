@@ -2,7 +2,11 @@
 
 #include <string>
 
-// Looks for "--flag=value" in argv and returns value, or def if absent.
+namespace Utils {
+/**
+ * Scans argv for the first occurrence of flag=value and returns the value
+ * Returns the provided default paramter def if the flag is not found.
+ */
 inline std::string GetArg(int argc,
                           char **argv,
                           const std::string &flag,
@@ -16,3 +20,4 @@ inline std::string GetArg(int argc,
   }
   return def;
 }
+}; // namespace Utils

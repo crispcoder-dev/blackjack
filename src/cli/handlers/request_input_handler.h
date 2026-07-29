@@ -39,7 +39,7 @@ public:
       }
       std::cout << "\n";
       std::string input = "";
-      Utils::receiveInput(input);
+      Utils::receiveInput(std::cin, input);
       if (input == "hit") {
         message_sender_->sendMessage(std::make_shared<InputMessage>("Player", "Hit"));
         break;
