@@ -1,7 +1,8 @@
 #pragma once
 
 #include "game/decks/split_test_deck.h"
-#include "game/messages/to_player/player_win_message.h"
+#include "game/messages/to_player/lose_message.h"
+#include "game/messages/to_player/win_message.h"
 #include "player/messages/to_game/hit_message.h"
 #include "player/messages/to_game/split_message.h"
 #include "player/messages/to_game/stand_message.h"
@@ -26,9 +27,9 @@ public:
 
     addMessage(std::make_shared<StandMessage>("Game", ""));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PlayerWinMessage>("Player", "50"));
-    addResponseMessage(std::make_shared<PlayerWinMessage>("Player", "50"));
-    addResponseMessage(std::make_shared<RoundCompletedMessage>("Player", ""));
+    addResponseMessage(std::make_shared<WinMessage>("Player", "50"));
+    addResponseMessage(std::make_shared<WinMessage>("Player", "50"));
+    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
 
     // Wager, Split, Stand, Hit, Stand
     addMessage(std::make_shared<WagerMessage>("Game", "25"));
@@ -49,9 +50,9 @@ public:
 
     addMessage(std::make_shared<StandMessage>("Game", ""));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PlayerLoseMessage>("Player", "0"));
-    addResponseMessage(std::make_shared<PlayerLoseMessage>("Player", "0"));
-    addResponseMessage(std::make_shared<RoundCompletedMessage>("Player", ""));
+    addResponseMessage(std::make_shared<LoseMessage>("Player", "0"));
+    addResponseMessage(std::make_shared<LoseMessage>("Player", "0"));
+    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
   }
 
   std::string getName() const override {

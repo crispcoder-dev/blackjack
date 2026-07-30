@@ -1,6 +1,8 @@
 #pragma once
 
 #include "player/bank.h"
+#include "player/handlers/blackjack_handler.h"
+#include "player/handlers/bust_handler.h"
 #include "player/handlers/cash_in_handler.h"
 #include "player/handlers/change_wager_handler.h"
 #include "player/handlers/check_balance_handler.h"
@@ -8,21 +10,19 @@
 #include "player/handlers/insurance_handler.h"
 #include "player/handlers/insurance_offer_handler.h"
 #include "player/handlers/insurance_result_handler.h"
+#include "player/handlers/lose_handler.h"
 #include "player/handlers/play_handler.h"
-#include "player/handlers/player_blackjack_handler.h"
-#include "player/handlers/player_bust_handler.h"
 #include "player/handlers/player_choice_handler.h"
-#include "player/handlers/player_lose_handler.h"
-#include "player/handlers/player_push_handler.h"
-#include "player/handlers/player_quit_handler.h"
-#include "player/handlers/player_restart_handler.h"
-#include "player/handlers/player_surrendered_handler.h"
-#include "player/handlers/player_win_handler.h"
+#include "player/handlers/push_handler.h"
+#include "player/handlers/quit_handler.h"
+#include "player/handlers/restart_handler.h"
 #include "player/handlers/round_completed_handler.h"
+#include "player/handlers/surrender_handler.h"
 #include "player/handlers/table_data_handler.h"
 #include "player/handlers/wager_response_handler.h"
+#include "player/handlers/win_handler.h"
 #include "player/states/play_state.h"
-#include "player/states/player_start_state.h"
+#include "player/states/start_state.h"
 #include "player/wager_control.h"
 #include "subsystem/dispatcher.h"
 #include "subsystem/message/message_receiver.h"
@@ -50,19 +50,19 @@ public:
     std::shared_ptr<StateMachine> state_machine = std::make_shared<StateMachine>();
     state_machine->setName("Player State Machine");
     std::shared_ptr<State> quit_state = std::make_shared<QuitState>();
-    std::shared_ptr<State> player_start_state = std::make_shared<PlayerStartState>();
-    std::shared_ptr<State> play_state = std::make_shared<PlayState>();
+    std::shared_ptr<State> start_state = std::make_shared<PlayerStartState>();
+    std::shared_ptr<State> play_state = std::make_shared<PlayerPlayState>();
     state_machine->registerState(quit_state);
-    state_machine->registerState(player_start_state);
+    state_machine->registerState(start_state);
     state_machine->registerState(play_state);
-    state_machine->setCurrentState(player_start_state);
+    state_machine->setCurrentState(start_state);
     setStateMachine(state_machine);
 
     // Handlers
-    std::shared_ptr<MessageHandler> player_quit_handler =
+    std::shared_ptr<MessageHandler> quit_handler =
         std::make_shared<PlayerQuitHandler>(message_sender, state_machine);
 
-    std::shared_ptr<MessageHandler> player_restart_handler =
+    std::shared_ptr<MessageHandler> restart_handler =
         std::make_shared<PlayerRestartHandler>(message_sender, state_machine);
 
     std::shared_ptr<MessageHandler> cash_in_handler =
@@ -102,29 +102,23 @@ public:
         std::make_shared<InsuranceResultHandler>(message_sender, state_machine,
                                                  bank_, wager_control_);
 
-    std::shared_ptr<MessageHandler> player_win_handler =
-        std::make_shared<PlayerWinHandler>(message_sender, state_machine,
-                                           bank_);
+    std::shared_ptr<MessageHandler> win_handler =
+        std::make_shared<WinHandler>(message_sender, state_machine, bank_);
 
-    std::shared_ptr<MessageHandler> player_lose_handler =
-        std::make_shared<PlayerLoseHandler>(message_sender, state_machine,
-                                            bank_);
+    std::shared_ptr<MessageHandler> lose_handler =
+        std::make_shared<LoseHandler>(message_sender, state_machine, bank_);
 
-    std::shared_ptr<MessageHandler> player_bust_handler =
-        std::make_shared<PlayerBustHandler>(message_sender, state_machine,
-                                            bank_);
+    std::shared_ptr<MessageHandler> bust_handler =
+        std::make_shared<BustHandler>(message_sender, state_machine, bank_);
 
-    std::shared_ptr<MessageHandler> player_push_handler =
-        std::make_shared<PlayerPushHandler>(message_sender, state_machine,
-                                            bank_);
+    std::shared_ptr<MessageHandler> push_handler =
+        std::make_shared<PushHandler>(message_sender, state_machine, bank_);
 
-    std::shared_ptr<MessageHandler> player_surrendered_handler =
-        std::make_shared<PlayerSurrenderedHandler>(message_sender,
-                                                   state_machine, bank_);
+    std::shared_ptr<MessageHandler> surrender_handler =
+        std::make_shared<PlayerSurrenderHandler>(message_sender, state_machine, bank_);
 
-    std::shared_ptr<MessageHandler> player_blackjack_handler =
-        std::make_shared<PlayerBlackjackHandler>(message_sender, state_machine,
-                                                 bank_);
+    std::shared_ptr<MessageHandler> blackjack_handler =
+        std::make_shared<BlackjackHandler>(message_sender, state_machine, bank_);
 
     std::shared_ptr<MessageHandler> round_completed_handler =
         std::make_shared<RoundCompletedHandler>(message_sender, state_machine);
@@ -135,8 +129,8 @@ public:
     // Dispatcher
     std::shared_ptr<Dispatcher> dispatcher =
         std::make_shared<Dispatcher>(state_machine);
-    dispatcher->registerHandler(MessageKind::Quit, player_quit_handler);
-    dispatcher->registerHandler(MessageKind::Restart, player_restart_handler);
+    dispatcher->registerHandler(MessageKind::Quit, quit_handler);
+    dispatcher->registerHandler(MessageKind::Restart, restart_handler);
     dispatcher->registerHandler(MessageKind::CashIn, cash_in_handler);
     dispatcher->registerHandler(MessageKind::ChangeWager, change_wager_handler);
     dispatcher->registerHandler(MessageKind::CheckBalance, check_balance_handler);
@@ -144,16 +138,16 @@ public:
     dispatcher->registerHandler(MessageKind::TableData, table_data_handler);
     dispatcher->registerHandler(MessageKind::PlayerChoice, player_choice_handler);
     dispatcher->registerHandler(MessageKind::Input, input_message_handler);
-    dispatcher->registerHandler(MessageKind::PlayerWin, player_win_handler);
-    dispatcher->registerHandler(MessageKind::PlayerLose, player_lose_handler);
-    dispatcher->registerHandler(MessageKind::PlayerBust, player_bust_handler);
-    dispatcher->registerHandler(MessageKind::PlayerPush, player_push_handler);
-    dispatcher->registerHandler(MessageKind::PlayerSurrender, player_surrendered_handler);
-    dispatcher->registerHandler(MessageKind::PlayerBlackjack, player_blackjack_handler);
+    dispatcher->registerHandler(MessageKind::Win, win_handler);
+    dispatcher->registerHandler(MessageKind::Lose, lose_handler);
+    dispatcher->registerHandler(MessageKind::Bust, bust_handler);
+    dispatcher->registerHandler(MessageKind::Push, push_handler);
+    dispatcher->registerHandler(MessageKind::GameSurrender, surrender_handler);
+    dispatcher->registerHandler(MessageKind::Blackjack, blackjack_handler);
     dispatcher->registerHandler(MessageKind::InsuranceOffer, insurance_offer_handler);
     dispatcher->registerHandler(MessageKind::Insurance, insurance_handler);
     dispatcher->registerHandler(MessageKind::InsuranceResult, insurance_result_handler);
-    dispatcher->registerHandler(MessageKind::RoundCompleted, round_completed_handler);
+    dispatcher->registerHandler(MessageKind::GameRoundCompleted, round_completed_handler);
     dispatcher->registerHandler(MessageKind::WagerResponse, wager_response_handler);
     setDispatcher(dispatcher);
   }

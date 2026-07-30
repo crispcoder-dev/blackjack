@@ -16,6 +16,9 @@ public:
                      const std::shared_ptr<MessageFactory> &message_factory)
       : queue_(queue), message_factory_(message_factory) {}
 
+  /**
+   * Closes all connections
+   */
   ~ConnectionRegistry() {
     for (auto &c : connections_) {
       closeConnection(c.first);

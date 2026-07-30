@@ -1,9 +1,9 @@
 #pragma once
 
-#include "cli/messages/quit_message.h"
 #include "subsystem/message/message.h"
 #include "subsystem/message/message_handler.h"
 #include "subsystem/message/message_sender.h"
+#include "subsystem/message/quit_message.h"
 #include "subsystem/state_machine.h"
 #include <memory>
 #include <string>

@@ -31,7 +31,7 @@ public:
       return;
     }
 
-    logger.LOG(bjlogger::ERROR, "CLI::DisplayInsuranceResultHandler: received bad message.");
+    logger.LOG(bjlogger::ERROR, getName() + ": received bad message.");
   }
 
 private:

@@ -6,25 +6,25 @@
 #include <memory>
 #include <set>
 
-class PlayState : public State {
+class PlayerPlayState : public State {
 public:
-  PlayState() {}
+  PlayerPlayState() {}
 
   StateKind kind() const override {
-    return StateKind::Play;
+    return StateKind::PlayerPlay;
   }
 
   bool accept(const std::shared_ptr<Message> &msg) override {
     auto accept_list = std::set<MessageKind>{
       MessageKind::Restart,
       MessageKind::Quit,
-      MessageKind::RoundCompleted,
-      MessageKind::PlayerWin,
-      MessageKind::PlayerLose,
-      MessageKind::PlayerBust,
-      MessageKind::PlayerPush,
-      MessageKind::PlayerSurrender,
-      MessageKind::PlayerBlackjack,
+      MessageKind::GameRoundCompleted,
+      MessageKind::Win,
+      MessageKind::Lose,
+      MessageKind::Bust,
+      MessageKind::Push,
+      MessageKind::GameSurrender,
+      MessageKind::Blackjack,
       MessageKind::PlayerChoice,
       MessageKind::InsuranceOffer,
       MessageKind::Insurance,

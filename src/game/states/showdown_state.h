@@ -1,12 +1,12 @@
 #pragma once
 
-#include "game/messages/to_player/player_blackjack_message.h"
-#include "game/messages/to_player/player_bust_message.h"
-#include "game/messages/to_player/player_lose_message.h"
-#include "game/messages/to_player/player_push_message.h"
-#include "game/messages/to_player/player_surrender_message.h"
-#include "game/messages/to_player/player_win_message.h"
+#include "game/messages/to_player/blackjack_message.h"
+#include "game/messages/to_player/bust_message.h"
+#include "game/messages/to_player/lose_message.h"
+#include "game/messages/to_player/push_message.h"
 #include "game/messages/to_player/round_completed_message.h"
+#include "game/messages/to_player/surrender_message.h"
+#include "game/messages/to_player/win_message.h"
 #include "game/table.h"
 #include "subsystem/message/message_sender.h"
 #include "subsystem/state/state.h"
@@ -35,41 +35,41 @@ public:
       if (table_->checkPlayerSurrendered()) {
         uint32_t wager = table_->getPlayerWager();
         uint32_t surrender_payout = (wager / 2);
-        message_sender_->sendMessage(std::make_shared<PlayerSurrenderMessage>("Player", std::to_string(surrender_payout)));
+        message_sender_->sendMessage(std::make_shared<GameSurrenderMessage>("Player", std::to_string(surrender_payout)));
         continue;
       }
 
       if (table_->checkPlayerNatural() && !table_->checkDealerNatural()) {
         uint32_t wager = table_->getPlayerWager();
         uint32_t blackjack_payout = wager + (wager * 3) / 2;
-        message_sender_->sendMessage(std::make_shared<PlayerBlackjackMessage>("Player", std::to_string(blackjack_payout)));
+        message_sender_->sendMessage(std::make_shared<BlackjackMessage>("Player", std::to_string(blackjack_payout)));
         continue;
       }
 
       if (table_->checkPlayerWin()) {
         uint32_t wager = table_->getPlayerWager();
         uint32_t payout = wager + wager;
-        message_sender_->sendMessage(std::make_shared<PlayerWinMessage>("Player", std::to_string(payout)));
+        message_sender_->sendMessage(std::make_shared<WinMessage>("Player", std::to_string(payout)));
         continue;
       }
 
       if (table_->checkPlayerPush() || (table_->checkPlayerNatural() && table_->checkDealerNatural())) {
         uint32_t wager = table_->getPlayerWager();
         uint32_t payout = wager;
-        message_sender_->sendMessage(std::make_shared<PlayerPushMessage>("Player", std::to_string(payout)));
+        message_sender_->sendMessage(std::make_shared<PushMessage>("Player", std::to_string(payout)));
         continue;
       }
 
       if (table_->checkPlayerBust()) {
-        message_sender_->sendMessage(std::make_shared<PlayerBustMessage>("Player", "0"));
+        message_sender_->sendMessage(std::make_shared<BustMessage>("Player", "0"));
         continue;
       }
 
       // Player must have lost
-      message_sender_->sendMessage(std::make_shared<PlayerLoseMessage>("Player", "0"));
+      message_sender_->sendMessage(std::make_shared<LoseMessage>("Player", "0"));
     } while (table_->nextHand());
 
-    message_sender_->sendMessage(std::make_shared<RoundCompletedMessage>("Player", ""));
+    message_sender_->sendMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
     state_machine_->transition(StateKind::GameStart);
   }
 

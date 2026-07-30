@@ -5,7 +5,7 @@
 
 enum class MessageKind : uint8_t {
   Null,
-  // CLI
+  // Interface
   Quit,
   Restart,
   CashIn,
@@ -20,16 +20,16 @@ enum class MessageKind : uint8_t {
   InsuranceResponse,
   Split,
   Stand,
-  Surrender,
+  PlayerSurrender,
   Wager,
   CashInResponse,
   ChangeWagerResponse,
-  CLIRoundCompleted,
   DisplayBalance,
   DisplayHandResult,
   DisplayInsuranceResult,
   DisplayTable,
   InsufficientFunds,
+  PlayerRoundCompleted,
   PlayResponse,
   RequestInput,
   RequestInsurance,
@@ -37,14 +37,14 @@ enum class MessageKind : uint8_t {
   HandResult,
   InsuranceOffer,
   InsuranceResult,
-  PlayerBlackjack,
-  PlayerBust,
+  Blackjack,
+  Bust,
   PlayerChoice,
-  PlayerLose,
-  PlayerPush,
-  PlayerSurrender,
-  PlayerWin,
-  RoundCompleted,
+  Lose,
+  Push,
+  GameSurrender,
+  Win,
+  GameRoundCompleted,
   TableData,
   WagerResponse,
 };
@@ -65,11 +65,12 @@ inline std::string messageKindToString(MessageKind kind) {
     case MessageKind::InsuranceResponse: return "InsuranceResponse";
     case MessageKind::Split: return "Split";
     case MessageKind::Stand: return "Stand";
-    case MessageKind::Surrender: return "Surrender";
+    case MessageKind::GameSurrender: return "GameSurrender";
+    case MessageKind::PlayerSurrender: return "PlayerSurrender";
     case MessageKind::Wager: return "WagerMessage";
     case MessageKind::CashInResponse: return "CashInResponse";
     case MessageKind::ChangeWagerResponse: return "ChangeWagerResponse";
-    case MessageKind::CLIRoundCompleted: return "CLIRoundCompleted";
+    case MessageKind::PlayerRoundCompleted: return "PlayerRoundCompleted";
     case MessageKind::DisplayBalance: return "DisplayBalance";
     case MessageKind::DisplayHandResult: return "DisplayHandResult";
     case MessageKind::DisplayInsuranceResult: return "DisplayInsuranceResult";
@@ -81,14 +82,13 @@ inline std::string messageKindToString(MessageKind kind) {
     case MessageKind::HandResult: return "HandResult";
     case MessageKind::InsuranceOffer: return "InsuranceOffer";
     case MessageKind::InsuranceResult: return "InsuranceResult";
-    case MessageKind::PlayerBlackjack: return "PlayerBlackjack";
-    case MessageKind::PlayerBust: return "PlayerBust";
+    case MessageKind::Blackjack: return "Blackjack";
+    case MessageKind::Bust: return "Bust";
     case MessageKind::PlayerChoice: return "PlayerChoice";
-    case MessageKind::PlayerLose: return "PlayerLose";
-    case MessageKind::PlayerPush: return "PlayerPush";
-    case MessageKind::PlayerSurrender: return "PlayerSurrender";
-    case MessageKind::PlayerWin: return "PlayerWin";
-    case MessageKind::RoundCompleted: return "RoundCompleted";
+    case MessageKind::Lose: return "Lose";
+    case MessageKind::Push: return "Push";
+    case MessageKind::Win: return "Win";
+    case MessageKind::GameRoundCompleted: return "GameRoundCompleted";
     case MessageKind::TableData: return "TableData";
     case MessageKind::WagerResponse: return "WagerResponse";
     default: return "Unknown";

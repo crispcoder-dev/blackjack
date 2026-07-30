@@ -8,16 +8,16 @@
 #include <memory>
 #include <set>
 
-class PlayingHandState : public State {
+class CLIPlayState : public State {
 public:
-  PlayingHandState(const std::shared_ptr<MessageSender> &message_sender,
-                   const std::shared_ptr<StateMachine> &state_machine) {
+  CLIPlayState(const std::shared_ptr<MessageSender> &message_sender,
+               const std::shared_ptr<StateMachine> &state_machine) {
     message_sender_ = message_sender;
     state_machine_ = state_machine;
   }
 
   StateKind kind() const override {
-    return StateKind::PlayingHand;
+    return StateKind::CLIPlay;
   }
 
   bool accept(const std::shared_ptr<Message> &msg) override {
@@ -30,7 +30,7 @@ public:
       MessageKind::DisplayHandResult,
       MessageKind::DisplayInsuranceResult,
       MessageKind::RequestInput,
-      MessageKind::CLIRoundCompleted,
+      MessageKind::PlayerRoundCompleted,
       MessageKind::RequestInsurance,
     };
     return accept_list.count(msg->kind()) > 0;

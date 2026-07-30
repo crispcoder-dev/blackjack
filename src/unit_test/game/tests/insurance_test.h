@@ -24,8 +24,8 @@ public:
 
     // Hand lose
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PlayerLoseMessage>("Player", ""));
-    addResponseMessage(std::make_shared<RoundCompletedMessage>("Player", ""));
+    addResponseMessage(std::make_shared<LoseMessage>("Player", ""));
+    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
 
     // Start Hand
     addMessage(std::make_shared<WagerMessage>("Game", "25"));
@@ -37,8 +37,8 @@ public:
 
     // Hand lose
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PlayerLoseMessage>("Player", ""));
-    addResponseMessage(std::make_shared<RoundCompletedMessage>("Player", ""));
+    addResponseMessage(std::make_shared<LoseMessage>("Player", ""));
+    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
 
     // Start Hand
     addMessage(std::make_shared<WagerMessage>("Game", "25"));
@@ -54,8 +54,8 @@ public:
     addResponseMessage(std::make_shared<PlayerChoiceMessage>("Player", ""));
     addMessage(std::make_shared<StandMessage>("Game", ""));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PlayerWinMessage>("Player", ""));
-    addResponseMessage(std::make_shared<RoundCompletedMessage>("Player", ""));
+    addResponseMessage(std::make_shared<WinMessage>("Player", ""));
+    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
 
     // Start Hand
     addMessage(std::make_shared<WagerMessage>("Game", "25"));
@@ -69,8 +69,8 @@ public:
     addResponseMessage(std::make_shared<PlayerChoiceMessage>("Player", ""));
     addMessage(std::make_shared<StandMessage>("Game", ""));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PlayerLoseMessage>("Player", ""));
-    addResponseMessage(std::make_shared<RoundCompletedMessage>("Player", ""));
+    addResponseMessage(std::make_shared<LoseMessage>("Player", ""));
+    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
   }
 
   std::string getName() const override {

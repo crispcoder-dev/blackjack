@@ -71,11 +71,11 @@ public:
     }
 
     if (input == "Surrender") {
-      message_sender_->sendMessage(std::make_shared<SurrenderMessage>("Game", ""));
+      message_sender_->sendMessage(std::make_shared<PlayerSurrenderMessage>("Game", ""));
       return;
     }
 
-    logger.LOG(bjlogger::ERROR, "Player::InputMessageHandler: bad message received.");
+    logger.LOG(bjlogger::ERROR, getName() + ": bad message received.");
     message_sender_->sendMessage(std::make_shared<RequestInputMessage>("CLI", ""));
   }
 

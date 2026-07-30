@@ -24,13 +24,13 @@ public:
       send(std::make_shared<WagerMessage>("Game", "25"));
 
       auto msgs = drainPlayerQueue();
-      bool round_done = containsKind(msgs, MessageKind::RoundCompleted);
+      bool round_done = containsKind(msgs, MessageKind::GameRoundCompleted);
 
       // Reject insurance offer messages from game.
       if (containsKind(msgs, MessageKind::InsuranceOffer)) {
         send(std::make_shared<InsuranceResponseMessage>("Game", "Rejected"));
         auto more = drainPlayerQueue();
-        round_done = round_done || containsKind(more, MessageKind::RoundCompleted);
+        round_done = round_done || containsKind(more, MessageKind::GameRoundCompleted);
       }
 
       // Stand on every round.

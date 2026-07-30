@@ -37,7 +37,7 @@ public:
     if (Utils::isInteger(winnings_str)) {
       winnings = std::stoi(winnings_str);
     } else {
-      logger.LOG(bjlogger::ERROR, "Player::HandResultHandler: bad integer.");
+      logger.LOG(bjlogger::ERROR, getName() + ": bad integer.");
       winnings = 0;
     }
     std::getline(ss, result);

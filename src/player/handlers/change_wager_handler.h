@@ -31,14 +31,14 @@ public:
 
   void handle(const std::shared_ptr<Message> &msg) override {
     if (!Utils::isInteger(msg->getBody())) {
-      logger.LOG(bjlogger::ERROR, "Player::ChangeWagerHandler: bad integer.");
+      logger.LOG(bjlogger::ERROR, getName() + ": bad integer.");
       message_sender_->sendMessage(std::make_shared<ChangeWagerResponseMessage>("CLI", "Rejected"));
       return;
     }
 
     int wager = std::stoi(msg->getBody());
     if (wager < 0) {
-      logger.LOG(bjlogger::ERROR, "Player::ChangeWagerHandler: wager less than 0");
+      logger.LOG(bjlogger::ERROR, getName() + ": wager less than 0");
       message_sender_->sendMessage(std::make_shared<ChangeWagerResponseMessage>("CLI", "Rejected"));
       return;
     }

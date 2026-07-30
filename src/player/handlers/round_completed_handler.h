@@ -1,6 +1,6 @@
 #pragma once
 
-#include "player/messages/to_interface/cli_round_completed_message.h"
+#include "player/messages/to_interface/round_completed_message.h"
 #include "subsystem/message/message.h"
 #include "subsystem/message/message_handler.h"
 #include "subsystem/message/message_sender.h"
@@ -22,7 +22,7 @@ public:
 
   void handle(const std::shared_ptr<Message> &msg) override {
     state_machine_->transition(StateKind::PlayerStart);
-    message_sender_->sendMessage(std::make_shared<CLIRoundCompletedMessage>("CLI", ""));
+    message_sender_->sendMessage(std::make_shared<PlayerRoundCompletedMessage>("CLI", ""));
   }
 
 private:

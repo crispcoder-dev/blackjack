@@ -11,6 +11,7 @@ class Subsystem {
 public:
   Subsystem() : max_msgs_per_tick_(100) {}
   virtual ~Subsystem() {}
+  virtual const std::string getName() const = 0;
 
   void setMessageSender(const std::shared_ptr<MessageSender> &msg_sender) {
     msg_sender_ = msg_sender;
@@ -53,8 +54,6 @@ public:
       logger.LOG(bjlogger::ERROR, "Subsystem " + getName() + " hit max_msgs_per_tick_ cap");
     }
   }
-
-  virtual const std::string getName() const = 0;
 
   virtual bool isQuitState() {
     return state_machine_->getCurrentState()->kind() == StateKind::Quit;

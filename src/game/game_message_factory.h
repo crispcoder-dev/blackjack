@@ -1,8 +1,6 @@
 #pragma once
 
 #include "bjlogger.h"
-#include "cli/messages/quit_message.h"
-#include "cli/messages/restart_message.h"
 #include "player/messages/to_game/double_down_message.h"
 #include "player/messages/to_game/hit_message.h"
 #include "player/messages/to_game/insurance_response_message.h"
@@ -13,6 +11,8 @@
 #include "subsystem/message/message.h"
 #include "subsystem/message/message_factory.h"
 #include "subsystem/message/message_kind.h"
+#include "subsystem/message/quit_message.h"
+#include "subsystem/message/restart_message.h"
 #include <memory>
 #include <stdexcept>
 
@@ -32,11 +32,11 @@ public:
       case MessageKind::InsuranceResponse: return std::make_shared<InsuranceResponseMessage>(recipient, body);
       case MessageKind::Split: return std::make_shared<SplitMessage>(recipient, body);
       case MessageKind::Stand: return std::make_shared<StandMessage>(recipient, body);
-      case MessageKind::Surrender: return std::make_shared<SurrenderMessage>(recipient, body);
+      case MessageKind::PlayerSurrender: return std::make_shared<PlayerSurrenderMessage>(recipient, body);
       case MessageKind::Wager: return std::make_shared<WagerMessage>(recipient, body);
       default:
-        logger.LOG(bjlogger::ERROR, "GameMessageFactory:: unknown message kind");
-        throw std::runtime_error("GameMessageFactory:: unknown message kind");
+        logger.LOG(bjlogger::ERROR, "GameMessageFactory: unknown message kind");
+        throw std::runtime_error("GameMessageFactory: unknown message kind");
     }
   }
 };

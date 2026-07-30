@@ -11,24 +11,24 @@
 #include <memory>
 #include <string>
 
-class PlayerPushHandler : public MessageHandler {
+class PushHandler : public MessageHandler {
 public:
-  PlayerPushHandler(const std::shared_ptr<MessageSender> &sender,
-                    const std::shared_ptr<StateMachine> &state_machine,
-                    const std::shared_ptr<Bank> &bank) {
+  PushHandler(const std::shared_ptr<MessageSender> &sender,
+              const std::shared_ptr<StateMachine> &state_machine,
+              const std::shared_ptr<Bank> &bank) {
     message_sender_ = sender;
     state_machine_ = state_machine;
     bank_ = bank;
   }
 
   std::string getName() const override {
-    return "PlayerPushHandler";
+    return "PushHandler";
   }
 
   void handle(const std::shared_ptr<Message> &msg) override {
     int winnings = 0;
     if (!Utils::isInteger(msg->getBody())) {
-      logger.LOG(bjlogger::ERROR, "Player::PlayerPushHandler: bad integer.");
+      logger.LOG(bjlogger::ERROR, getName() + ": bad integer.");
       return;
     }
 

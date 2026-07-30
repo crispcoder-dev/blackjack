@@ -10,18 +10,18 @@
 #include <memory>
 #include <string>
 
-class SurrenderHandler : public MessageHandler {
+class GameSurrenderHandler : public MessageHandler {
 public:
-  SurrenderHandler(const std::shared_ptr<MessageSender> &message_sender,
-                   const std::shared_ptr<StateMachine> &state_machine,
-                   const std::shared_ptr<Table> &table) {
+  GameSurrenderHandler(const std::shared_ptr<MessageSender> &message_sender,
+                       const std::shared_ptr<StateMachine> &state_machine,
+                       const std::shared_ptr<Table> &table) {
     message_sender_ = message_sender;
     state_machine_ = state_machine;
     table_ = table;
   }
 
   std::string getName() const override {
-    return "SurrenderHandler";
+    return "GameSurrenderHandler";
   }
 
   void handle(const std::shared_ptr<Message> &msg) override {

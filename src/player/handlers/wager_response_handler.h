@@ -24,7 +24,7 @@ public:
   void handle(const std::shared_ptr<Message> &msg) override {
     if (msg->getBody() == "Accepted") {
       message_sender_->sendMessage(std::make_shared<PlayResponseMessage>("CLI", "Accepted"));
-      state_machine_->transition(StateKind::Play);
+      state_machine_->transition(StateKind::PlayerPlay);
       return;
     }
 
@@ -34,7 +34,7 @@ public:
       return;
     }
 
-    logger.LOG(bjlogger::ERROR, "Player::WagerResponseHandler: bad message received");
+    logger.LOG(bjlogger::ERROR, getName() + ": bad message received");
   }
 
 private:

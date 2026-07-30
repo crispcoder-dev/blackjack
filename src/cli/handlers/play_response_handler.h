@@ -22,7 +22,7 @@ public:
 
   void handle(const std::shared_ptr<Message> &msg) override {
     if (msg->getBody() == "Accepted") {
-      state_machine_->transition(StateKind::PlayingHand);
+      state_machine_->transition(StateKind::CLIPlay);
       return;
     }
 

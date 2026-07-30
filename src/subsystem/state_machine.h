@@ -10,8 +10,6 @@
 
 class StateMachine {
 public:
-  StateMachine() {}
-
   void setCurrentState(const std::shared_ptr<State> &state) {
     current_state_ = state;
   }

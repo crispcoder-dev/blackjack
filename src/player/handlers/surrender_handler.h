@@ -11,9 +11,9 @@
 #include <memory>
 #include <string>
 
-class PlayerBlackjackHandler : public MessageHandler {
+class PlayerSurrenderHandler : public MessageHandler {
 public:
-  PlayerBlackjackHandler(const std::shared_ptr<MessageSender> &sender,
+  PlayerSurrenderHandler(const std::shared_ptr<MessageSender> &sender,
                          const std::shared_ptr<StateMachine> &state_machine,
                          const std::shared_ptr<Bank> &bank) {
     message_sender_ = sender;
@@ -22,20 +22,20 @@ public:
   }
 
   std::string getName() const override {
-    return "PlayerBlackjackHandler";
+    return "PlayerSurrenderHandler";
   }
 
   void handle(const std::shared_ptr<Message> &msg) override {
     int winnings = 0;
-    if (!Utils::isInteger(msg->getBody())) {
-      logger.LOG(bjlogger::ERROR, "Player::PlayerBlackjackHandler: bad integer.");
-      return;
+    if (Utils::isInteger(msg->getBody())) {
+      winnings = std::stoi(msg->getBody());
+    } else {
+      logger.LOG(bjlogger::ERROR, getName() + ": bad integer.");
+      winnings = 0;
     }
-
-    winnings = std::stoi(msg->getBody());
     bank_->add(winnings);
     std::string balance = std::to_string(bank_->getBalance());
-    std::string display_message = "Player has Blackjack! Won " + std::to_string(winnings) + "!\n";
+    std::string display_message = "Player Surrendered\n";
     display_message += "Balance is " + balance + "\n";
     message_sender_->sendMessage(std::make_shared<DisplayHandResultMessage>("CLI", display_message));
   }

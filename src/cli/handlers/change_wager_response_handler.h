@@ -26,7 +26,7 @@ public:
       return;
     }
 
-    logger.LOG(bjlogger::ERROR, "CLI:ChangeWagerResponseHandler: received bad message.");
+    logger.LOG(bjlogger::ERROR, getName() + ": received bad message.");
   }
 
 private:

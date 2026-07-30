@@ -1,5 +1,6 @@
 #pragma once
 
+#include "game/messages/to_player/bust_message.h"
 #include "game/messages/to_player/round_completed_message.h"
 #include "game/messages/to_player/table_data_message.h"
 #include "game/messages/to_player/wager_response_message.h"
@@ -20,8 +21,8 @@ public:
     addMessage(std::make_shared<HitMessage>("Game", ""));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PlayerBustMessage>("Player", ""));
-    addResponseMessage(std::make_shared<RoundCompletedMessage>("Player", ""));
+    addResponseMessage(std::make_shared<BustMessage>("Player", ""));
+    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
 
     // Test 2
     addMessage(std::make_shared<WagerMessage>("Game", "25"));
@@ -32,8 +33,8 @@ public:
     addMessage(std::make_shared<HitMessage>("Game", ""));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PlayerBustMessage>("Player", ""));
-    addResponseMessage(std::make_shared<RoundCompletedMessage>("Player", ""));
+    addResponseMessage(std::make_shared<BustMessage>("Player", ""));
+    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
 
     // Test 3
     addMessage(std::make_shared<WagerMessage>("Game", "25"));
@@ -48,8 +49,8 @@ public:
     addMessage(std::make_shared<HitMessage>("Game", ""));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PlayerBustMessage>("Player", ""));
-    addResponseMessage(std::make_shared<RoundCompletedMessage>("Player", ""));
+    addResponseMessage(std::make_shared<BustMessage>("Player", ""));
+    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
 
     // Test 4
     addMessage(std::make_shared<WagerMessage>("Game", "25"));
@@ -64,8 +65,8 @@ public:
     addMessage(std::make_shared<HitMessage>("Game", ""));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PlayerBustMessage>("Player", ""));
-    addResponseMessage(std::make_shared<RoundCompletedMessage>("Player", ""));
+    addResponseMessage(std::make_shared<BustMessage>("Player", ""));
+    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
   }
 
   std::string getName() const override {

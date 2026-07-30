@@ -17,7 +17,7 @@ public:
   }
 
   std::string getName() const override {
-    return "PlayResponseHandler";
+    return "QuitHandler";
   }
 
   void handle(const std::shared_ptr<Message> &msg) override {

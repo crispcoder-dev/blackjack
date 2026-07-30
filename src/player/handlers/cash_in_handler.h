@@ -27,14 +27,14 @@ public:
 
   void handle(const std::shared_ptr<Message> &msg) override {
     if (!Utils::isInteger(msg->getBody())) {
-      logger.LOG(bjlogger::ERROR, "Player::CashInHandler: bad cash in message");
+      logger.LOG(bjlogger::ERROR, getName() + ": bad cash in message");
       message_sender_->sendMessage(std::make_shared<CashInResponseMessage>("CLI", "Rejected"));
       return;
     }
 
     int amount = std::stoi(msg->getBody());
     if (amount < 1) {
-      logger.LOG(bjlogger::ERROR, "Player::CashInHandler: cash in amount less than 1");
+      logger.LOG(bjlogger::ERROR, getName() + ": cash in amount less than 1");
       message_sender_->sendMessage(std::make_shared<CashInResponseMessage>("CLI", "Rejected"));
       return;
     }

@@ -37,7 +37,7 @@ public:
       } else if (input == "Rejected") {
         message_sender_->sendMessage(std::make_shared<InsuranceResponseMessage>("Game", "Rejected"));
       } else {
-        logger.LOG(bjlogger::ERROR, "Player::InsuranceHandler: received bad message.");
+        logger.LOG(bjlogger::ERROR, getName() + ": received bad message.");
         message_sender_->sendMessage(std::make_shared<RequestInsuranceMessage>("CLI", ""));
       }
     } else {

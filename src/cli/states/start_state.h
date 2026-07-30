@@ -1,11 +1,11 @@
 #pragma once
 
-#include "cli/messages/quit_message.h"
 #include "cli/messages/to_player/cash_in_message.h"
 #include "cli/messages/to_player/change_wager_message.h"
 #include "cli/messages/to_player/check_balance_message.h"
 #include "cli/messages/to_player/play_hand_message.h"
 #include "subsystem/message/message_sender.h"
+#include "subsystem/message/quit_message.h"
 #include "subsystem/state/state.h"
 #include "subsystem/state/state_kind.h"
 #include "subsystem/state_machine.h"

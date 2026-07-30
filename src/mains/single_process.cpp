@@ -1,9 +1,9 @@
 #include "bjlogger.h"
 #include "cli/cli.h"
-#include "cli/messages/restart_message.h"
 #include "game/game.h"
 #include "player/player.h"
 #include "subsystem/message/message_queue.h"
+#include "subsystem/message/restart_message.h"
 #include "subsystem/single_process/message_sender.h"
 #include "subsystem/subsystem.h"
 #include <chrono>

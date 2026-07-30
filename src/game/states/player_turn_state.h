@@ -32,7 +32,7 @@ public:
       MessageKind::Hit,
       MessageKind::DoubleDown,
       MessageKind::Split,
-      MessageKind::Surrender,
+      MessageKind::PlayerSurrender,
       MessageKind::Stand
     };
     return accept_list.count(msg->kind()) > 0;

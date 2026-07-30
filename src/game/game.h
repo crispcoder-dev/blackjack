@@ -1,34 +1,32 @@
 #pragma once
 
+#include "game/deck.h"
+#include "game/double_deck.h"
+// #include "game/single_deck.h"
+
+#include "game/handlers/double_down_handler.h"
+#include "game/handlers/hit_handler.h"
+#include "game/handlers/insurance_response_handler.h"
+#include "game/handlers/quit_handler.h"
+#include "game/handlers/restart_handler.h"
+#include "game/handlers/split_handler.h"
+#include "game/handlers/stand_handler.h"
+#include "game/handlers/surrender_handler.h"
+#include "game/handlers/wager_handler.h"
+#include "game/states/deal_state.h"
+#include "game/states/dealer_turn_state.h"
+#include "game/states/insurance_state.h"
+#include "game/states/player_turn_state.h"
+#include "game/states/showdown_state.h"
+#include "game/states/start_state.h"
+#include "game/states/wager_state.h"
+#include "game/table.h"
 #include "subsystem/dispatcher.h"
 #include "subsystem/message/message_receiver.h"
 #include "subsystem/message/message_sender.h"
 #include "subsystem/state/quit_state.h"
 #include "subsystem/state_machine.h"
 #include "subsystem/subsystem.h"
-
-#include "game/deck.h"
-#include "game/double_deck.h"
-// #include "game/single_deck.h"
-#include "game/table.h"
-
-#include "game/states/deal_state.h"
-#include "game/states/dealer_turn_state.h"
-#include "game/states/game_start_state.h"
-#include "game/states/insurance_state.h"
-#include "game/states/player_turn_state.h"
-#include "game/states/showdown_state.h"
-#include "game/states/wager_state.h"
-
-#include "game/handlers/double_down_handler.h"
-#include "game/handlers/game_quit_handler.h"
-#include "game/handlers/game_restart_handler.h"
-#include "game/handlers/hit_handler.h"
-#include "game/handlers/insurance_response_handler.h"
-#include "game/handlers/split_handler.h"
-#include "game/handlers/stand_handler.h"
-#include "game/handlers/surrender_handler.h"
-#include "game/handlers/wager_handler.h"
 
 class Game : public Subsystem {
 public:
@@ -72,21 +70,21 @@ public:
     std::shared_ptr<MessageHandler> double_down_handler = std::make_shared<DoubleDownHandler>(message_sender, state_machine, table);
     std::shared_ptr<MessageHandler> stand_handler = std::make_shared<StandHandler>(message_sender, state_machine, table);
     std::shared_ptr<MessageHandler> split_handler = std::make_shared<SplitHandler>(message_sender, state_machine, table);
-    std::shared_ptr<MessageHandler> surrender_handler = std::make_shared<SurrenderHandler>(message_sender, state_machine, table);
-    std::shared_ptr<MessageHandler> game_restart_handler = std::make_shared<GameRestartHandler>(message_sender, state_machine, table);
-    std::shared_ptr<MessageHandler> game_quit_handler = std::make_shared<GameQuitHandler>(message_sender, state_machine, table);
+    std::shared_ptr<MessageHandler> surrender_handler = std::make_shared<GameSurrenderHandler>(message_sender, state_machine, table);
+    std::shared_ptr<MessageHandler> restart_handler = std::make_shared<GameRestartHandler>(message_sender, state_machine, table);
+    std::shared_ptr<MessageHandler> quit_handler = std::make_shared<GameQuitHandler>(message_sender, state_machine, table);
     std::shared_ptr<MessageHandler> insurance_resp_handler = std::make_shared<InsuranceResponseHandler>(message_sender, state_machine, table);
 
     // Dispatcher
     std::shared_ptr<Dispatcher> dispatcher = std::make_shared<Dispatcher>(state_machine);
-    dispatcher->registerHandler(MessageKind::Quit, game_quit_handler);
-    dispatcher->registerHandler(MessageKind::Restart, game_restart_handler);
+    dispatcher->registerHandler(MessageKind::Quit, quit_handler);
+    dispatcher->registerHandler(MessageKind::Restart, restart_handler);
     dispatcher->registerHandler(MessageKind::Wager, wager_handler);
     dispatcher->registerHandler(MessageKind::Hit, hit_handler);
     dispatcher->registerHandler(MessageKind::DoubleDown, double_down_handler);
     dispatcher->registerHandler(MessageKind::Stand, stand_handler);
     dispatcher->registerHandler(MessageKind::Split, split_handler);
-    dispatcher->registerHandler(MessageKind::Surrender, surrender_handler);
+    dispatcher->registerHandler(MessageKind::PlayerSurrender, surrender_handler);
     dispatcher->registerHandler(MessageKind::InsuranceResponse, insurance_resp_handler);
     setDispatcher(dispatcher);
   }

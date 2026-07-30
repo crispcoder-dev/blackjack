@@ -1,5 +1,6 @@
 #pragma once
 
+#include "game/messages/to_player/blackjack_message.h"
 #include "game/messages/to_player/round_completed_message.h"
 #include "game/messages/to_player/table_data_message.h"
 #include "game/messages/to_player/wager_response_message.h"
@@ -14,29 +15,29 @@ public:
     addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PlayerBlackjackMessage>("Player", ""));
-    addResponseMessage(std::make_shared<RoundCompletedMessage>("Player", ""));
+    addResponseMessage(std::make_shared<BlackjackMessage>("Player", ""));
+    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
 
     addMessage(std::make_shared<WagerMessage>("Game", "25"));
     addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PlayerBlackjackMessage>("Player", ""));
-    addResponseMessage(std::make_shared<RoundCompletedMessage>("Player", ""));
+    addResponseMessage(std::make_shared<BlackjackMessage>("Player", ""));
+    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
 
     addMessage(std::make_shared<WagerMessage>("Game", "25"));
     addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PlayerBlackjackMessage>("Player", ""));
-    addResponseMessage(std::make_shared<RoundCompletedMessage>("Player", ""));
+    addResponseMessage(std::make_shared<BlackjackMessage>("Player", ""));
+    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
 
     addMessage(std::make_shared<WagerMessage>("Game", "25"));
     addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PlayerBlackjackMessage>("Player", ""));
-    addResponseMessage(std::make_shared<RoundCompletedMessage>("Player", ""));
+    addResponseMessage(std::make_shared<BlackjackMessage>("Player", ""));
+    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
   }
 
   std::string getName() const override {

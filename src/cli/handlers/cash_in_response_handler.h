@@ -33,7 +33,7 @@ public:
       return;
     }
 
-    logger.LOG(bjlogger::ERROR, "CLI::CashInResponseHandler: received bad message.");
+    logger.LOG(bjlogger::ERROR, getName() + ": received bad message.");
   }
 
 private:

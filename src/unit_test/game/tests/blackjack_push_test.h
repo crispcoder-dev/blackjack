@@ -1,7 +1,7 @@
 #pragma once
 
 #include "game/decks/blackjack_push_test_deck.h"
-#include "game/messages/to_player/player_push_message.h"
+#include "game/messages/to_player/push_message.h"
 #include "game/messages/to_player/round_completed_message.h"
 #include "game/messages/to_player/table_data_message.h"
 #include "game/messages/to_player/wager_response_message.h"
@@ -16,16 +16,16 @@ public:
     // Second table data message is dealer flipping hole card
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PlayerPushMessage>("Player", ""));
-    addResponseMessage(std::make_shared<RoundCompletedMessage>("Player", ""));
+    addResponseMessage(std::make_shared<PushMessage>("Player", ""));
+    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
 
     addMessage(std::make_shared<WagerMessage>("Game", "25"));
     addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
     // Second table data message is dealer flipping hole card
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PlayerPushMessage>("Player", ""));
-    addResponseMessage(std::make_shared<RoundCompletedMessage>("Player", ""));
+    addResponseMessage(std::make_shared<PushMessage>("Player", ""));
+    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
   }
 
   std::string getName() const override {

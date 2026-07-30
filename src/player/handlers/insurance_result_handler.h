@@ -35,7 +35,7 @@ public:
       bank_->withdraw(wager_control_->getWager() / 2);
       message_sender_->sendMessage(std::make_shared<DisplayInsuranceResultMessage>("CLI", "Lose"));
     } else {
-      logger.LOG(bjlogger::ERROR, "Player::InsuranceResultHandler: received bad message.");
+      logger.LOG(bjlogger::ERROR, getName() + ": received bad message.");
     }
   }
 
