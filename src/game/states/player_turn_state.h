@@ -1,6 +1,6 @@
 #pragma once
 
-#include "game/messages/to_player/player_choice_message.h"
+#include "game/messages/to_player/game_choice_message.h"
 #include "game/table.h"
 #include "subsystem/message/message.h"
 #include "subsystem/message/message_sender.h"
@@ -69,7 +69,7 @@ public:
       state_machine_->transition(StateKind::DealerTurn);
       return;
     }
-    message_sender_->sendMessage(std::make_shared<PlayerChoiceMessage>("Player", options));
+    message_sender_->sendMessage(std::make_shared<GameChoiceMessage>("Player", options));
   }
 
 private:

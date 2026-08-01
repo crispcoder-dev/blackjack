@@ -14,7 +14,7 @@ public:
     addMessage(std::make_shared<WagerMessage>("Game", "25"));
     addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PlayerChoiceMessage>("Player", ""));
+    addResponseMessage(std::make_shared<GameChoiceMessage>("Player", ""));
 
     addMessage(std::make_shared<StandMessage>("Game", ""));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
@@ -25,11 +25,11 @@ public:
     addMessage(std::make_shared<WagerMessage>("Game", "25"));
     addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PlayerChoiceMessage>("Player", ""));
+    addResponseMessage(std::make_shared<GameChoiceMessage>("Player", ""));
 
     addMessage(std::make_shared<HitMessage>("Game", "25"));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PlayerChoiceMessage>("Player", ""));
+    addResponseMessage(std::make_shared<GameChoiceMessage>("Player", ""));
 
     addMessage(std::make_shared<StandMessage>("Game", ""));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
@@ -40,7 +40,7 @@ public:
     addMessage(std::make_shared<WagerMessage>("Game", "25"));
     addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PlayerChoiceMessage>("Player", ""));
+    addResponseMessage(std::make_shared<GameChoiceMessage>("Player", ""));
 
     addMessage(std::make_shared<HitMessage>("Game", "25"));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));

@@ -51,7 +51,7 @@ public:
     addResponseMessage(std::make_shared<InsuranceResultMessage>("Player", ""));
 
     // Hand win
-    addResponseMessage(std::make_shared<PlayerChoiceMessage>("Player", ""));
+    addResponseMessage(std::make_shared<GameChoiceMessage>("Player", ""));
     addMessage(std::make_shared<StandMessage>("Game", ""));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
     addResponseMessage(std::make_shared<WinMessage>("Player", ""));
@@ -66,7 +66,7 @@ public:
     addMessage(std::make_shared<InsuranceResponseMessage>("Game", "Rejected"));
 
     // Hand Lose
-    addResponseMessage(std::make_shared<PlayerChoiceMessage>("Player", ""));
+    addResponseMessage(std::make_shared<GameChoiceMessage>("Player", ""));
     addMessage(std::make_shared<StandMessage>("Game", ""));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
     addResponseMessage(std::make_shared<LoseMessage>("Player", ""));

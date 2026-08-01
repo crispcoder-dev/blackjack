@@ -30,10 +30,10 @@ public:
   void handle(const std::shared_ptr<Message> &msg) override {
     if (msg->getBody() == "Win") {
       bank_->add(wager_control_->getWager());
-      message_sender_->sendMessage(std::make_shared<DisplayInsuranceResultMessage>("CLI", "Win"));
+      message_sender_->sendMessage(std::make_shared<DisplayInsuranceResultMessage>("Interface", "Win"));
     } else if (msg->getBody() == "Lose") {
       bank_->withdraw(wager_control_->getWager() / 2);
-      message_sender_->sendMessage(std::make_shared<DisplayInsuranceResultMessage>("CLI", "Lose"));
+      message_sender_->sendMessage(std::make_shared<DisplayInsuranceResultMessage>("Interface", "Lose"));
     } else {
       logger.LOG(bjlogger::ERROR, getName() + ": received bad message.");
     }

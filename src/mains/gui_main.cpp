@@ -8,7 +8,7 @@
 // This intentionally does NOT talk to Player/Game yet -- it's just the felt,
 // card slots, chip area, balance readout, and action buttons laid out and
 // drawn. Once this looks right, the next pass wires it up to receive
-// table_data_message / request_input_message style updates the same way
+// table_data_message / request_choice_message style updates the same way
 // player's other handlers do, and turns the buttons into real hit/stand/etc.
 // ---------------------------------------------------------------------------
 

@@ -4,14 +4,14 @@
 #include "subsystem/message/message_kind.h"
 #include <string>
 
-class InputMessage : public Message {
+class RequestChoiceMessage : public Message {
 public:
-  InputMessage(const std::string &recipient, const std::string &body) {
+  RequestChoiceMessage(const std::string &recipient, const std::string &body) {
     setRecipient(recipient);
     setBody(body);
   }
 
   MessageKind kind() const override {
-    return MessageKind::Input;
+    return MessageKind::RequestChoice;
   }
 };

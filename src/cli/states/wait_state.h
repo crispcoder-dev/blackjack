@@ -1,26 +1,33 @@
 #pragma once
 
 #include "subsystem/message/message.h"
-#include "subsystem/state/state.h"
 #include "subsystem/state/state_kind.h"
+#include "subsystem/state/wait_state.h"
 #include <memory>
 #include <set>
 
-class WaitState : public State {
+class CLIWaitState : public WaitState {
 public:
-  WaitState() {}
+  CLIWaitState() {}
 
   StateKind kind() const override {
-    return StateKind::Wait;
+    return StateKind::CLIWait;
   }
 
   bool accept(const std::shared_ptr<Message> &msg) override {
     auto accept_list = std::set<MessageKind>{
       MessageKind::Restart,
       MessageKind::Quit,
-      MessageKind::ChangeWagerResponse,
       MessageKind::CashInResponse,
+      MessageKind::ChangeWagerResponse,
+      MessageKind::DisplayBalance,
+      MessageKind::DisplayHandResult,
+      MessageKind::DisplayTable,
+      MessageKind::InsufficientFunds,
       MessageKind::PlayResponse,
+      MessageKind::RequestChoice,
+      MessageKind::RequestInsurance,
+      MessageKind::PlayerRoundCompleted,
     };
     return accept_list.count(msg->kind()) > 0;
   }

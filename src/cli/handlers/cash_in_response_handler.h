@@ -1,20 +1,15 @@
 #pragma once
 
+#include "bjlogger.h"
 #include "subsystem/message/message.h"
 #include "subsystem/message/message_handler.h"
-#include "subsystem/message/message_sender.h"
-#include "subsystem/state/state_kind.h"
-#include "subsystem/state_machine.h"
+#include <iostream>
 #include <memory>
 #include <string>
 
 class CashInResponseHandler : public MessageHandler {
 public:
-  CashInResponseHandler(const std::shared_ptr<MessageSender> &sender,
-                        const std::shared_ptr<StateMachine> &state_machine) {
-    message_sender_ = sender;
-    state_machine_ = state_machine;
-  }
+  CashInResponseHandler() {}
 
   std::string getName() const override {
     return "CashInReponseHandler";
@@ -22,21 +17,16 @@ public:
 
   void handle(const std::shared_ptr<Message> &msg) override {
     if (msg->getBody() == "Accepted") {
-      state_machine_->transition(StateKind::CLIStart);
+      std::cout << "Cash in successful.\n";
       return;
     }
 
     if (msg->getBody() == "Rejected") {
-      std::cout << "Error cashing in...\n";
-      logger.LOG(bjlogger::ERROR, "Error cashing in...");
-      state_machine_->transition(StateKind::CLIStart);
+      std::cout << "Cash in failed.\n";
+      logger.LOG(bjlogger::ERROR, getName() + ": cash in failed.");
       return;
     }
 
     logger.LOG(bjlogger::ERROR, getName() + ": received bad message.");
   }
-
-private:
-  std::shared_ptr<MessageSender> message_sender_;
-  std::shared_ptr<StateMachine> state_machine_;
 };

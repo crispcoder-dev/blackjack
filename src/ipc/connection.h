@@ -13,11 +13,19 @@
 
 class Connection {
 public:
-  Connection(const std::string &name,
+  Connection(const std::string &peer_name,
              int sockfd,
              const std::shared_ptr<MessageQueue> &queue,
              const std::shared_ptr<MessageFactory> &message_factory)
-      : name_(name), sockfd_(sockfd), queue_(queue), message_factory_(message_factory) {}
+      : peer_name_(peer_name),
+        sockfd_(sockfd),
+        queue_(queue),
+        message_factory_(message_factory),
+        is_marked_for_close_(false) {}
+
+  bool isMarkedForClose() const {
+    return is_marked_for_close_;
+  }
 
   /**
    * Called every tick to "pump" data in from the connection
@@ -36,7 +44,7 @@ public:
     // Attempt to decode frame
     MessageCodec::DecodedFrame decodedFrame;
     if (!MessageCodec::decodeFrame(frame, decodedFrame)) {
-      logger.LOG(bjlogger::ERROR, "Connection " + name_ + ": failed to decode frame");
+      logger.LOG(bjlogger::ERROR, "Connection " + peer_name_ + ": failed to decode frame");
       return;
     }
 
@@ -49,15 +57,16 @@ public:
     try {
       msg = message_factory_->create(frame.kind, frame.recipient, frame.body);
     } catch (const std::exception &e) {
-      logger.LOG(bjlogger::ERROR, std::string("Connection " + name_ + ": ") + e.what());
+      logger.LOG(bjlogger::ERROR, std::string("Connection " + peer_name_ + ": ") + e.what());
       return;
     }
 
+    msg->setSender(peer_name_);
     queue_->receiveMessage(msg);
   }
 
-  std::string getName() const {
-    return name_;
+  std::string getPeerName() const {
+    return peer_name_;
   }
 
   int getSockfd() const {
@@ -94,8 +103,8 @@ public:
         continue;
       }
       if (n == 0) {
-        logger.LOG(bjlogger::ERROR, "Connection: " + name_ + " closed the connection");
-        close(sockfd_);
+        logger.LOG(bjlogger::ERROR, "Connection: " + peer_name_ + " closed the connection");
+        is_marked_for_close_ = true;
         return false;
       }
       break;
@@ -129,9 +138,10 @@ public:
   }
 
 private:
+  bool is_marked_for_close_;
   std::shared_ptr<MessageFactory> message_factory_;
   std::shared_ptr<MessageQueue> queue_;
   std::string recv_buffer_;
-  std::string name_;
+  std::string peer_name_;
   int sockfd_;
 };

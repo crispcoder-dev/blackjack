@@ -27,7 +27,7 @@ public:
     std::string display_message = "Player Bust";
     std::string balance = std::to_string(bank_->getBalance());
     display_message = display_message + "\nBalance is " + balance + "\n";
-    message_sender_->sendMessage(std::make_shared<DisplayHandResultMessage>("CLI", display_message));
+    message_sender_->sendMessage(std::make_shared<DisplayHandResultMessage>("Interface", display_message));
   }
 
 private:

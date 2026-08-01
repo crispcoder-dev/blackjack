@@ -9,7 +9,7 @@
 #include "player/messages/to_interface/display_table_message.h"
 #include "player/messages/to_interface/insufficient_funds_message.h"
 #include "player/messages/to_interface/play_response_message.h"
-#include "player/messages/to_interface/request_input_message.h"
+#include "player/messages/to_interface/request_choice_message.h"
 #include "player/messages/to_interface/request_insurance_message.h"
 #include "player/messages/to_interface/round_completed_message.h"
 #include "subsystem/message/message.h"
@@ -17,6 +17,7 @@
 #include "subsystem/message/message_kind.h"
 #include "subsystem/message/quit_message.h"
 #include "subsystem/message/restart_message.h"
+#include "subsystem/message/set_interface_phase_message.h"
 #include <memory>
 #include <stdexcept>
 
@@ -40,8 +41,9 @@ public:
       case MessageKind::DisplayTable: return std::make_shared<DisplayTableMessage>(recipient, body);
       case MessageKind::InsufficientFunds: return std::make_shared<InsufficientFundsMessage>(recipient, body);
       case MessageKind::PlayResponse: return std::make_shared<PlayResponseMessage>(recipient, body);
-      case MessageKind::RequestInput: return std::make_shared<RequestInputMessage>(recipient, body);
+      case MessageKind::RequestChoice: return std::make_shared<RequestChoiceMessage>(recipient, body);
       case MessageKind::RequestInsurance: return std::make_shared<RequestInsuranceMessage>(recipient, body);
+      case MessageKind::SetInterfacePhase: return std::make_shared<SetInterfacePhaseMessage>(recipient, body);
       default:
         logger.LOG(bjlogger::ERROR, "CLIMessageFactory: unknown message kind");
         throw std::runtime_error("CLIMessageFactory: unknown message kind");

@@ -24,7 +24,7 @@ public:
   }
 
   void handle(const std::shared_ptr<Message> &msg) override {
-    message_sender_->sendMessage(std::make_shared<RequestInsuranceMessage>("CLI", ""));
+    message_sender_->sendMessage(std::make_shared<RequestInsuranceMessage>("Interface", ""));
   }
 
 private:

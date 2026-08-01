@@ -11,6 +11,10 @@ class SingleProcessMessageSender : public MessageSender {
 public:
   SingleProcessMessageSender() {}
 
+  const std::string getName() const override {
+    return "SingleProcessMessageSender";
+  }
+
   void registerReceiver(const std::shared_ptr<MessageReceiver> &receiver) override {
     registry_[receiver->getName()] = receiver;
   }

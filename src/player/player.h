@@ -6,13 +6,13 @@
 #include "player/handlers/cash_in_handler.h"
 #include "player/handlers/change_wager_handler.h"
 #include "player/handlers/check_balance_handler.h"
-#include "player/handlers/input_message_handler.h"
+#include "player/handlers/choice_handler.h"
+#include "player/handlers/game_choice_handler.h"
 #include "player/handlers/insurance_handler.h"
 #include "player/handlers/insurance_offer_handler.h"
 #include "player/handlers/insurance_result_handler.h"
 #include "player/handlers/lose_handler.h"
 #include "player/handlers/play_handler.h"
-#include "player/handlers/player_choice_handler.h"
 #include "player/handlers/push_handler.h"
 #include "player/handlers/quit_handler.h"
 #include "player/handlers/restart_handler.h"
@@ -73,19 +73,18 @@ public:
                                              bank_, wager_control_);
 
     std::shared_ptr<MessageHandler> check_balance_handler =
-        std::make_shared<CheckBalanceHandler>(message_sender, state_machine,
-                                              bank_);
+        std::make_shared<CheckBalanceHandler>(message_sender, bank_);
 
     std::shared_ptr<MessageHandler> play_handler =
         std::make_shared<PlayHandler>(message_sender, state_machine, bank_,
                                       wager_control_);
 
-    std::shared_ptr<MessageHandler> player_choice_handler =
-        std::make_shared<PlayerChoiceHandler>(message_sender, state_machine);
+    std::shared_ptr<MessageHandler> game_choice_handler =
+        std::make_shared<GameChoiceHandler>(message_sender);
 
-    std::shared_ptr<MessageHandler> input_message_handler =
-        std::make_shared<InputMessageHandler>(message_sender, state_machine,
-                                              bank_, wager_control_);
+    std::shared_ptr<MessageHandler> choice_handler =
+        std::make_shared<ChoiceHandler>(message_sender, state_machine,
+                                        bank_, wager_control_);
 
     std::shared_ptr<MessageHandler> table_data_handler =
         std::make_shared<TableDataHandler>(message_sender, state_machine);
@@ -136,8 +135,8 @@ public:
     dispatcher->registerHandler(MessageKind::CheckBalance, check_balance_handler);
     dispatcher->registerHandler(MessageKind::PlayHand, play_handler);
     dispatcher->registerHandler(MessageKind::TableData, table_data_handler);
-    dispatcher->registerHandler(MessageKind::PlayerChoice, player_choice_handler);
-    dispatcher->registerHandler(MessageKind::Input, input_message_handler);
+    dispatcher->registerHandler(MessageKind::GameChoice, game_choice_handler);
+    dispatcher->registerHandler(MessageKind::Choice, choice_handler);
     dispatcher->registerHandler(MessageKind::Win, win_handler);
     dispatcher->registerHandler(MessageKind::Lose, lose_handler);
     dispatcher->registerHandler(MessageKind::Bust, bust_handler);

@@ -2,29 +2,19 @@
 
 #include "subsystem/message/message.h"
 #include "subsystem/message/message_handler.h"
-#include "subsystem/message/message_sender.h"
-#include "subsystem/state/state_kind.h"
-#include "subsystem/state_machine.h"
+#include <iostream>
 #include <memory>
 #include <string>
 
 class CLIRoundCompletedHandler : public MessageHandler {
 public:
-  CLIRoundCompletedHandler(const std::shared_ptr<MessageSender> &sender,
-                           const std::shared_ptr<StateMachine> &state_machine) {
-    message_sender_ = sender;
-    state_machine_ = state_machine;
-  }
+  CLIRoundCompletedHandler() {}
 
   std::string getName() const override {
     return "CLIRoundCompletedHandler";
   }
 
   void handle(const std::shared_ptr<Message> &msg) override {
-    state_machine_->transition(StateKind::CLIStart);
+    std::cout << "Round Completed.\n";
   }
-
-private:
-  std::shared_ptr<MessageSender> message_sender_;
-  std::shared_ptr<StateMachine> state_machine_;
 };

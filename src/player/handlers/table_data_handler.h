@@ -21,7 +21,7 @@ public:
   }
 
   void handle(const std::shared_ptr<Message> &msg) override {
-    message_sender_->sendMessage(std::make_shared<DisplayTableMessage>("CLI", msg->getBody()));
+    message_sender_->sendMessage(std::make_shared<DisplayTableMessage>("Interface", msg->getBody()));
   }
 
 private:

@@ -112,32 +112,32 @@ public:
       return;
     }
 
-    // Need first byte to get name length
+    // Need first byte to get peer name length
     const std::string &buffer = it->second.buffer;
     if (buffer.size() < 1) {
       return;
     }
 
-    // Need name_len + 1 bytes to get name.
+    // Need name_len + 1 bytes to get peer name.
     uint8_t name_len = (uint8_t)buffer[0];
     if (buffer.size() < (size_t)(1 + name_len)) {
       return;
     }
 
-    std::string name = buffer.substr(1, name_len);
+    std::string peer_name = buffer.substr(1, name_len);
     std::string leftover = buffer.substr(1 + name_len);
     pending_.erase(it);
 
     // Only accept connection from expected clients
-    if (!(name == "Player" || name == "Game" || name == "CLI" || name == "GUI")) {
-      logger.LOG(bjlogger::ERROR, "Handshake: bad client name '" + name + "', connection rejected");
+    if (!(peer_name == "Player" || peer_name == "Game" || peer_name == "Interface")) {
+      logger.LOG(bjlogger::ERROR, "Handshake: bad client name '" + peer_name + "', connection rejected");
       close(fd);
       return;
     }
 
     // Save connection and pass along excess bytes that were read.
-    connection_registry_->registerConnection(name, fd, leftover);
-    logger.LOG(bjlogger::INFO, "Handshake: " + name + " connected");
+    connection_registry_->registerConnection(peer_name, fd, leftover);
+    logger.LOG(bjlogger::INFO, "Handshake: " + peer_name + " connected");
   }
 
   /**

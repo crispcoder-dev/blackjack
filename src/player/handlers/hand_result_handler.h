@@ -73,7 +73,7 @@ public:
     ss << "Balance is " + balance << "\n";
     display_message = ss.str();
 
-    message_sender_->sendMessage(std::make_shared<DisplayHandResultMessage>("CLI", display_message));
+    message_sender_->sendMessage(std::make_shared<DisplayHandResultMessage>("Interface", display_message));
   }
 
 private:

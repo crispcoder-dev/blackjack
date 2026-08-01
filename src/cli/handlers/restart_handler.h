@@ -2,7 +2,6 @@
 
 #include "subsystem/message/message.h"
 #include "subsystem/message/message_handler.h"
-#include "subsystem/message/message_sender.h"
 #include "subsystem/state/state_kind.h"
 #include "subsystem/state_machine.h"
 #include <memory>
@@ -10,9 +9,7 @@
 
 class RestartHandler : public MessageHandler {
 public:
-  RestartHandler(const std::shared_ptr<MessageSender> &sender,
-                 const std::shared_ptr<StateMachine> &state_machine) {
-    message_sender_ = sender;
+  RestartHandler(const std::shared_ptr<StateMachine> &state_machine) {
     state_machine_ = state_machine;
   }
 
@@ -25,6 +22,5 @@ public:
   }
 
 private:
-  std::shared_ptr<MessageSender> message_sender_;
   std::shared_ptr<StateMachine> state_machine_;
 };

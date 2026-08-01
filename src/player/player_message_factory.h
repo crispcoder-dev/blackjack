@@ -4,16 +4,16 @@
 #include "cli/messages/to_player/cash_in_message.h"
 #include "cli/messages/to_player/change_wager_message.h"
 #include "cli/messages/to_player/check_balance_message.h"
-#include "cli/messages/to_player/input_message.h"
+#include "cli/messages/to_player/choice_message.h"
 #include "cli/messages/to_player/insurance_message.h"
 #include "cli/messages/to_player/play_hand_message.h"
 #include "game/messages/to_player/blackjack_message.h"
 #include "game/messages/to_player/bust_message.h"
+#include "game/messages/to_player/game_choice_message.h"
 #include "game/messages/to_player/hand_result_message.h"
 #include "game/messages/to_player/insurance_offer_message.h"
 #include "game/messages/to_player/insurance_result_message.h"
 #include "game/messages/to_player/lose_message.h"
-#include "game/messages/to_player/player_choice_message.h"
 #include "game/messages/to_player/push_message.h"
 #include "game/messages/to_player/round_completed_message.h"
 #include "game/messages/to_player/surrender_message.h"
@@ -42,7 +42,7 @@ public:
       case MessageKind::CashIn: return std::make_shared<CashInMessage>(recipient, body);
       case MessageKind::ChangeWager: return std::make_shared<ChangeWagerMessage>(recipient, body);
       case MessageKind::CheckBalance: return std::make_shared<CheckBalanceMessage>(recipient, body);
-      case MessageKind::Input: return std::make_shared<InputMessage>(recipient, body);
+      case MessageKind::Choice: return std::make_shared<ChoiceMessage>(recipient, body);
       case MessageKind::Insurance: return std::make_shared<InsuranceMessage>(recipient, body);
       case MessageKind::PlayHand: return std::make_shared<PlayHandMessage>(recipient, body);
       case MessageKind::HandResult: return std::make_shared<HandResultMessage>(recipient, body);
@@ -50,7 +50,7 @@ public:
       case MessageKind::InsuranceResult: return std::make_shared<InsuranceResultMessage>(recipient, body);
       case MessageKind::Blackjack: return std::make_shared<BlackjackMessage>(recipient, body);
       case MessageKind::Bust: return std::make_shared<BustMessage>(recipient, body);
-      case MessageKind::PlayerChoice: return std::make_shared<PlayerChoiceMessage>(recipient, body);
+      case MessageKind::GameChoice: return std::make_shared<GameChoiceMessage>(recipient, body);
       case MessageKind::Lose: return std::make_shared<LoseMessage>(recipient, body);
       case MessageKind::Push: return std::make_shared<PushMessage>(recipient, body);
       case MessageKind::Win: return std::make_shared<WinMessage>(recipient, body);

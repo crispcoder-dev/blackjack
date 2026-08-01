@@ -38,10 +38,10 @@ public:
         message_sender_->sendMessage(std::make_shared<InsuranceResponseMessage>("Game", "Rejected"));
       } else {
         logger.LOG(bjlogger::ERROR, getName() + ": received bad message.");
-        message_sender_->sendMessage(std::make_shared<RequestInsuranceMessage>("CLI", ""));
+        message_sender_->sendMessage(std::make_shared<RequestInsuranceMessage>("Interface", ""));
       }
     } else {
-      message_sender_->sendMessage(std::make_shared<InsufficientFundsMessage>("CLI", "Insufficient funds to place insurance bet."));
+      message_sender_->sendMessage(std::make_shared<InsufficientFundsMessage>("Interface", "Insufficient funds to place insurance bet."));
       message_sender_->sendMessage(std::make_shared<InsuranceResponseMessage>("Game", "Rejected"));
     }
   }

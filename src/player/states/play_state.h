@@ -25,11 +25,11 @@ public:
       MessageKind::Push,
       MessageKind::GameSurrender,
       MessageKind::Blackjack,
-      MessageKind::PlayerChoice,
+      MessageKind::GameChoice, // from game
       MessageKind::InsuranceOffer,
       MessageKind::Insurance,
       MessageKind::InsuranceResult,
-      MessageKind::Input,
+      MessageKind::Choice, // from interface
       MessageKind::TableData,
     };
     return accept_list.count(msg->kind()) > 0;

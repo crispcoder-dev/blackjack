@@ -11,7 +11,7 @@ enum class MessageKind : uint8_t {
   CashIn,
   ChangeWager,
   CheckBalance,
-  Input,
+  Choice,
   Insurance,
   PlayHand,
   // Player
@@ -31,15 +31,16 @@ enum class MessageKind : uint8_t {
   InsufficientFunds,
   PlayerRoundCompleted,
   PlayResponse,
-  RequestInput,
+  RequestChoice,
   RequestInsurance,
+  SetInterfacePhase,
   // Game
   HandResult,
   InsuranceOffer,
   InsuranceResult,
   Blackjack,
   Bust,
-  PlayerChoice,
+  GameChoice,
   Lose,
   Push,
   GameSurrender,
@@ -57,7 +58,7 @@ inline std::string messageKindToString(MessageKind kind) {
     case MessageKind::CashIn: return "CashIn";
     case MessageKind::ChangeWager: return "ChangeWager";
     case MessageKind::CheckBalance: return "CheckBalance";
-    case MessageKind::Input: return "Input";
+    case MessageKind::Choice: return "Choice";
     case MessageKind::Insurance: return "Insurance";
     case MessageKind::PlayHand: return "PlayHand";
     case MessageKind::DoubleDown: return "DoubleDown";
@@ -77,20 +78,21 @@ inline std::string messageKindToString(MessageKind kind) {
     case MessageKind::DisplayTable: return "DisplayTable";
     case MessageKind::InsufficientFunds: return "InsufficientFunds";
     case MessageKind::PlayResponse: return "PlayResponse";
-    case MessageKind::RequestInput: return "RequestInput";
+    case MessageKind::RequestChoice: return "RequestChoice";
     case MessageKind::RequestInsurance: return "RequestInsurance";
     case MessageKind::HandResult: return "HandResult";
     case MessageKind::InsuranceOffer: return "InsuranceOffer";
     case MessageKind::InsuranceResult: return "InsuranceResult";
     case MessageKind::Blackjack: return "Blackjack";
     case MessageKind::Bust: return "Bust";
-    case MessageKind::PlayerChoice: return "PlayerChoice";
+    case MessageKind::GameChoice: return "GameChoice";
     case MessageKind::Lose: return "Lose";
     case MessageKind::Push: return "Push";
     case MessageKind::Win: return "Win";
     case MessageKind::GameRoundCompleted: return "GameRoundCompleted";
     case MessageKind::TableData: return "TableData";
     case MessageKind::WagerResponse: return "WagerResponse";
+    case MessageKind::SetInterfacePhase: return "SetInterfacePhase";
     default: return "Unknown";
   }
 }

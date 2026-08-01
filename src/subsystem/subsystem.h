@@ -9,7 +9,8 @@
 
 class Subsystem {
 public:
-  Subsystem() : max_msgs_per_tick_(100) {}
+  Subsystem() : max_msgs_per_tick_(100) {
+  }
   virtual ~Subsystem() {}
   virtual const std::string getName() const = 0;
 
@@ -37,17 +38,19 @@ public:
     msg_receiver_->receiveMessage(msg);
   }
 
-  void processMessage() {
+  virtual void processMessage() {
     if (msg_receiver_->hasMessages()) {
       dispatcher_->dispatch(msg_receiver_->getMessage());
     }
   }
 
-  void processAllMessages() {
+  virtual void processAllMessages() {
     uint32_t count = 0;
     while (msg_receiver_->hasMessages() && count < max_msgs_per_tick_) {
       logger.LOG(bjlogger::INFO, "Subsystem " + getName() + ": Processing a received message...");
       count++;
+
+      // Pass message to handlers
       dispatcher_->dispatch(msg_receiver_->getMessage());
     }
     if (count >= max_msgs_per_tick_) {

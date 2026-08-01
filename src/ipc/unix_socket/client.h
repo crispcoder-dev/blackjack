@@ -14,8 +14,8 @@
 
 class UNIXSocketClient {
 public:
-  UNIXSocketClient(const std::string &name, const std::shared_ptr<MessageFactory> &message_factory)
-      : name_(name), message_factory_(message_factory), is_connected_(false) {
+  UNIXSocketClient(const std::string &local_name, const std::shared_ptr<MessageFactory> &message_factory)
+      : local_name_(local_name), message_factory_(message_factory), is_connected_(false) {
 
     queue_ = std::make_shared<MessageQueue>();
   }
@@ -24,12 +24,12 @@ public:
    * Connects to unix socket at address.
    * Throws runtime exception if connection fails.
    */
-  void connect(const std::string &address) {
+  void connect(const std::string &address, const std::string &peer_name) {
     // Bind socket
     int sockfd = socket(AF_UNIX, SOCK_STREAM, 0);
     if (sockfd == -1) {
-      logger.LOG(bjlogger::ERROR, "UNIXSocketClient:: failed to create socket");
-      throw std::runtime_error("UNIXSocketClient: failed to create socket");
+      logger.LOG(bjlogger::ERROR, local_name_ + ": failed to create socket");
+      throw std::runtime_error(local_name_ + ": failed to create socket");
     }
 
     // Construct sun family path
@@ -41,20 +41,20 @@ public:
     // Attempt connection
     if (::connect(sockfd, (struct sockaddr *)&server_addr, sizeof(struct sockaddr_un)) == -1) {
       close(sockfd);
-      logger.LOG(bjlogger::ERROR, "UNIXSocketClient: failed to connect to " + address);
-      throw std::runtime_error("UNIXSocketClient: failed to connect");
+      logger.LOG(bjlogger::ERROR, local_name_ + ": failed to connect to " + address);
+      throw std::runtime_error(local_name_ + ": failed to connect");
     }
 
     // Handshake: tell the server who we are.
-    uint8_t name_len = (uint8_t)name_.size();
-    if ((write(sockfd, &name_len, sizeof(name_len)) == -1) || (write(sockfd, name_.c_str(), name_.length()) == -1)) {
+    uint8_t name_len = (uint8_t)local_name_.size();
+    if ((write(sockfd, &name_len, sizeof(name_len)) == -1) || (write(sockfd, local_name_.c_str(), local_name_.length()) == -1)) {
       close(sockfd);
-      logger.LOG(bjlogger::ERROR, "UNIXSocketClient: failed to send identification");
-      throw std::runtime_error("UNIXSocketClient: failed handshake");
+      logger.LOG(bjlogger::ERROR, local_name_ + ": failed to send identification");
+      throw std::runtime_error(local_name_ + ": failed handshake");
     }
 
     // Save connection
-    conn_ = std::make_shared<Connection>(name_, sockfd, queue_, message_factory_);
+    conn_ = std::make_shared<Connection>(peer_name, sockfd, queue_, message_factory_);
     conn_->setNonBlocking();
 
     is_connected_ = true;
@@ -68,7 +68,7 @@ public:
    * Encodes and sends a message over the unix socket.
    */
   void sendMessage(const std::shared_ptr<Message> &msg) {
-    logger.LOG(bjlogger::INFO, "UNIXSocketClient: sending " + msg->getName() + " to " + msg->getRecipient());
+    logger.LOG(bjlogger::INFO, local_name_ + ": sending " + msg->getName() + " to " + msg->getRecipient());
     conn_->sendMessage(msg);
   }
 
@@ -102,7 +102,7 @@ public:
   }
 
 private:
-  std::string name_;
+  std::string local_name_;
   std::shared_ptr<Connection> conn_;
   std::shared_ptr<MessageQueue> queue_;
   std::shared_ptr<MessageFactory> message_factory_;

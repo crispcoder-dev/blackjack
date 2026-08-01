@@ -4,17 +4,13 @@
 #include "subsystem/message/message_sender.h"
 #include "subsystem/state/state.h"
 #include "subsystem/state/state_kind.h"
-#include "subsystem/state_machine.h"
 #include <memory>
 #include <set>
 
 class CLIPlayState : public State {
 public:
-  CLIPlayState(const std::shared_ptr<MessageSender> &message_sender,
-               const std::shared_ptr<StateMachine> &state_machine) {
-    message_sender_ = message_sender;
-    state_machine_ = state_machine;
-  }
+  CLIPlayState(const std::shared_ptr<MessageSender> &sender)
+      : sender_(sender) {}
 
   StateKind kind() const override {
     return StateKind::CLIPlay;
@@ -29,7 +25,7 @@ public:
       MessageKind::DisplayBalance,
       MessageKind::DisplayHandResult,
       MessageKind::DisplayInsuranceResult,
-      MessageKind::RequestInput,
+      MessageKind::RequestChoice,
       MessageKind::PlayerRoundCompleted,
       MessageKind::RequestInsurance,
     };
@@ -39,6 +35,5 @@ public:
   void onEntry() override {}
 
 private:
-  std::shared_ptr<MessageSender> message_sender_;
-  std::shared_ptr<StateMachine> state_machine_;
+  std::shared_ptr<MessageSender> sender_;
 };

@@ -17,9 +17,9 @@ public:
   void dispatch(const std::shared_ptr<Message> &msg) {
     logger.LOG(bjlogger::INFO, "Dispatcher:: dispatching message " + msg->getName());
 
-    if (state_machine_->getCurrentState()->accept(msg)) {
-      auto handlers = msg_to_handlers_[msg->kind()];
-      for (auto const &h : handlers) {
+    bool bypasses_state_gate = (msg->kind() == MessageKind::SetInterfacePhase);
+    if (bypasses_state_gate || state_machine_->getCurrentState()->accept(msg)) {
+      for (auto const &h : msg_to_handlers_[msg->kind()]) {
         h->handle(msg);
       }
       return;

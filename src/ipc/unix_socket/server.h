@@ -18,10 +18,10 @@
 
 class UNIXSocketServer {
 public:
-  UNIXSocketServer(const std::string &name,
+  UNIXSocketServer(const std::string &local_name,
                    const std::string &address,
                    const std::shared_ptr<MessageFactory> &message_factory)
-      : name_(name), address_(address), message_factory_(message_factory) {
+      : local_name_(local_name), address_(address), message_factory_(message_factory) {
 
     // Unlink address if it is in use from a previous run.
     unlink(address_.c_str());
@@ -71,6 +71,10 @@ public:
     }
   }
 
+  const std::string getName() const {
+    return "UNIXSocketServer";
+  }
+
   /**
    * Get unix socket address
    */
@@ -84,17 +88,23 @@ public:
    */
   void sendMessage(const std::shared_ptr<Message> &msg) {
     const std::string &recipient = msg->getRecipient();
-    logger.LOG(bjlogger::INFO, "UNIXSocketServer: sending " + msg->getName() + " to " + recipient);
+    logger.LOG(bjlogger::INFO, getName() + ": sending " + msg->getName() + " to " + recipient);
 
     if (!connection_registry_->findConnection(recipient)) {
-      logger.LOG(bjlogger::ERROR, "UNIXSocketServer: no receiver registered for recipient '" + recipient + "'");
+      logger.LOG(bjlogger::ERROR, getName() + ": no receiver registered for recipient '" + recipient + "'");
       return;
     }
 
-    auto connection = connection_registry_->getConnection(recipient);
-    connection->sendMessage(msg);
+    // Send message to all connections for the given recipient
+    auto connections = connection_registry_->getConnections(recipient);
+    for (const auto &c : connections) {
+      c->sendMessage(msg);
+    }
   }
 
+  /**
+   * Called every tick to read from connections
+   */
   void pump() {
     handshake_->pump();
     connection_registry_->pump();
@@ -123,7 +133,7 @@ public:
   }
 
 private:
-  std::string name_;
+  std::string local_name_;
   std::string address_;
   int listen_sockfd_ = -1;
   std::shared_ptr<BlackjackHandshake> handshake_;

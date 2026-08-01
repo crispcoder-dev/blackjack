@@ -2,6 +2,7 @@
 
 #include "ipc/connection.h"
 #include "subsystem/message/message_factory.h"
+#include <algorithm>
 #include <cassert>
 #include <map>
 #include <memory>
@@ -20,8 +21,10 @@ public:
    * Closes all connections
    */
   ~ConnectionRegistry() {
-    for (auto &c : connections_) {
-      closeConnection(c.first);
+    for (const auto &kv : connections_) {
+      for (auto &c : kv.second) {
+        close(c->getSockfd());
+      }
     }
   }
 
@@ -30,13 +33,35 @@ public:
    * Polls the registered connections,
    * */
   void pump() {
+    // Clear disconnected clients from registry
+    for (auto &kv : connections_) {
+      auto &conns = kv.second;
+      conns.erase(
+          std::remove_if(conns.begin(), conns.end(),
+                         [](const std::shared_ptr<Connection> &c) {
+                           if (c->isMarkedForClose()) {
+                             close(c->getSockfd());
+                             return true;
+                           }
+                           return false;
+                         }),
+          conns.end());
+      for (auto &c : kv.second) {
+        if (c->isMarkedForClose()) {
+          close(c->getSockfd());
+        }
+      }
+    }
+
     // Make list of fd to poll
     std::vector<pollfd> poll_fds;
 
     // Check each current connection.
     std::vector<std::string> names;
     for (const auto &kv : connections_) {
-      poll_fds.push_back({ kv.second->getSockfd(), POLLIN, 0 });
+      for (const auto &c : kv.second) {
+        poll_fds.push_back({ c->getSockfd(), POLLIN, 0 });
+      }
       names.push_back(kv.first);
     }
 
@@ -48,9 +73,12 @@ public:
 
     // Read data into ready connections buffer
     size_t idx = 0;
-    for (size_t i = 0; i < names.size(); i++, idx++) {
-      if (poll_fds[idx].revents & POLLIN) {
-        connections_[names[i]]->pump();
+    for (size_t i = 0; i < names.size(); i++) {
+      for (const auto &c : connections_[names[i]]) {
+        if (poll_fds[idx].revents & POLLIN) {
+          c->pump();
+        }
+        idx++;
       }
     }
   }
@@ -64,16 +92,18 @@ public:
     if (!seed_buffer.empty()) {
       conn->appendToBuffer(seed_buffer, seed_buffer.size());
     }
-    connections_[name] = conn;
+    connections_[name].push_back(conn);
   }
 
   /**
-   * Closes a connection, if found
+   * Closes all connections associated with a name, if found
    */
   void closeConnection(const std::string &name) {
     auto it = connections_.find(name);
     if (it != connections_.end()) {
-      close(connections_[name]->getSockfd());
+      for (auto &c : it->second) {
+        close(c->getSockfd());
+      }
       connections_.erase(it);
     }
   }
@@ -82,13 +112,14 @@ public:
    * Returns true if a connection is registered under the given name
    */
   bool findConnection(const std::string &name) {
-    return connections_.find(name) != connections_.end();
+    auto it = connections_.find(name);
+    return it != connections_.end() && !it->second.empty();
   }
 
   /**
-   * Returns the connection registered under the given name
+   * Returns all connections registered under the given name
    */
-  std::shared_ptr<Connection> getConnection(const std::string &name) {
+  const std::vector<std::shared_ptr<Connection>> &getConnections(const std::string &name) {
     auto conn_it = connections_.find(name);
     if (conn_it != connections_.end()) {
       return connections_[name];
@@ -97,7 +128,7 @@ public:
   }
 
 private:
-  std::map<std::string, std::shared_ptr<Connection>> connections_;
+  std::map<std::string, std::vector<std::shared_ptr<Connection>>> connections_;
   std::shared_ptr<MessageQueue> queue_;
   std::shared_ptr<MessageFactory> message_factory_;
 };

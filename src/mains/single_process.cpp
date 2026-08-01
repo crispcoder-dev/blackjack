@@ -20,14 +20,14 @@ int main(int argc, char **argv) {
   std::shared_ptr<MessageSender> msg_sender = std::make_shared<SingleProcessMessageSender>();
 
   // Make message receiver queues for each subsystem.
-  std::shared_ptr<MessageReceiver> cli_queue = std::make_shared<MessageQueue>("CLI");
+  std::shared_ptr<MessageReceiver> cli_queue = std::make_shared<MessageQueue>("Interface");
   std::shared_ptr<MessageReceiver> player_queue = std::make_shared<MessageQueue>("Player");
   std::shared_ptr<MessageReceiver> game_queue = std::make_shared<MessageQueue>("Game");
 
   // Make subsystems. Subsystems send messages through sender.
   std::shared_ptr<Subsystem> game = std::make_shared<Game>(msg_sender, game_queue);
   std::shared_ptr<Subsystem> player = std::make_shared<Player>(msg_sender, player_queue);
-  std::shared_ptr<Subsystem> cli = std::make_shared<CLI>(msg_sender, cli_queue);
+  std::shared_ptr<CLI> cli = std::make_shared<CLI>(msg_sender, cli_queue);
 
   // Register receivers with sender so they can receive messages.
   msg_sender->registerReceiver(game_queue);
@@ -35,7 +35,7 @@ int main(int argc, char **argv) {
   msg_sender->registerReceiver(cli_queue);
 
   // Starts the game
-  msg_sender->sendMessage(std::make_shared<RestartMessage>("CLI", ""));
+  msg_sender->sendMessage(std::make_shared<RestartMessage>("Interface", ""));
 
   while (true) {
     if (cli->isQuitState()) {
@@ -43,6 +43,8 @@ int main(int argc, char **argv) {
       game->processAllMessages();
       break;
     }
+
+    cli->consolePump();
 
     player->processAllMessages();
     game->processAllMessages();
