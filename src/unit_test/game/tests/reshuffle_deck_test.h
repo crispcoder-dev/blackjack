@@ -1,10 +1,11 @@
 #pragma once
 
+#include "game/message/kinds.h"
 #include "game_test.h"
 #include "game_test_harness.h"
-#include "player/messages/to_game/insurance_response_message.h"
-#include "player/messages/to_game/stand_message.h"
-#include "player/messages/to_game/wager_message.h"
+#include "player/message/messages/to_game/insurance_response.h"
+#include "player/message/messages/to_game/stand.h"
+#include "player/message/messages/to_game/wager.h"
 #include "single_deck.h"
 #include <memory>
 
@@ -24,13 +25,13 @@ public:
       send(std::make_shared<WagerMessage>("Game", "25"));
 
       auto msgs = drainPlayerQueue();
-      bool round_done = containsKind(msgs, MessageKind::GameRoundCompleted);
+      bool round_done = containsKind(msgs, gp_msg::RoundCompleted);
 
       // Reject insurance offer messages from game.
-      if (containsKind(msgs, MessageKind::InsuranceOffer)) {
+      if (containsKind(msgs, gp_msg::InsuranceOffer)) {
         send(std::make_shared<InsuranceResponseMessage>("Game", "Rejected"));
         auto more = drainPlayerQueue();
-        round_done = round_done || containsKind(more, MessageKind::GameRoundCompleted);
+        round_done = round_done || containsKind(more, gp_msg::RoundCompleted);
       }
 
       // Stand on every round.

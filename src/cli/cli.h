@@ -1,31 +1,31 @@
 #pragma once
 
-#include "cli/handlers/cash_in_response_handler.h"
-#include "cli/handlers/change_wager_response_handler.h"
-#include "cli/handlers/display_balance_handler.h"
-#include "cli/handlers/display_hand_result_handler.h"
-#include "cli/handlers/display_insurance_result_handler.h"
-#include "cli/handlers/display_table_handler.h"
-#include "cli/handlers/insufficient_funds_handler.h"
-#include "cli/handlers/play_response_handler.h"
-#include "cli/handlers/quit_handler.h"
-#include "cli/handlers/request_choice_handler.h"
-#include "cli/handlers/request_insurance_handler.h"
-#include "cli/handlers/restart_handler.h"
-#include "cli/handlers/round_completed_handler.h"
-#include "cli/handlers/set_interface_phase_handler.h"
-#include "cli/states/play_state.h"
-#include "cli/states/start_state.h"
-#include "cli/states/wait_state.h"
-#include "subsystem/console_input.h"
-#include "subsystem/console_input_router.h"
-#include "subsystem/message/message_receiver.h"
-#include "subsystem/message/message_sender.h"
-#include "subsystem/state/quit_state.h"
-#include "subsystem/state/state.h"
-#include "subsystem/state/state_kind.h"
-#include "subsystem/state_machine.h"
-#include "subsystem/subsystem.h"
+#include "cli/handlers/cash_in_response.h"
+#include "cli/handlers/change_wager_response.h"
+#include "cli/handlers/display_balance.h"
+#include "cli/handlers/display_hand_result.h"
+#include "cli/handlers/display_insurance_result.h"
+#include "cli/handlers/display_table.h"
+#include "cli/handlers/insufficient_funds.h"
+#include "cli/handlers/play_response.h"
+#include "cli/handlers/quit.h"
+#include "cli/handlers/request_choice.h"
+#include "cli/handlers/request_insurance.h"
+#include "cli/handlers/restart.h"
+#include "cli/handlers/round_completed.h"
+#include "cli/handlers/set_interface_phase.h"
+#include "cli/state/states/play.h"
+#include "cli/state/states/start.h"
+#include "cli/state/states/wait.h"
+#include "engine/console/input.h"
+#include "engine/console/input_router.h"
+#include "engine/message/messages/restart.h"
+#include "engine/message/receiver.h"
+#include "engine/message/sender.h"
+#include "engine/state/state.h"
+#include "engine/state/states/quit.h"
+#include "engine/state_machine.h"
+#include "engine/subsystem.h"
 #include <memory>
 
 class CLI : public Subsystem {
@@ -43,12 +43,12 @@ public:
     state_machine->setName("CLI State Machine");
     std::shared_ptr<State> start_state = std::make_shared<CLIStartState>(message_sender, state_machine, router_);
     std::shared_ptr<State> wait_state = std::make_shared<CLIWaitState>();
-    std::shared_ptr<State> playing_hand_state = std::make_shared<CLIPlayState>(message_sender);
+    std::shared_ptr<State> play_state = std::make_shared<CLIPlayState>(message_sender);
     std::shared_ptr<State> quit_state = std::make_shared<QuitState>();
 
     state_machine->registerState(start_state);
     state_machine->registerState(wait_state);
-    state_machine->registerState(playing_hand_state);
+    state_machine->registerState(play_state);
     state_machine->registerState(quit_state);
     state_machine->setCurrentState(start_state);
 
@@ -99,28 +99,32 @@ public:
 
     // Dispatcher
     std::shared_ptr<Dispatcher> dispatcher = std::make_shared<Dispatcher>(state_machine);
-    dispatcher->registerHandler(MessageKind::Restart, restart_handler);
-    dispatcher->registerHandler(MessageKind::Quit, quit_handler);
-    dispatcher->registerHandler(MessageKind::DisplayTable, display_table_handler);
-    dispatcher->registerHandler(MessageKind::DisplayHandResult, display_hand_result_handler);
-    dispatcher->registerHandler(MessageKind::DisplayInsuranceResult, display_insurance_result_handler);
-    dispatcher->registerHandler(MessageKind::DisplayBalance, display_balance_handler);
-    dispatcher->registerHandler(MessageKind::PlayResponse, play_response_handler);
-    dispatcher->registerHandler(MessageKind::CashInResponse, cash_in_response_handler);
-    dispatcher->registerHandler(MessageKind::ChangeWagerResponse, change_wager_response_handler);
-    dispatcher->registerHandler(MessageKind::RequestChoice, request_choice_handler);
-    dispatcher->registerHandler(MessageKind::InsufficientFunds, insufficient_funds_handler);
-    dispatcher->registerHandler(MessageKind::RequestInsurance, request_insurance_handler);
-    dispatcher->registerHandler(MessageKind::PlayerRoundCompleted, round_completed_handler);
-    dispatcher->registerHandler(MessageKind::SetInterfacePhase, set_interface_state_handler);
+    dispatcher->registerHandler(engine_msg::Restart, restart_handler);
+    dispatcher->registerHandler(engine_msg::Quit, quit_handler);
+    dispatcher->registerHandler(engine_msg::SetInterfacePhase, set_interface_state_handler);
+    dispatcher->registerHandler(cli_msg::DisplayTable, display_table_handler);
+    dispatcher->registerHandler(cli_msg::DisplayHandResult, display_hand_result_handler);
+    dispatcher->registerHandler(cli_msg::DisplayInsuranceResult, display_insurance_result_handler);
+    dispatcher->registerHandler(cli_msg::DisplayBalance, display_balance_handler);
+    dispatcher->registerHandler(cli_msg::PlayResponse, play_response_handler);
+    dispatcher->registerHandler(cli_msg::CashInResponse, cash_in_response_handler);
+    dispatcher->registerHandler(cli_msg::ChangeWagerResponse, change_wager_response_handler);
+    dispatcher->registerHandler(cli_msg::RequestChoice, request_choice_handler);
+    dispatcher->registerHandler(cli_msg::InsufficientFunds, insufficient_funds_handler);
+    dispatcher->registerHandler(cli_msg::RequestInsurance, request_insurance_handler);
+    dispatcher->registerHandler(cli_msg::RoundCompleted, round_completed_handler);
     setDispatcher(dispatcher);
   }
 
-  void consolePump() {
+  void pollInput() override {
     std::string line;
     if (console_input_.pollStdinLine(line)) {
       router_->submitLine(line);
     }
+  }
+
+  void onReconnected() override {
+    receiveMessage(std::make_shared<RestartMessage>("Interface", ""));
   }
 
   const std::string getName() const override {
@@ -128,7 +132,7 @@ public:
   }
 
   bool isQuitState() override {
-    return state_machine_->getCurrentState()->kind() == StateKind::Quit;
+    return state_machine_->getCurrentState()->kind() == engine_state::Quit;
   }
 
 private:

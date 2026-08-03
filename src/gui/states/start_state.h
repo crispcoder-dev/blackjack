@@ -1,9 +1,9 @@
 #pragma once
 
-#include "subsystem/message/message_sender.h"
-#include "subsystem/state/state.h"
-#include "subsystem/state/state_kind.h"
-#include "subsystem/state_machine.h"
+#include "engine/message/message_sender.h"
+#include "engine/state/state.h"
+#include "engine/state/state_kind.h"
+#include "engine/state_machine.h"
 #include <memory>
 #include <set>
 

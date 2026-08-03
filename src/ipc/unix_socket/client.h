@@ -1,9 +1,9 @@
 #pragma once
 
 #include "bjlogger.h"
+#include "engine/message/factory.h"
+#include "engine/message/queue.h"
 #include "ipc/connection.h"
-#include "subsystem/message/message_factory.h"
-#include "subsystem/message/message_queue.h"
 #include <cstdint>
 #include <cstring>
 #include <memory>

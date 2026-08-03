@@ -1,13 +1,14 @@
 #include "bjlogger.h"
 #include "config/config.h"
+#include "engine/message/factory.h"
+#include "engine/message/receiver.h"
+#include "engine/multi_process/message/receiver.h"
+#include "engine/multi_process/message/sender.h"
+#include "engine/subsystem.h"
+#include "engine/tick/frame_clock.h"
 #include "game/game.h"
-#include "game/game_message_factory.h"
+#include "game/message/factory.h"
 #include "ipc/unix_socket/server.h"
-#include "subsystem/message/message_factory.h"
-#include "subsystem/message/message_receiver.h"
-#include "subsystem/multi_process/message_receiver.h"
-#include "subsystem/multi_process/message_sender.h"
-#include "subsystem/subsystem.h"
 #include "utils/utils.h"
 #include <chrono>
 #include <memory>
@@ -16,39 +17,29 @@
 bjlogger::Logger logger;
 
 int main(int argc, char **argv) {
-  Config::GAME_LOG_LEVEL =
-      Config::ParseLogLevel(Utils::GetArg(argc, argv, "--log-level", "INFO"));
-  Config::GAME_LOG_PATH =
-      Utils::GetArg(argc, argv, "--log-path", Config::GAME_LOG_PATH);
-  Config::GAME_UNIX_SOCKET_PATH =
-      Utils::GetArg(argc, argv, "--socket-path", Config::GAME_UNIX_SOCKET_PATH);
 
+  // Args
+  Config::GAME_LOG_LEVEL = Config::ParseLogLevel(Utils::GetArg(argc, argv, "--log-level", "INFO"));
+  Config::GAME_LOG_PATH = Utils::GetArg(argc, argv, "--log-path", Config::GAME_LOG_PATH);
+  Config::GAME_UNIX_SOCKET_PATH = Utils::GetArg(argc, argv, "--socket-path", Config::GAME_UNIX_SOCKET_PATH);
+
+  // Logger
   logger.open(Config::GAME_LOG_PATH, Config::GAME_LOG_LEVEL);
   logger.LOG(bjlogger::INFO, "Starting Game Process...");
 
-  std::shared_ptr<MessageFactory> message_factory =
-      std::make_shared<GameMessageFactory>();
+  // Game subsystem
+  std::shared_ptr<MessageFactory> factory = std::make_shared<GameMessageFactory>();
+  std::shared_ptr<UNIXSocketServer> server = std::make_shared<UNIXSocketServer>("Game", Config::GAME_UNIX_SOCKET_PATH, factory);
+  std::shared_ptr<MessageReceiver> receiver = std::make_shared<MultiProcessMessageReceiver>("Game", nullptr, server);
+  std::shared_ptr<MultiProcessMessageSender> sender = std::make_shared<MultiProcessMessageSender>(nullptr, server);
+  sender->registerReceiver("Player", false);
+  std::shared_ptr<Subsystem> game = std::make_shared<Game>(sender, receiver);
 
-  std::shared_ptr<UNIXSocketServer> game_server =
-      std::make_shared<UNIXSocketServer>("Game", Config::GAME_UNIX_SOCKET_PATH, message_factory);
-
-  std::shared_ptr<MessageReceiver> message_receiver =
-      std::make_shared<MultiProcessMessageReceiver>("Game", nullptr, game_server);
-
-  std::shared_ptr<MultiProcessMessageSender> message_sender =
-      std::make_shared<MultiProcessMessageSender>(nullptr, game_server);
-
-  // Register that the player is a client connection.
-  message_sender->registerReceiver("Player", false);
-  std::shared_ptr<Subsystem> game =
-      std::make_shared<Game>(message_sender, message_receiver);
-
-  while (true) {
-    if (game->isQuitState()) {
-      break;
-    }
-    game_server->pump();
-    game->processAllMessages();
+  // Main loop
+  FrameClock clock;
+  while (!game->isQuitState()) {
+    double dt = clock.tick();
+    game->tick(dt);
     std::this_thread::sleep_for(std::chrono::milliseconds(16));
   }
 

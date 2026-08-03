@@ -1,7 +1,7 @@
 #pragma once
 
+#include "engine/message/factory.h"
 #include "ipc/connection.h"
-#include "subsystem/message/message_factory.h"
 #include <algorithm>
 #include <cassert>
 #include <map>

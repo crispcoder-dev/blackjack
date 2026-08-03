@@ -1,9 +1,9 @@
 #pragma once
 
-#include "game/messages/to_player/wager_response_message.h"
-#include "player/messages/to_game/hit_message.h"
-#include "player/messages/to_game/stand_message.h"
-#include "player/messages/to_game/wager_message.h"
+#include "game/message/messages/to_player/wager_response.h"
+#include "player/message/messages/to_game/hit.h"
+#include "player/message/messages/to_game/stand.h"
+#include "player/message/messages/to_game/wager.h"
 #include "scripted_game_test.h"
 #include "unit_test/game/decks/win_test_deck.h"
 

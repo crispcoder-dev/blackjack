@@ -1,0 +1,87 @@
+#pragma once
+
+#include "bjlogger.h"
+#include "engine/message/handler.h"
+#include "engine/message/message.h"
+#include "engine/message/sender.h"
+#include "engine/state_machine.h"
+#include "player/bank.h"
+#include "player/message/messages/to_game/double_down.h"
+#include "player/message/messages/to_game/hit.h"
+#include "player/message/messages/to_game/split.h"
+#include "player/message/messages/to_game/stand.h"
+#include "player/message/messages/to_game/surrender.h"
+#include "player/message/messages/to_interface/insufficient_funds.h"
+#include "player/message/messages/to_interface/request_choice.h"
+#include "player/wager_control.h"
+#include "utils/utils.h"
+#include <memory>
+#include <string>
+
+class ChoiceHandler : public MessageHandler {
+public:
+  ChoiceHandler(const std::shared_ptr<MessageSender> &sender,
+                const std::shared_ptr<StateMachine> &state_machine,
+                const std::shared_ptr<Bank> &bank,
+                const std::shared_ptr<WagerControl> &wager_control)
+      : message_sender_(sender),
+        state_machine_(state_machine),
+        bank_(bank),
+        wager_control_(wager_control) {}
+
+  std::string getName() const override {
+    return "ChoiceHandler";
+  }
+
+  void handle(const std::shared_ptr<Message> &msg) override {
+    std::string input = msg->getBody();
+
+    if (input == "Hit") {
+      message_sender_->sendMessage(std::make_shared<HitMessage>("Game", ""));
+      return;
+    }
+
+    if (input == "Stand") {
+      message_sender_->sendMessage(std::make_shared<StandMessage>("Game", ""));
+      return;
+    }
+
+    if (input == "DoubleDown") {
+      if (bank_->getBalance() >= wager_control_->getWager()) {
+        int wager = wager_control_->getWager();
+        bank_->withdraw(wager);
+        message_sender_->sendMessage(std::make_shared<DoubleDownMessage>("Game", std::to_string(wager)));
+      } else {
+        message_sender_->sendMessage(std::make_shared<InsufficientFundsMessage>("Interface", "Not enough cash to double down."));
+        message_sender_->sendMessage(std::make_shared<RequestChoiceMessage>("Interface", ""));
+      }
+      return;
+    }
+
+    if (input == "Split") {
+      if (bank_->getBalance() >= wager_control_->getWager()) {
+        int wager = wager_control_->getWager();
+        bank_->withdraw(wager);
+        message_sender_->sendMessage(std::make_shared<SplitMessage>("Game", std::to_string(wager)));
+      } else {
+        message_sender_->sendMessage(std::make_shared<InsufficientFundsMessage>("Interface", "Not enough cash to Split."));
+        message_sender_->sendMessage(std::make_shared<RequestChoiceMessage>("Interface", ""));
+      }
+      return;
+    }
+
+    if (input == "Surrender") {
+      message_sender_->sendMessage(std::make_shared<PlayerSurrenderMessage>("Game", ""));
+      return;
+    }
+
+    logger.LOG(bjlogger::ERROR, getName() + ": bad message received.");
+    message_sender_->sendMessage(std::make_shared<RequestChoiceMessage>("Interface", ""));
+  }
+
+private:
+  std::shared_ptr<MessageSender> message_sender_;
+  std::shared_ptr<StateMachine> state_machine_;
+  std::shared_ptr<Bank> bank_;
+  std::shared_ptr<WagerControl> wager_control_;
+};

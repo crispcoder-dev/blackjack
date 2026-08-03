@@ -1,11 +1,11 @@
 #pragma once
 
 #include "deck.h"
+#include "engine/message/kind.h"
+#include "engine/message/queue.h"
+#include "engine/message/sender.h"
+#include "engine/single_process/message/sender.h"
 #include "game.h"
-#include "subsystem/message/message_kind.h"
-#include "subsystem/message/message_queue.h"
-#include "subsystem/message/message_sender.h"
-#include "subsystem/single_process/message_sender.h"
 #include <memory>
 #include <vector>
 

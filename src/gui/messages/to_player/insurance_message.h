@@ -1,7 +1,7 @@
 #pragma once
 
-#include "subsystem/message/message.h"
-#include "subsystem/message/message_kind.h"
+#include "engine/message/message.h"
+#include "engine/message/message_kind.h"
 #include <string>
 
 class InsuranceMessage : public Message {

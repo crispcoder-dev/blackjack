@@ -1,12 +1,13 @@
 #include "bjlogger.h"
 #include "cli/cli.h"
-#include "cli/message_factory.h"
+#include "cli/message/factory.h"
 #include "config/config.h"
+#include "engine/message/factory.h"
+#include "engine/message/receiver.h"
+#include "engine/multi_process/message/receiver.h"
+#include "engine/multi_process/message/sender.h"
+#include "engine/tick/frame_clock.h"
 #include "ipc/unix_socket/client.h"
-#include "subsystem/message/message_factory.h"
-#include "subsystem/message/message_receiver.h"
-#include "subsystem/multi_process/message_receiver.h"
-#include "subsystem/multi_process/message_sender.h"
 #include <chrono>
 #include <memory>
 #include <thread>
@@ -25,28 +26,20 @@ int main(int argc, char **argv) {
   logger.open(Config::CLI_LOG_PATH, Config::CLI_LOG_LEVEL);
   logger.LOG("Starting CLI Process...");
 
-  // Build CLI Subsystem
-  std::shared_ptr<MessageFactory> message_factory = std::make_shared<CLIMessageFactory>();
-  std::shared_ptr<UNIXSocketClient> cli_client = std::make_shared<UNIXSocketClient>("Interface", message_factory);
-  // Message receiver doesn't need server for cli
-  std::shared_ptr<MessageReceiver> msg_receiver = std::make_shared<MultiProcessMessageReceiver>("CLI", cli_client, nullptr);
-  // Message sender doesn't need server for cli
-  std::shared_ptr<MultiProcessMessageSender> msg_sender = std::make_shared<MultiProcessMessageSender>(cli_client, nullptr);
-  msg_sender->registerReceiver("Player", true);
-  std::shared_ptr<CLI> cli = std::make_shared<CLI>(msg_sender, msg_receiver);
+  // CLI subsystem
+  std::shared_ptr<MessageFactory> factory = std::make_shared<CLIMessageFactory>();
+  std::shared_ptr<UNIXSocketClient> client = std::make_shared<UNIXSocketClient>("Interface", factory);
+  std::shared_ptr<MessageReceiver> receiver = std::make_shared<MultiProcessMessageReceiver>("CLI", client, nullptr);
+  std::shared_ptr<MultiProcessMessageSender> sender = std::make_shared<MultiProcessMessageSender>(client, nullptr);
+  sender->registerReceiver("Player", true);
+  sender->setReconnectTarget(Config::PLAYER_UNIX_SOCKET_PATH, "Player");
+  std::shared_ptr<CLI> cli = std::make_shared<CLI>(sender, receiver);
 
+  // Main loop
+  FrameClock clock;
   while (!cli->isQuitState()) {
-    // Reconnect if disconnected before quitting.
-    if (!cli->isConnected()) {
-      cli_client->connect(Config::PLAYER_UNIX_SOCKET_PATH, "Player");
-      cli->receiveMessage(std::make_shared<RestartMessage>("Interface", ""));
-    }
-    cli->consolePump();
-    // Pump method reads from client and distributes messages.
-    cli_client->pump();
-
-    // Process all received messages this tick.
-    cli->processAllMessages();
+    double dt = clock.tick();
+    cli->tick(dt);
     std::this_thread::sleep_for(std::chrono::milliseconds(16));
   }
 

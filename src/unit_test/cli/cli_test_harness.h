@@ -1,10 +1,10 @@
 #pragma once
 
 #include "cli.h"
-#include "subsystem/message/message_kind.h"
-#include "subsystem/message/message_queue.h"
-#include "subsystem/message/message_sender.h"
-#include "subsystem/single_process/single_process_message_sender.h"
+#include "engine/message/message_kind.h"
+#include "engine/message/message_queue.h"
+#include "engine/message/message_sender.h"
+#include "engine/single_process/single_process_message_sender.h"
 #include <memory>
 #include <vector>
 

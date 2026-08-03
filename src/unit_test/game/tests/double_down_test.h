@@ -1,11 +1,11 @@
 #pragma once
 
-#include "game/messages/to_player/round_completed_message.h"
-#include "game/messages/to_player/table_data_message.h"
-#include "game/messages/to_player/wager_response_message.h"
-#include "game/messages/to_player/win_message.h"
-#include "player/messages/to_game/double_down_message.h"
-#include "player/messages/to_game/wager_message.h"
+#include "game/message/messages/to_player/round_completed.h"
+#include "game/message/messages/to_player/table_data.h"
+#include "game/message/messages/to_player/wager_response.h"
+#include "game/message/messages/to_player/win.h"
+#include "player/message/messages/to_game/double_down.h"
+#include "player/message/messages/to_game/wager.h"
 #include "unit_test/game/decks/double_down_test_deck.h"
 #include "unit_test/game/scripted_game_test.h"
 

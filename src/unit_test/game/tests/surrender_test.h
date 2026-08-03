@@ -1,7 +1,7 @@
 #pragma once
 
-#include "player/messages/to_game/surrender_message.h"
-#include "player/messages/to_game/wager_message.h"
+#include "player/message/messages/to_game/surrender.h"
+#include "player/message/messages/to_game/wager.h"
 #include "scripted_game_test.h"
 #include "unit_test/game/decks/surrender_test_deck.h"
 

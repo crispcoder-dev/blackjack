@@ -4,29 +4,29 @@
 #include "game/double_deck.h"
 // #include "game/single_deck.h"
 
-#include "game/handlers/double_down_handler.h"
-#include "game/handlers/hit_handler.h"
-#include "game/handlers/insurance_response_handler.h"
-#include "game/handlers/quit_handler.h"
-#include "game/handlers/restart_handler.h"
-#include "game/handlers/split_handler.h"
-#include "game/handlers/stand_handler.h"
-#include "game/handlers/surrender_handler.h"
-#include "game/handlers/wager_handler.h"
-#include "game/states/deal_state.h"
-#include "game/states/dealer_turn_state.h"
-#include "game/states/insurance_state.h"
-#include "game/states/player_turn_state.h"
-#include "game/states/showdown_state.h"
-#include "game/states/start_state.h"
-#include "game/states/wager_state.h"
+#include "engine/dispatcher.h"
+#include "engine/message/receiver.h"
+#include "engine/message/sender.h"
+#include "engine/state/states/quit.h"
+#include "engine/state_machine.h"
+#include "engine/subsystem.h"
+#include "game/handlers/double_down.h"
+#include "game/handlers/hit.h"
+#include "game/handlers/insurance_response.h"
+#include "game/handlers/quit.h"
+#include "game/handlers/restart.h"
+#include "game/handlers/split.h"
+#include "game/handlers/stand.h"
+#include "game/handlers/surrender.h"
+#include "game/handlers/wager.h"
+#include "game/state/states/deal.h"
+#include "game/state/states/dealer_turn.h"
+#include "game/state/states/insurance.h"
+#include "game/state/states/player_turn.h"
+#include "game/state/states/showdown.h"
+#include "game/state/states/start.h"
+#include "game/state/states/wager.h"
 #include "game/table.h"
-#include "subsystem/dispatcher.h"
-#include "subsystem/message/message_receiver.h"
-#include "subsystem/message/message_sender.h"
-#include "subsystem/state/quit_state.h"
-#include "subsystem/state_machine.h"
-#include "subsystem/subsystem.h"
 
 class Game : public Subsystem {
 public:
@@ -77,24 +77,20 @@ public:
 
     // Dispatcher
     std::shared_ptr<Dispatcher> dispatcher = std::make_shared<Dispatcher>(state_machine);
-    dispatcher->registerHandler(MessageKind::Quit, quit_handler);
-    dispatcher->registerHandler(MessageKind::Restart, restart_handler);
-    dispatcher->registerHandler(MessageKind::Wager, wager_handler);
-    dispatcher->registerHandler(MessageKind::Hit, hit_handler);
-    dispatcher->registerHandler(MessageKind::DoubleDown, double_down_handler);
-    dispatcher->registerHandler(MessageKind::Stand, stand_handler);
-    dispatcher->registerHandler(MessageKind::Split, split_handler);
-    dispatcher->registerHandler(MessageKind::PlayerSurrender, surrender_handler);
-    dispatcher->registerHandler(MessageKind::InsuranceResponse, insurance_resp_handler);
+    dispatcher->registerHandler(engine_msg::Quit, quit_handler);
+    dispatcher->registerHandler(engine_msg::Restart, restart_handler);
+    dispatcher->registerHandler(gp_msg::Wager, wager_handler);
+    dispatcher->registerHandler(gp_msg::Hit, hit_handler);
+    dispatcher->registerHandler(gp_msg::DoubleDown, double_down_handler);
+    dispatcher->registerHandler(gp_msg::Stand, stand_handler);
+    dispatcher->registerHandler(gp_msg::Split, split_handler);
+    dispatcher->registerHandler(gp_msg::PlayerSurrender, surrender_handler);
+    dispatcher->registerHandler(gp_msg::InsuranceResponse, insurance_resp_handler);
     setDispatcher(dispatcher);
   }
 
   const std::string getName() const override {
     return "Game";
-  }
-
-  bool isConnected() override {
-    return false;
   }
 
   void setTable(const std::shared_ptr<Table> &table) {

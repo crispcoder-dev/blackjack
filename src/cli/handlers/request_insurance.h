@@ -1,0 +1,29 @@
+#pragma once
+
+#include "cli/handlers/console/request_insurance.h"
+#include "engine/console/input_router.h"
+#include "engine/message/handler.h"
+#include "engine/message/message.h"
+#include "engine/message/sender.h"
+#include <memory>
+#include <string>
+
+class RequestInsuranceHandler : public MessageHandler {
+public:
+  RequestInsuranceHandler(const std::shared_ptr<MessageSender> &sender,
+                          const std::shared_ptr<ConsoleInputRouter> &router)
+      : message_sender_(sender),
+        router_(router) {}
+
+  std::string getName() const override {
+    return "RequestInsuranceHandler";
+  }
+
+  void handle(const std::shared_ptr<Message> &msg) override {
+    router_->setHandler(std::make_shared<InsuranceConsoleHandler>(message_sender_, router_));
+  }
+
+private:
+  std::shared_ptr<MessageSender> message_sender_;
+  std::shared_ptr<ConsoleInputRouter> router_;
+};

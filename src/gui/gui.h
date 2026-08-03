@@ -1,10 +1,10 @@
 #pragma once
 
-#include "gui/states/play_state.h"
-#include "gui/states/start_state.h"
+#include "engine/state/quit_state.h"
+#include "engine/subsystem.h"
+#include "gui/state/states/play.h"
+#include "gui/state/states/start.h"
 #include "gui/states/wait_state.h"
-#include "subsystem/state/quit_state.h"
-#include "subsystem/subsystem.h"
 
 class GUI : public Subsystem {
 public:

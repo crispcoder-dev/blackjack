@@ -1,11 +1,11 @@
 #pragma once
 
 #include "bjlogger.h"
+#include "engine/message/factory.h"
+#include "engine/message/message.h"
+#include "engine/message/queue.h"
 #include "ipc/message/codec.h"
 #include "ipc/message/framer.h"
-#include "subsystem/message/message.h"
-#include "subsystem/message/message_factory.h"
-#include "subsystem/message/message_queue.h"
 #include <arpa/inet.h>
 #include <fcntl.h>
 #include <string>

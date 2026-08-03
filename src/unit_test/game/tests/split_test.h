@@ -1,12 +1,12 @@
 #pragma once
 
 #include "game/decks/split_test_deck.h"
-#include "game/messages/to_player/lose_message.h"
-#include "game/messages/to_player/win_message.h"
-#include "player/messages/to_game/hit_message.h"
-#include "player/messages/to_game/split_message.h"
-#include "player/messages/to_game/stand_message.h"
-#include "player/messages/to_game/wager_message.h"
+#include "game/message/messages/to_player/lose.h"
+#include "game/message/messages/to_player/win.h"
+#include "player/message/messages/to_game/hit.h"
+#include "player/message/messages/to_game/split.h"
+#include "player/message/messages/to_game/stand.h"
+#include "player/message/messages/to_game/wager.h"
 #include "scripted_game_test.h"
 
 class SplitTest : public ScriptedGameTest {
