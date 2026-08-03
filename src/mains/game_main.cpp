@@ -19,9 +19,9 @@ bjlogger::Logger logger;
 int main(int argc, char **argv) {
 
   // Args
-  Config::GAME_LOG_LEVEL = Config::ParseLogLevel(Utils::GetArg(argc, argv, "--log-level", "INFO"));
-  Config::GAME_LOG_PATH = Utils::GetArg(argc, argv, "--log-path", Config::GAME_LOG_PATH);
-  Config::GAME_UNIX_SOCKET_PATH = Utils::GetArg(argc, argv, "--socket-path", Config::GAME_UNIX_SOCKET_PATH);
+  Config::GAME_LOG_LEVEL = Config::ParseLogLevel(utils::get_arg(argc, argv, "--log-level", "INFO"));
+  Config::GAME_LOG_PATH = utils::get_arg(argc, argv, "--log-path", Config::GAME_LOG_PATH);
+  Config::GAME_UNIX_SOCKET_PATH = utils::get_arg(argc, argv, "--socket-path", Config::GAME_UNIX_SOCKET_PATH);
 
   // Logger
   logger.open(Config::GAME_LOG_PATH, Config::GAME_LOG_LEVEL);

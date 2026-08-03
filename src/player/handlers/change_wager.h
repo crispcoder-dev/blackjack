@@ -32,7 +32,7 @@ public:
   }
 
   void handle(const std::shared_ptr<Message> &msg) override {
-    if (!Utils::isInteger(msg->getBody())) {
+    if (!utils::is_integer(msg->getBody())) {
       logger.LOG(bjlogger::ERROR, getName() + ": bad integer.");
       message_sender_->sendMessage(std::make_shared<ChangeWagerResponseMessage>("Interface", "Rejected"));
       message_sender_->sendMessage(SetInterfacePhaseMessage::to("Interface", bj_phase::Menu));

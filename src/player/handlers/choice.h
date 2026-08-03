@@ -14,7 +14,6 @@
 #include "player/message/messages/to_interface/insufficient_funds.h"
 #include "player/message/messages/to_interface/request_choice.h"
 #include "player/wager_control.h"
-#include "utils/utils.h"
 #include <memory>
 #include <string>
 

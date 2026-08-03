@@ -38,7 +38,9 @@ private:
       { bj_phase::Quit, engine_state::Quit },
     };
     auto it = phase_to_state.find(phase);
-    logger.LOG(bjlogger::ERROR, "SetInterfacePhaseHandler: no state mapped for phase '" + std::string(phase.name()) + "'");
+    if (it == phase_to_state.end()) {
+      logger.LOG(bjlogger::ERROR, "SetInterfacePhaseHandler: no state mapped for phase '" + std::string(phase.name()) + "'");
+    }
     assert(it != phase_to_state.end() && "SetInterfacePhaseHandler didn't find phase");
     return it->second;
   }

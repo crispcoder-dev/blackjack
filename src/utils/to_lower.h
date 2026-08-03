@@ -3,9 +3,9 @@
 #include <algorithm>
 #include <string>
 
-namespace Utils {
+namespace utils {
 
-static inline void toLower(std::string &str) {
+static inline void to_lower(std::string &str) {
   std::transform(
       str.begin(),
       str.end(),
@@ -13,4 +13,4 @@ static inline void toLower(std::string &str) {
       [](unsigned char ch) { return std::tolower(ch); });
 }
 
-}; // namespace Utils
+}; // namespace utils

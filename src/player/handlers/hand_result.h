@@ -34,7 +34,7 @@ public:
     std::stringstream ss;
     ss << msg->getBody();
     std::getline(ss, winnings_str);
-    if (Utils::isInteger(winnings_str)) {
+    if (utils::is_integer(winnings_str)) {
       winnings = std::stoi(winnings_str);
     } else {
       logger.LOG(bjlogger::ERROR, getName() + ": bad integer.");

@@ -7,7 +7,6 @@
 #include "interface/phase_kinds.h"
 #include "player/bank.h"
 #include "player/message/messages/to_interface/display_balance.h"
-#include "utils/utils.h"
 #include <memory>
 #include <string>
 

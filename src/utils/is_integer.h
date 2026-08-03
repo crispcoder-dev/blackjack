@@ -2,9 +2,9 @@
 
 #include <string>
 
-namespace Utils {
+namespace utils {
 
-inline bool isInteger(const std::string &source) {
+inline bool is_integer(const std::string &source) {
   if (source.empty()) {
     return false;
   }
@@ -26,4 +26,4 @@ inline bool isInteger(const std::string &source) {
   return true;
 }
 
-} // namespace Utils
+} // namespace utils

@@ -8,7 +8,6 @@
 #include "engine/console/input_router.h"
 #include "engine/message/messages/quit.h"
 #include "engine/message/sender.h"
-#include "utils.h"
 #include <iostream>
 #include <memory>
 

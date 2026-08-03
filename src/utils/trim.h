@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <string>
 
-namespace Utils {
+namespace utils {
 static inline void ltrim(std::string &str) {
   str.erase(
       str.begin(),
@@ -27,4 +27,4 @@ static inline void trim(std::string &str) {
   ltrim(str);
   rtrim(str);
 }
-}; // namespace Utils
+}; // namespace utils

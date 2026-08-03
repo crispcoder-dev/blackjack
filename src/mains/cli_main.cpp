@@ -17,10 +17,10 @@ bjlogger::Logger logger;
 int main(int argc, char **argv) {
 
   // Args
-  Config::CLI_LOG_LEVEL = Config::ParseLogLevel(Utils::GetArg(argc, argv, "--log-level", "INFO"));
-  Config::CLI_LOG_PATH = Utils::GetArg(argc, argv, "--log-path", Config::CLI_LOG_PATH);
-  Config::CLI_UNIX_SOCKET_PATH = Utils::GetArg(argc, argv, "--socket-path", Config::CLI_UNIX_SOCKET_PATH);
-  Config::PLAYER_UNIX_SOCKET_PATH = Utils::GetArg(argc, argv, "--peer-socket-path", Config::PLAYER_UNIX_SOCKET_PATH);
+  Config::CLI_LOG_LEVEL = Config::ParseLogLevel(utils::get_arg(argc, argv, "--log-level", "INFO"));
+  Config::CLI_LOG_PATH = utils::get_arg(argc, argv, "--log-path", Config::CLI_LOG_PATH);
+  Config::CLI_UNIX_SOCKET_PATH = utils::get_arg(argc, argv, "--socket-path", Config::CLI_UNIX_SOCKET_PATH);
+  Config::PLAYER_UNIX_SOCKET_PATH = utils::get_arg(argc, argv, "--peer-socket-path", Config::PLAYER_UNIX_SOCKET_PATH);
 
   // Logger
   logger.open(Config::CLI_LOG_PATH, Config::CLI_LOG_LEVEL);

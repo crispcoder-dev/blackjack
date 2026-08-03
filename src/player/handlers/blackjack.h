@@ -27,7 +27,7 @@ public:
 
   void handle(const std::shared_ptr<Message> &msg) override {
     int winnings = 0;
-    if (!Utils::isInteger(msg->getBody())) {
+    if (!utils::is_integer(msg->getBody())) {
       logger.LOG(bjlogger::ERROR, getName() + ": bad integer.");
       return;
     }

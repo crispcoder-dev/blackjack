@@ -15,7 +15,7 @@ public:
 
     addMessage(std::make_shared<PlayerSurrenderMessage>("Game", ""));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PlayerSurrenderMessage>("Player", ""));
+    addResponseMessage(std::make_shared<GameSurrenderMessage>("Player", ""));
     addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
 
     addMessage(std::make_shared<WagerMessage>("Game", "25"));
@@ -25,7 +25,7 @@ public:
 
     addMessage(std::make_shared<PlayerSurrenderMessage>("Game", ""));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PlayerSurrenderMessage>("Player", ""));
+    addResponseMessage(std::make_shared<GameSurrenderMessage>("Player", ""));
     addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
 
     addMessage(std::make_shared<WagerMessage>("Game", "25"));
@@ -35,7 +35,7 @@ public:
 
     addMessage(std::make_shared<PlayerSurrenderMessage>("Game", ""));
     addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PlayerSurrenderMessage>("Player", ""));
+    addResponseMessage(std::make_shared<GameSurrenderMessage>("Player", ""));
     addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
   }
 

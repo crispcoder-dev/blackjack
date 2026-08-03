@@ -30,8 +30,10 @@ public:
 
   void handle(const std::shared_ptr<Message> &msg) override {
     state_machine_->transition(game_state::Wager);
-    if (!Utils::isInteger(msg->getBody())) {
-      logger.LOG(bjlogger::ERROR, "Game::WagerHandler: wager is not an integer");
+    std::string wager = std::string(msg->getBody());
+    utils::trim(wager);
+    if (!utils::is_integer(wager)) {
+      logger.LOG(bjlogger::ERROR, "Game::WagerHandler: wager '" + wager + "' is not an integer");
       message_sender_->sendMessage(std::make_shared<WagerResponseMessage>("Player", "Rejected"));
       state_machine_->transition(game_state::Start);
       return;

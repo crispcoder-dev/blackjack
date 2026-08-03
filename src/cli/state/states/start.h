@@ -8,7 +8,6 @@
 #include "engine/state/kind.h"
 #include "engine/state/state.h"
 #include "engine/state_machine.h"
-#include "utils.h"
 #include <memory>
 #include <set>
 

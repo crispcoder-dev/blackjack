@@ -5,7 +5,7 @@
 
 #include "utils/trim.h"
 
-namespace Utils {
+namespace utils {
 
 inline bool receiveInput(std::istream &in, std::string &output) {
   if (!std::getline(in, output)) {
@@ -18,4 +18,4 @@ inline bool receiveInput(std::istream &in, std::string &output) {
   return true;
 }
 
-} // namespace Utils
+} // namespace utils

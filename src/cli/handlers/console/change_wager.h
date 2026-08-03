@@ -27,7 +27,7 @@ public:
   }
 
   void handleLine(const std::string &input) override {
-    if (!Utils::isInteger(input)) {
+    if (!utils::is_integer(input)) {
       promptBadInteger();
       prompt();
       return;
