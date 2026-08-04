@@ -17,21 +17,21 @@ file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/tmp")
 
 set(INCLUDES_DIR ${CMAKE_SOURCE_DIR}/includes)
 
-add_executable(blackjack_single    ${CMAKE_SOURCE_DIR}/src/mains/single_process.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
-add_executable(blackjack_single_unit_tests ${CMAKE_SOURCE_DIR}/src/unit_test/unit_test_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
-add_executable(blackjack_cli    ${CMAKE_SOURCE_DIR}/src/mains/cli_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
-add_executable(blackjack_game   ${CMAKE_SOURCE_DIR}/src/mains/game_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
-add_executable(blackjack_player ${CMAKE_SOURCE_DIR}/src/mains/player_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
-add_executable(blackjack_multi  ${CMAKE_SOURCE_DIR}/src/mains/multi_process.cpp)
-add_executable(blackjack_gui    ${CMAKE_SOURCE_DIR}/src/mains/gui_main.cpp)
+add_executable(bj_single    ${CMAKE_SOURCE_DIR}/src/mains/single_process.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
+add_executable(bj_unit_tests ${CMAKE_SOURCE_DIR}/src/unit_test/unit_test_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
+add_executable(bj_cli    ${CMAKE_SOURCE_DIR}/src/mains/cli_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
+add_executable(bj_game   ${CMAKE_SOURCE_DIR}/src/mains/game_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
+add_executable(bj_player ${CMAKE_SOURCE_DIR}/src/mains/player_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
+add_executable(bj_multi  ${CMAKE_SOURCE_DIR}/src/mains/multi_process.cpp)
+add_executable(bj_gui    ${CMAKE_SOURCE_DIR}/src/mains/gui_main.cpp)
 
 
-set_target_properties(blackjack_gui PROPERTIES
+set_target_properties(bj_gui PROPERTIES
   CXX_STANDARD 17
   CXX_STANDARD_REQUIRED ON
 )
 
-foreach(tgt blackjack_single blackjack_single_unit_tests blackjack_cli blackjack_game blackjack_player blackjack_multi blackjack_gui)
+foreach(tgt bj_single bj_unit_tests bj_cli bj_game bj_player bj_multi bj_gui)
   target_include_directories(${tgt} PRIVATE
     ${INCLUDES_DIR}
     ${CMAKE_SOURCE_DIR}/src
@@ -54,8 +54,8 @@ foreach(tgt blackjack_single blackjack_single_unit_tests blackjack_cli blackjack
   )
 endforeach()
 
-foreach(tgt blackjack_single blackjack_single_unit_tests blackjack_cli blackjack_game blackjack_player blackjack_multi)
+foreach(tgt bj_single bj_unit_tests bj_cli bj_game bj_player bj_multi)
   target_link_libraries(${tgt} PRIVATE OpenSSL::SSL OpenSSL::Crypto)
 endforeach()
 
-target_link_libraries(blackjack_gui PRIVATE sfml-graphics sfml-window sfml-system)
+target_link_libraries(bj_gui PRIVATE sfml-graphics sfml-window sfml-system)

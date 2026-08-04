@@ -1,5 +1,5 @@
-#include "game_test.h"
-#include "single_deck.h"
+#include "game/single_deck.h"
+#include "unit_test/game/test.h"
 #include <map>
 #include <utility>
 #include <vector>

@@ -30,10 +30,10 @@
 
 class CLI : public Subsystem {
 public:
-  CLI(const std::shared_ptr<MessageSender> &message_sender,
-      const std::shared_ptr<MessageReceiver> &message_receiver) {
-    setMessageSender(message_sender);
-    setMessageReceiver(message_receiver);
+  CLI(const std::shared_ptr<MessageSender> &sender,
+      const std::shared_ptr<MessageReceiver> &receiver) {
+    setMessageSender(sender);
+    setMessageReceiver(receiver);
 
     // Input router
     router_ = std::make_shared<ConsoleInputRouter>();
@@ -41,9 +41,9 @@ public:
     // State Machine
     std::shared_ptr<StateMachine> state_machine = std::make_shared<StateMachine>();
     state_machine->setName("CLI State Machine");
-    std::shared_ptr<State> start_state = std::make_shared<CLIStartState>(message_sender, state_machine, router_);
+    std::shared_ptr<State> start_state = std::make_shared<CLIStartState>(sender, state_machine, router_);
     std::shared_ptr<State> wait_state = std::make_shared<CLIWaitState>();
-    std::shared_ptr<State> play_state = std::make_shared<CLIPlayState>(message_sender);
+    std::shared_ptr<State> play_state = std::make_shared<CLIPlayState>(sender);
     std::shared_ptr<State> quit_state = std::make_shared<QuitState>();
 
     state_machine->registerState(start_state);
@@ -86,10 +86,10 @@ public:
         std::make_shared<PlayResponseHandler>();
 
     std::shared_ptr<MessageHandler> request_choice_handler =
-        std::make_shared<RequestChoiceHandler>(message_sender, router_);
+        std::make_shared<RequestChoiceHandler>(sender, router_);
 
     std::shared_ptr<MessageHandler> request_insurance_handler =
-        std::make_shared<RequestInsuranceHandler>(message_sender, router_);
+        std::make_shared<RequestInsuranceHandler>(sender, router_);
 
     std::shared_ptr<MessageHandler> round_completed_handler =
         std::make_shared<CLIRoundCompletedHandler>();
@@ -135,7 +135,9 @@ public:
     return state_machine_->getCurrentState()->kind() == engine_state::Quit;
   }
 
-private:
+protected:
   std::shared_ptr<ConsoleInputRouter> router_;
+
+private:
   ConsoleInput console_input_;
 };

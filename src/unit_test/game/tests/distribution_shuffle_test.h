@@ -1,8 +1,8 @@
 #pragma once
 
-#include "card.h"
-#include "game_test.h"
-#include "single_deck.h"
+#include "game/card.h"
+#include "game/single_deck.h"
+#include "unit_test/game/test.h"
 #include <map>
 #include <memory>
 #include <utility>

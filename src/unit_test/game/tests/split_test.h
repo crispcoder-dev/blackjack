@@ -7,7 +7,7 @@
 #include "player/message/messages/to_game/split.h"
 #include "player/message/messages/to_game/stand.h"
 #include "player/message/messages/to_game/wager.h"
-#include "scripted_game_test.h"
+#include "unit_test/game/scripted_test.h"
 
 class SplitTest : public ScriptedGameTest {
 public:

@@ -6,8 +6,8 @@
 #include "game/message/messages/to_player/wager_response.h"
 #include "player/message/messages/to_game/hit.h"
 #include "player/message/messages/to_game/wager.h"
-#include "scripted_game_test.h"
 #include "unit_test/game/decks/bust_test_deck.h"
+#include "unit_test/game/scripted_test.h"
 
 class BustTest : public ScriptedGameTest {
 public:

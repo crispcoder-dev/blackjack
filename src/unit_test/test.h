@@ -2,9 +2,9 @@
 
 #include <string>
 
-class GameTest {
+class Test {
 public:
-  virtual ~GameTest() {}
+  virtual ~Test() {}
   virtual std::string getName() const = 0;
   virtual bool run() = 0; // returns true on success
 };

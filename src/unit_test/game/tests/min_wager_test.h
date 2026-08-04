@@ -4,7 +4,7 @@
 #include "game/message/messages/to_player/table_data.h"
 #include "game/message/messages/to_player/wager_response.h"
 #include "player/message/messages/to_game/wager.h"
-#include "scripted_game_test.h"
+#include "unit_test/game/scripted_test.h"
 
 class MinWagerTest : public ScriptedGameTest {
 public:

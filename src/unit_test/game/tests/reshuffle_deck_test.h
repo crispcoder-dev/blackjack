@@ -1,12 +1,12 @@
 #pragma once
 
 #include "game/message/kinds.h"
-#include "game_test.h"
-#include "game_test_harness.h"
+#include "game/single_deck.h"
+#include "game/test_harness.h"
 #include "player/message/messages/to_game/insurance_response.h"
 #include "player/message/messages/to_game/stand.h"
 #include "player/message/messages/to_game/wager.h"
-#include "single_deck.h"
+#include "unit_test/game/test.h"
 #include <memory>
 
 class ReshuffleDeckTest : public GameTestHarness, public GameTest {

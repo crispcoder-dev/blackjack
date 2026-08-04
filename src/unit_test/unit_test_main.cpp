@@ -1,7 +1,7 @@
 #include <memory>
 
 // Game test interfaces
-#include "unit_test/game/game_test.h"
+#include "unit_test/game/test.h"
 
 // Scripted game tests
 #include "unit_test/game/tests/blackjack_push_test.h"
@@ -31,12 +31,21 @@
 #include "unit_test/game/tests/distribution_shuffle_test.h"
 #include "unit_test/game/tests/lossless_shuffle_test.h"
 
+// Scripted CLI tests
+#include "unit_test/cli/tests/cash_in.h"
+#include "unit_test/cli/tests/change_wager.h"
+#include "unit_test/cli/tests/check_balance.h"
+#include "unit_test/cli/tests/help.h"
+#include "unit_test/cli/tests/play.h"
+#include "unit_test/cli/tests/quit.h"
+#include "unit_test/cli/tests/set_interface_phase.h"
+
 #include "bjlogger.h"
 bjlogger::Logger logger("logs/game_test_runtime.log", bjlogger::INFO);
 
 int main(int argc, char **argv) {
 
-  std::vector<std::shared_ptr<GameTest>> all_tests{
+  std::vector<std::shared_ptr<Test>> all_tests{
     // Scripted game tests
     std::make_shared<ZeroWagerTest>(),
     std::make_shared<EmptyWagerTest>(),
@@ -64,9 +73,18 @@ int main(int argc, char **argv) {
     std::make_shared<DistributionShuffleTest>(),
     std::make_shared<ChiSquaredPosition0Test>(),
     std::make_shared<LosslessShuffleTest>(),
+
+    // Scripted CLI tests
+    std::make_shared<CashInTest>(),
+    std::make_shared<ChangeWagerTest>(),
+    std::make_shared<CheckBalanceTest>(),
+    std::make_shared<HelpTest>(),
+    std::make_shared<PlayTest>(),
+    std::make_shared<QuitTest>(),
+    std::make_shared<SetInterfacePhaseTest>(),
   };
 
-  logger.LOG(bjlogger::INFO, "-------Game Unit Tests-------");
+  logger.LOG(bjlogger::INFO, "-------Unit Tests-------");
   bool any_failed = false;
   for (const auto &test : all_tests) {
     if (!test->run()) {

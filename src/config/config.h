@@ -3,7 +3,7 @@
 #include "bjlogger.h"
 #include <string>
 
-namespace Config {
+namespace config {
 
 extern bjlogger::LL GAME_LOG_LEVEL;
 extern bjlogger::LL PLAYER_LOG_LEVEL;
@@ -19,4 +19,4 @@ extern std::string CLI_UNIX_SOCKET_PATH;
 
 bjlogger::LL ParseLogLevel(const std::string &s);
 
-} // namespace Config
+} // namespace config

@@ -1,6 +1,6 @@
 #include "config.h"
 
-namespace Config {
+namespace config {
 
 bjlogger::LL GAME_LOG_LEVEL = bjlogger::INFO;
 bjlogger::LL PLAYER_LOG_LEVEL = bjlogger::INFO;
@@ -30,4 +30,4 @@ bjlogger::LL ParseLogLevel(const std::string &s) {
   return bjlogger::INFO;
 }
 
-} // namespace Config
+} // namespace config

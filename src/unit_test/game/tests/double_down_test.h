@@ -7,7 +7,7 @@
 #include "player/message/messages/to_game/double_down.h"
 #include "player/message/messages/to_game/wager.h"
 #include "unit_test/game/decks/double_down_test_deck.h"
-#include "unit_test/game/scripted_game_test.h"
+#include "unit_test/game/scripted_test.h"
 
 class DoubleDownTest : public ScriptedGameTest {
 public:
