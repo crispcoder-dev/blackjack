@@ -15,7 +15,7 @@
 #include "game/message/messages/to_player/blackjack.h"
 #include "game/message/messages/to_player/bust.h"
 #include "game/message/messages/to_player/game_choice.h"
-#include "game/message/messages/to_player/hand_result.h"
+#include "game/message/messages/to_player/hand_outcome.h"
 #include "game/message/messages/to_player/insurance_offer.h"
 #include "game/message/messages/to_player/insurance_result.h"
 #include "game/message/messages/to_player/lose.h"
@@ -60,8 +60,8 @@ public:
       return std::make_shared<PlayMessage>(recipient, body);
 
       // From Game (gp_msg)
-    } else if (kind == gp_msg::HandResult) {
-      return std::make_shared<HandResultMessage>(recipient, body);
+    } else if (kind == gp_msg::HandOutcome) {
+      return std::make_shared<HandOutcomeMessage>(recipient, body, kind);
     } else if (kind == gp_msg::InsuranceOffer) {
       return std::make_shared<InsuranceOfferMessage>(recipient, body);
     } else if (kind == gp_msg::InsuranceResult) {

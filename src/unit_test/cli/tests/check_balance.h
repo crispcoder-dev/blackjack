@@ -1,16 +1,16 @@
 #pragma once
 
 #include "cli/message/messages/to_player/check_balance.h"
-#include "unit_test/cli/scripted_test.h"
+#include "unit_test/cli/scripted.h"
 
-class CheckBalanceTest : public ScriptedCLITest {
+class CLICheckBalanceTest : public ScriptedCLITest {
 public:
-  CheckBalanceTest() {
+  CLICheckBalanceTest() {
     addLine("check balance");
     addResponseMessage(std::make_shared<CheckBalanceMessage>("Player", ""));
   }
 
   std::string getName() const override {
-    return "CheckBalanceTest";
+    return "CLICheckBalanceTest";
   }
 };

@@ -6,7 +6,7 @@ namespace pi_msg {
 constexpr MessageKind CashInResponse{ "pi.cash_in_response" };
 constexpr MessageKind ChangeWagerResponse{ "pi.change_wager_response" };
 constexpr MessageKind DisplayBalance{ "pi.display_balance" };
-constexpr MessageKind DisplayHandResult{ "pi.display_hand_result" };
+constexpr MessageKind DisplayHandOutcome{ "pi.display_hand_outcome" };
 constexpr MessageKind DisplayInsuranceResult{ "pi.display_insurance_result" };
 constexpr MessageKind DisplayTable{ "pi.display_table" };
 constexpr MessageKind InsufficientFunds{ "pi.insufficient_funds" };

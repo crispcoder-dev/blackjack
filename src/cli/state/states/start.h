@@ -32,7 +32,7 @@ public:
       cli_msg::CashInResponse,
       cli_msg::ChangeWagerResponse,
       cli_msg::DisplayBalance,
-      cli_msg::DisplayHandResult,
+      cli_msg::DisplayHandOutcome,
       cli_msg::DisplayInsuranceResult,
       cli_msg::DisplayTable,
       cli_msg::InsufficientFunds,

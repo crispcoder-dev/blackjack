@@ -1,8 +1,8 @@
 #pragma once
 
 #include "bjlogger.h"
-#include "engine/message/message.h"
 #include "engine/message/handler.h"
+#include "engine/message/message.h"
 #include <iostream>
 #include <memory>
 #include <string>
@@ -12,7 +12,7 @@ public:
   DisplayInsuranceResultHandler() {}
 
   std::string getName() const override {
-    return "DisplayHandResultHandler";
+    return "DisplayInsuranceResultHandler";
   }
 
   void handle(const std::shared_ptr<Message> &msg) override {

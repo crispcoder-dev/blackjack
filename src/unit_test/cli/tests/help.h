@@ -1,14 +1,14 @@
 #pragma once
 
-#include "unit_test/cli/scripted_test.h"
+#include "unit_test/cli/scripted.h"
 
-class HelpTest : public ScriptedCLITest {
+class CLIHelpTest : public ScriptedCLITest {
 public:
-  HelpTest() {
+  CLIHelpTest() {
     addLine("help", "Type \"play\" to begin a round of blackjack.");
   }
 
   std::string getName() const override {
-    return "HelpTest";
+    return "CLIHelpTest";
   }
 };

@@ -47,7 +47,7 @@ public:
 
     if (input == "DoubleDown") {
       if (bank_->getBalance() >= wager_control_->getWager()) {
-        int wager = wager_control_->getWager();
+        size_t wager = wager_control_->getWager();
         bank_->withdraw(wager);
         message_sender_->sendMessage(std::make_shared<DoubleDownMessage>("Game", std::to_string(wager)));
       } else {
@@ -59,7 +59,7 @@ public:
 
     if (input == "Split") {
       if (bank_->getBalance() >= wager_control_->getWager()) {
-        int wager = wager_control_->getWager();
+        size_t wager = wager_control_->getWager();
         bank_->withdraw(wager);
         message_sender_->sendMessage(std::make_shared<SplitMessage>("Game", std::to_string(wager)));
       } else {

@@ -22,7 +22,7 @@ public:
   }
 
   void handle(const std::shared_ptr<Message> &msg) override {
-    sender_->sendMessage(std::make_shared<DisplayBalanceMessage>("Interface", std::to_string(bank_->getBalance())));
+    sender_->sendMessage(std::make_shared<DisplayBalanceMessage>("Interface", bank_->getBalance()));
     sender_->sendMessage(SetInterfacePhaseMessage::to("Interface", bj_phase::Menu));
   }
 

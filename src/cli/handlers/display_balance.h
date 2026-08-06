@@ -1,7 +1,8 @@
 #pragma once
 
-#include "engine/message/message.h"
 #include "engine/message/handler.h"
+#include "engine/message/message.h"
+#include "player/message/messages/to_interface/display_balance.h"
 #include <iostream>
 #include <memory>
 #include <string>
@@ -15,6 +16,7 @@ public:
   }
 
   void handle(const std::shared_ptr<Message> &msg) override {
-    std::cout << "Balance is " << msg->getBody() << "\n";
+    DisplayBalanceMessage balance_msg(msg->getRecipient(), msg->getBody());
+    std::cout << "Balance is " << balance_msg.balance() << "\n";
   }
 };

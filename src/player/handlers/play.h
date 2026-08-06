@@ -31,7 +31,7 @@ public:
   }
 
   void handle(const std::shared_ptr<Message> &msg) override {
-    int amount = wager_control_->getWager();
+    size_t amount = wager_control_->getWager();
     if (bank_->getBalance() < amount) {
       sender_->sendMessage(std::make_shared<InsufficientFundsMessage>("Interface", "Not enough cash"));
       sender_->sendMessage(std::make_shared<PlayResponseMessage>("Interface", "Rejected"));

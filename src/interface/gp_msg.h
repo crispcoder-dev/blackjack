@@ -6,7 +6,7 @@ namespace gp_msg {
 constexpr MessageKind Blackjack{ "gp.blackjack" };
 constexpr MessageKind Bust{ "gp.bust" };
 constexpr MessageKind Choice{ "gp.choice" };
-constexpr MessageKind HandResult{ "gp.hand_result" };
+constexpr MessageKind HandOutcome{ "gp.hand_outcome" };
 constexpr MessageKind InsuranceOffer{ "gp.insurance_offer" };
 constexpr MessageKind InsuranceResult{ "gp.insurance_result" };
 constexpr MessageKind Lose{ "gp.lose" };

@@ -20,6 +20,10 @@ public:
     rule_book_ = std::make_shared<RuleBook>();
   }
 
+  size_t getHandIndex() const {
+    return hand_index_;
+  }
+
   void resetIndex() {
     hand_index_ = 0;
   }
@@ -226,7 +230,7 @@ public:
 
 private:
   std::vector<std::shared_ptr<Hand>> player_hands_;
-  uint32_t hand_index_;
+  size_t hand_index_;
 
   std::shared_ptr<Hand> dealer_hand_;
   std::shared_ptr<Dealer> dealer_;

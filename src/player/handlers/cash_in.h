@@ -5,7 +5,6 @@
 #include "engine/message/message.h"
 #include "engine/message/messages/set_interface_phase.h"
 #include "engine/message/sender.h"
-#include "engine/state_machine.h"
 #include "interface/phase_kinds.h"
 #include "player/bank.h"
 #include "player/message/messages/to_interface/cash_in_response.h"
@@ -16,10 +15,8 @@
 class CashInHandler : public MessageHandler {
 public:
   CashInHandler(const std::shared_ptr<MessageSender> &sender,
-                const std::shared_ptr<StateMachine> &state_machine,
                 const std::shared_ptr<Bank> &bank)
       : sender_(sender),
-        state_machine_(state_machine),
         bank_(bank) {}
 
   std::string getName() const override {
@@ -34,7 +31,7 @@ public:
       return;
     }
 
-    int amount = std::stoi(msg->getBody());
+    size_t amount = std::stoi(msg->getBody());
     if (amount < 1) {
       logger.LOG(bjlogger::ERROR, getName() + ": cash in amount less than 1");
       sender_->sendMessage(std::make_shared<CashInResponseMessage>("Interface", "Rejected"));
@@ -49,6 +46,5 @@ public:
 
 private:
   std::shared_ptr<MessageSender> sender_;
-  std::shared_ptr<StateMachine> state_machine_;
   std::shared_ptr<Bank> bank_;
 };

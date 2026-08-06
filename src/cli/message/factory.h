@@ -12,7 +12,7 @@
 #include "player/message/messages/to_interface/cash_in_response.h"
 #include "player/message/messages/to_interface/change_wager_response.h"
 #include "player/message/messages/to_interface/display_balance.h"
-#include "player/message/messages/to_interface/display_hand_result.h"
+#include "player/message/messages/to_interface/display_hand_outcome.h"
 #include "player/message/messages/to_interface/display_insurance_result.h"
 #include "player/message/messages/to_interface/display_table.h"
 #include "player/message/messages/to_interface/insufficient_funds.h"
@@ -43,8 +43,8 @@ public:
       return std::make_shared<ChangeWagerResponseMessage>(recipient, body);
     } else if (kind == cli_msg::DisplayBalance) {
       return std::make_shared<DisplayBalanceMessage>(recipient, body);
-    } else if (kind == cli_msg::DisplayHandResult) {
-      return std::make_shared<DisplayHandResultMessage>(recipient, body);
+    } else if (kind == cli_msg::DisplayHandOutcome) {
+      return std::make_shared<DisplayHandOutcomeMessage>(recipient, body);
     } else if (kind == cli_msg::DisplayInsuranceResult) {
       return std::make_shared<DisplayInsuranceResultMessage>(recipient, body);
     } else if (kind == cli_msg::DisplayTable) {

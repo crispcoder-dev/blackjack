@@ -8,7 +8,7 @@ public:
     wager_ = 25;
   }
 
-  void setWager(int wager) {
+  void setWager(size_t wager) {
     if (wager < 0) {
       wager_ = 0;
     } else {
@@ -16,7 +16,7 @@ public:
     }
   }
 
-  int getWager() {
+  size_t getWager() {
     return wager_;
   }
 
@@ -25,5 +25,5 @@ public:
   }
 
 private:
-  int wager_;
+  size_t wager_;
 };

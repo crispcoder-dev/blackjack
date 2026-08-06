@@ -3,7 +3,7 @@
 #include "cli/handlers/cash_in_response.h"
 #include "cli/handlers/change_wager_response.h"
 #include "cli/handlers/display_balance.h"
-#include "cli/handlers/display_hand_result.h"
+#include "cli/handlers/display_hand_outcome.h"
 #include "cli/handlers/display_insurance_result.h"
 #include "cli/handlers/display_table.h"
 #include "cli/handlers/insufficient_funds.h"
@@ -70,8 +70,8 @@ public:
     std::shared_ptr<MessageHandler> display_table_handler =
         std::make_shared<DisplayTableHandler>();
 
-    std::shared_ptr<MessageHandler> display_hand_result_handler =
-        std::make_shared<DisplayHandResultHandler>();
+    std::shared_ptr<MessageHandler> display_hand_outcome_handler =
+        std::make_shared<DisplayHandOutcomeHandler>();
 
     std::shared_ptr<MessageHandler> display_insurance_result_handler =
         std::make_shared<DisplayInsuranceResultHandler>();
@@ -103,7 +103,7 @@ public:
     dispatcher->registerHandler(engine_msg::Quit, quit_handler);
     dispatcher->registerHandler(engine_msg::SetInterfacePhase, set_interface_state_handler);
     dispatcher->registerHandler(cli_msg::DisplayTable, display_table_handler);
-    dispatcher->registerHandler(cli_msg::DisplayHandResult, display_hand_result_handler);
+    dispatcher->registerHandler(cli_msg::DisplayHandOutcome, display_hand_outcome_handler);
     dispatcher->registerHandler(cli_msg::DisplayInsuranceResult, display_insurance_result_handler);
     dispatcher->registerHandler(cli_msg::DisplayBalance, display_balance_handler);
     dispatcher->registerHandler(cli_msg::PlayResponse, play_response_handler);

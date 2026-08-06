@@ -31,43 +31,47 @@ public:
   }
 
   void onEntry() override {
+    const size_t seat_id = 1;
+
     table_->resetIndex();
     do {
+      const size_t hand_id = table_->getHandIndex() + 1; // 1-based
+
       if (table_->checkPlayerSurrendered()) {
-        uint32_t wager = table_->getPlayerWager();
-        uint32_t surrender_payout = (wager / 2);
-        message_sender_->sendMessage(std::make_shared<GameSurrenderMessage>("Player", std::to_string(surrender_payout)));
+        size_t wager = table_->getPlayerWager();
+        size_t surrender_payout = (wager / 2);
+        message_sender_->sendMessage(GameSurrenderMessage::to("Player", seat_id, hand_id, surrender_payout));
         continue;
       }
 
       if (table_->checkPlayerNatural() && !table_->checkDealerNatural()) {
-        uint32_t wager = table_->getPlayerWager();
-        uint32_t blackjack_payout = wager + (wager * 3) / 2;
-        message_sender_->sendMessage(std::make_shared<BlackjackMessage>("Player", std::to_string(blackjack_payout)));
+        size_t wager = table_->getPlayerWager();
+        size_t blackjack_payout = (wager + (wager * 3) / 2);
+        message_sender_->sendMessage(BlackjackMessage::to("Player", seat_id, hand_id, blackjack_payout));
         continue;
       }
 
       if (table_->checkPlayerWin()) {
-        uint32_t wager = table_->getPlayerWager();
-        uint32_t payout = wager + wager;
-        message_sender_->sendMessage(std::make_shared<WinMessage>("Player", std::to_string(payout)));
+        size_t wager = table_->getPlayerWager();
+        size_t payout = (wager + wager);
+        message_sender_->sendMessage(WinMessage::to("Player", seat_id, hand_id, payout));
         continue;
       }
 
       if (table_->checkPlayerPush() || (table_->checkPlayerNatural() && table_->checkDealerNatural())) {
-        uint32_t wager = table_->getPlayerWager();
-        uint32_t payout = wager;
-        message_sender_->sendMessage(std::make_shared<PushMessage>("Player", std::to_string(payout)));
+        size_t wager = table_->getPlayerWager();
+        size_t payout = wager;
+        message_sender_->sendMessage(PushMessage::to("Player", seat_id, hand_id, payout));
         continue;
       }
 
       if (table_->checkPlayerBust()) {
-        message_sender_->sendMessage(std::make_shared<BustMessage>("Player", "0"));
+        message_sender_->sendMessage(BustMessage::to("Player", seat_id, hand_id, 0));
         continue;
       }
 
       // Player must have lost
-      message_sender_->sendMessage(std::make_shared<LoseMessage>("Player", "0"));
+      message_sender_->sendMessage(LoseMessage::to("Player", seat_id, hand_id, 0));
     } while (table_->nextHand());
 
     message_sender_->sendMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));

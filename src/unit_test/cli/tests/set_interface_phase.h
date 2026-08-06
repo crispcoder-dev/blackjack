@@ -3,11 +3,11 @@
 #include "cli/state/kinds.h"
 #include "engine/message/messages/set_interface_phase.h"
 #include "interface/phase_kinds.h"
-#include "unit_test/cli/scripted_test.h"
+#include "unit_test/cli/scripted.h"
 
-class SetInterfacePhaseTest : public ScriptedCLITest {
+class CLISetInterfacePhaseTest : public ScriptedCLITest {
 public:
-  SetInterfacePhaseTest() {
+  CLISetInterfacePhaseTest() {
     addMessage(std::make_shared<SetInterfacePhaseMessage>("Interface", bj_phase::Play.name()),
                "",
                cli_state::Play.name());
@@ -20,6 +20,6 @@ public:
   }
 
   std::string getName() const override {
-    return "SetInterfacePhaseTest";
+    return "CLISetInterfacePhaseTest";
   }
 };

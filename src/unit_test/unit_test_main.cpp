@@ -4,32 +4,32 @@
 #include "unit_test/game/test.h"
 
 // Scripted game tests
-#include "unit_test/game/tests/blackjack_push_test.h"
-#include "unit_test/game/tests/blackjack_win_test.h"
-#include "unit_test/game/tests/bust_test.h"
-#include "unit_test/game/tests/double_down_test.h"
-#include "unit_test/game/tests/empty_wager_test.h"
-#include "unit_test/game/tests/hit_test.h"
-#include "unit_test/game/tests/insurance_test.h"
-#include "unit_test/game/tests/lose_test.h"
-#include "unit_test/game/tests/max_wager_test.h"
-#include "unit_test/game/tests/min_wager_test.h"
-#include "unit_test/game/tests/nan_wager_test.h"
-#include "unit_test/game/tests/negative_wager_test.h"
-#include "unit_test/game/tests/push_test.h"
-#include "unit_test/game/tests/split_test.h"
-#include "unit_test/game/tests/stand_test.h"
-#include "unit_test/game/tests/surrender_test.h"
-#include "unit_test/game/tests/win_test.h"
-#include "unit_test/game/tests/zero_wager_test.h"
+#include "unit_test/game/tests/blackjack_push.h"
+#include "unit_test/game/tests/blackjack_win.h"
+#include "unit_test/game/tests/bust.h"
+#include "unit_test/game/tests/double_down.h"
+#include "unit_test/game/tests/empty_wager.h"
+#include "unit_test/game/tests/hit.h"
+#include "unit_test/game/tests/insurance.h"
+#include "unit_test/game/tests/lose.h"
+#include "unit_test/game/tests/max_wager.h"
+#include "unit_test/game/tests/min_wager.h"
+#include "unit_test/game/tests/nan_wager.h"
+#include "unit_test/game/tests/negative_wager.h"
+#include "unit_test/game/tests/push.h"
+#include "unit_test/game/tests/split.h"
+#include "unit_test/game/tests/stand.h"
+#include "unit_test/game/tests/surrender.h"
+#include "unit_test/game/tests/win.h"
+#include "unit_test/game/tests/zero_wager.h"
 
 // Reactive game tests
-#include "unit_test/game/tests/reshuffle_deck_test.h"
+#include "unit_test/game/tests/reshuffle_deck.h"
 
 // Deck tests
-#include "unit_test/game/tests/chi_squared_shuffle_test.h"
-#include "unit_test/game/tests/distribution_shuffle_test.h"
-#include "unit_test/game/tests/lossless_shuffle_test.h"
+#include "unit_test/game/tests/chi_squared_shuffle.h"
+#include "unit_test/game/tests/distribution_shuffle.h"
+#include "unit_test/game/tests/lossless_shuffle.h"
 
 // Scripted CLI tests
 #include "unit_test/cli/tests/cash_in.h"
@@ -39,6 +39,25 @@
 #include "unit_test/cli/tests/play.h"
 #include "unit_test/cli/tests/quit.h"
 #include "unit_test/cli/tests/set_interface_phase.h"
+
+// Scripted player tests
+#include "unit_test/player/tests/cash_in_accepted.h"
+#include "unit_test/player/tests/cash_in_bad_integer.h"
+#include "unit_test/player/tests/cash_in_zero_amount.h"
+#include "unit_test/player/tests/change_wager_accepted.h"
+#include "unit_test/player/tests/change_wager_bad_integer.h"
+#include "unit_test/player/tests/change_wager_insufficient_funds.h"
+#include "unit_test/player/tests/check_balance.h"
+#include "unit_test/player/tests/hand_result.h"
+#include "unit_test/player/tests/insurance_accepted.h"
+#include "unit_test/player/tests/insurance_insufficient_funds.h"
+#include "unit_test/player/tests/insurance_offer.h"
+#include "unit_test/player/tests/insurance_rejected.h"
+#include "unit_test/player/tests/insurance_result_lose.h"
+#include "unit_test/player/tests/insurance_result_win.h"
+#include "unit_test/player/tests/play_accepted.h"
+#include "unit_test/player/tests/play_insufficient_funds.h"
+#include "unit_test/player/tests/play_while_in_progress.h"
 
 #include "bjlogger.h"
 bjlogger::Logger logger("logs/game_test_runtime.log", bjlogger::INFO);
@@ -75,13 +94,37 @@ int main(int argc, char **argv) {
     std::make_shared<LosslessShuffleTest>(),
 
     // Scripted CLI tests
-    std::make_shared<CashInTest>(),
-    std::make_shared<ChangeWagerTest>(),
-    std::make_shared<CheckBalanceTest>(),
-    std::make_shared<HelpTest>(),
-    std::make_shared<PlayTest>(),
-    std::make_shared<QuitTest>(),
-    std::make_shared<SetInterfacePhaseTest>(),
+    std::make_shared<CLICashInTest>(),
+    std::make_shared<CLIChangeWagerTest>(),
+    std::make_shared<CLICheckBalanceTest>(),
+    std::make_shared<CLIHelpTest>(),
+    std::make_shared<CLIPlayTest>(),
+    std::make_shared<CLIQuitTest>(),
+    std::make_shared<CLISetInterfacePhaseTest>(),
+
+    // Scripted player tests
+    std::make_shared<PlayerCashInAcceptedTest>(),
+    std::make_shared<PlayerCashInZeroAmountTest>(),
+    std::make_shared<PlayerCashInBadIntegerTest>(),
+    std::make_shared<PlayerChangeWagerAcceptedTest>(),
+    std::make_shared<PlayerChangeWagerBadIntegerTest>(),
+    std::make_shared<PlayerChangeWagerInsufficientFundsTest>(),
+    std::make_shared<PlayerCheckBalanceTest>(),
+    std::make_shared<PlayerPlayAcceptedTest>(),
+    std::make_shared<PlayerPlayWhileInProgressTest>(),
+    std::make_shared<PlayerPlayInsufficientFundsTest>(),
+    std::make_shared<PlayerWinTest>(),
+    std::make_shared<PlayerLoseTest>(),
+    std::make_shared<PlayerBustTest>(),
+    std::make_shared<PlayerPushTest>(),
+    std::make_shared<PlayerBlackjackTest>(),
+    std::make_shared<PlayerSurrenderOutcomeTest>(),
+    std::make_shared<PlayerInsuranceOfferTest>(),
+    std::make_shared<PlayerInsuranceAcceptedTest>(),
+    std::make_shared<PlayerInsuranceRejectedTest>(),
+    std::make_shared<PlayerInsuranceInsufficientFundsTest>(),
+    std::make_shared<PlayerInsuranceResultWinTest>(),
+    std::make_shared<PlayerInsuranceResultLoseTest>(),
   };
 
   logger.LOG(bjlogger::INFO, "-------Unit Tests-------");

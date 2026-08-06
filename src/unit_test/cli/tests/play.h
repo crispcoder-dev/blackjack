@@ -1,16 +1,16 @@
 #pragma once
 
 #include "cli/message/messages/to_player/play.h"
-#include "unit_test/cli/scripted_test.h"
+#include "unit_test/cli/scripted.h"
 
-class PlayTest : public ScriptedCLITest {
+class CLIPlayTest : public ScriptedCLITest {
 public:
-  PlayTest() {
+  CLIPlayTest() {
     addLine("play");
     addResponseMessage(std::make_shared<PlayMessage>("Player", ""));
   }
 
   std::string getName() const override {
-    return "PlayTest";
+    return "CLIPlayTest";
   }
 };

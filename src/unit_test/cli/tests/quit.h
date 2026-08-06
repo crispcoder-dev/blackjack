@@ -2,11 +2,11 @@
 
 #include "engine/message/messages/quit.h"
 #include "engine/state/kinds.h"
-#include "unit_test/cli/scripted_test.h"
+#include "unit_test/cli/scripted.h"
 
-class QuitTest : public ScriptedCLITest {
+class CLIQuitTest : public ScriptedCLITest {
 public:
-  QuitTest() {
+  CLIQuitTest() {
     // User types play
     addLine("quit", "", cli_state::Wait.name());
     // CLI sends quit to player
@@ -16,6 +16,6 @@ public:
   }
 
   std::string getName() const override {
-    return "QuitTest";
+    return "CLIQuitTest";
   }
 };

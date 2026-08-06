@@ -12,18 +12,18 @@ public:
     balance_ = 0;
   }
 
-  void add(int amount) {
+  void add(size_t amount) {
     balance_ += amount;
   }
 
-  void withdraw(int amount) {
+  void withdraw(size_t amount) {
     balance_ -= amount;
     if (balance_ < 0) {
       balance_ = 0;
     }
   }
 
-  int getBalance() const {
+  size_t getBalance() const {
     return balance_;
   }
 
@@ -32,5 +32,5 @@ public:
   }
 
 private:
-  int balance_;
+  size_t balance_;
 };

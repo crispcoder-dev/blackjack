@@ -26,7 +26,7 @@ public:
       cli_msg::InsufficientFunds,
       cli_msg::DisplayTable,
       cli_msg::DisplayBalance,
-      cli_msg::DisplayHandResult,
+      cli_msg::DisplayHandOutcome,
       cli_msg::DisplayInsuranceResult,
       cli_msg::RequestChoice,
       cli_msg::RoundCompleted,
