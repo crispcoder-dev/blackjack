@@ -41,6 +41,8 @@
 #include "unit_test/cli/tests/set_interface_phase.h"
 
 // Scripted player tests
+#include "unit_test/player/tests/blackjack.h"
+#include "unit_test/player/tests/bust.h"
 #include "unit_test/player/tests/cash_in_accepted.h"
 #include "unit_test/player/tests/cash_in_bad_integer.h"
 #include "unit_test/player/tests/cash_in_zero_amount.h"
@@ -48,16 +50,19 @@
 #include "unit_test/player/tests/change_wager_bad_integer.h"
 #include "unit_test/player/tests/change_wager_insufficient_funds.h"
 #include "unit_test/player/tests/check_balance.h"
-#include "unit_test/player/tests/hand_result.h"
 #include "unit_test/player/tests/insurance_accepted.h"
 #include "unit_test/player/tests/insurance_insufficient_funds.h"
 #include "unit_test/player/tests/insurance_offer.h"
 #include "unit_test/player/tests/insurance_rejected.h"
 #include "unit_test/player/tests/insurance_result_lose.h"
 #include "unit_test/player/tests/insurance_result_win.h"
+#include "unit_test/player/tests/lose.h"
 #include "unit_test/player/tests/play_accepted.h"
 #include "unit_test/player/tests/play_insufficient_funds.h"
 #include "unit_test/player/tests/play_while_in_progress.h"
+#include "unit_test/player/tests/push.h"
+#include "unit_test/player/tests/surrender_outcome.h"
+#include "unit_test/player/tests/win.h"
 
 #include "bjlogger.h"
 bjlogger::Logger logger("logs/game_test_runtime.log", bjlogger::INFO);
