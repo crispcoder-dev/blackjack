@@ -65,7 +65,7 @@
 #include "unit_test/player/tests/win.h"
 
 #include "bjlogger.h"
-bjlogger::Logger logger("logs/game_test_runtime.log", bjlogger::INFO);
+bjlogger::Logger logger("logs/unit_test.log", bjlogger::INFO);
 
 int main(int argc, char **argv) {
 
@@ -135,6 +135,7 @@ int main(int argc, char **argv) {
   logger.LOG(bjlogger::INFO, "-------Unit Tests-------");
   bool any_failed = false;
   for (const auto &test : all_tests) {
+    logger.LOG(bjlogger::INFO, "running test " + test->getName());
     if (!test->run()) {
       std::cout << test->getName() << " failed\n";
       any_failed = true;

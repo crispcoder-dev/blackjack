@@ -1,6 +1,5 @@
 #pragma once
 
-#include "bjlogger.h"
 #include "game/card.h"
 #include <cassert>
 #include <memory>
@@ -11,6 +10,23 @@ public:
   Hand() {
     wager_ = 0;
     surrendered_ = false;
+    resolved_ = false;
+  }
+
+  bool isSurrendered() const {
+    return surrendered_;
+  }
+
+  void setSurrendered(bool surrendered) {
+    surrendered_ = surrendered;
+  }
+
+  bool isResolved() {
+    return resolved_;
+  }
+
+  void setResolved(bool resolved) {
+    resolved_ = resolved;
   }
 
   void receiveCard(const std::shared_ptr<Card> &card) {
@@ -18,9 +34,6 @@ public:
   }
 
   std::shared_ptr<Card> removeCard() {
-    if (cards_.size() < 1) {
-      logger.LOG(bjlogger::ERROR, "Removing card from empty hand...");
-    }
     assert(!cards_.empty() && "Hand: attempted to remove a card from an empty hand");
     std::shared_ptr<Card> card = cards_[0];
     cards_.erase(cards_.begin());
@@ -56,16 +69,9 @@ public:
     return false;
   }
 
-  bool isSurrendered() const {
-    return surrendered_;
-  }
-
-  void setSurrendered(bool input) {
-    surrendered_ = input;
-  }
-
 private:
   std::vector<std::shared_ptr<Card>> cards_;
   uint32_t wager_;
   bool surrendered_;
+  bool resolved_;
 };
