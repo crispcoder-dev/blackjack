@@ -37,7 +37,7 @@ if(BJ_BUILD_GUI)
     CXX_STANDARD_REQUIRED ON
   )
   target_include_directories(bj_gui PRIVATE "${CMAKE_SOURCE_DIR}/SFML-3.1.0/include")
-  target_link_libraries(bj_gui PRIVATE sfml-graphics sfml-window sfml-system)
+  target_link_libraries(bj_gui PRIVATE SFML::Graphics SFML::Window SFML::System)
 
   list(APPEND BJ_ALL_TARGETS bj_gui)
 endif()
