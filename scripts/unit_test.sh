@@ -23,7 +23,7 @@ fi
 BUILD_LOG="$LOGS_DIR/unit_test_build_log.txt"
 includes="$BLACKJACK_DIR/includes"
 src="$BLACKJACK_DIR/src"
-compile="g++ -std=c++11 $UNITTEST_DIR/unit_test_main.cpp \
+compile="g++ -std=c++11 $UNITTEST_DIR/src/unit_test_main.cpp \
 -I$includes \
 -I$src \
 -I$src/unit_test \
