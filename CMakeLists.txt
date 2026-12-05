@@ -4,34 +4,45 @@ project(Blackjack LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set(SFML_DIR "${CMAKE_SOURCE_DIR}/SFML-3.1.0/lib/cmake/SFML" CACHE PATH "" FORCE)
-find_package(SFML 3.1 COMPONENTS Graphics Window System REQUIRED)
+option(BJ_BUILD_GUI "Build the SFML GUI (needs the bundled SFML 3.1 and system graphics libraries)" OFF)
+
 find_package(OpenSSL REQUIRED)
 
 # Required for clangd/coc
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-
 
 file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/logs")
 file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/tmp")
 
 set(INCLUDES_DIR ${CMAKE_SOURCE_DIR}/includes)
 
-add_executable(bj_single    ${CMAKE_SOURCE_DIR}/src/mains/single_process.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
+set(BJ_CORE_TARGETS bj_single bj_unit_tests bj_cli bj_game bj_player bj_multi)
+
+add_executable(bj_single     ${CMAKE_SOURCE_DIR}/src/mains/single_process.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
 add_executable(bj_unit_tests ${CMAKE_SOURCE_DIR}/src/unit_test/unit_test_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
-add_executable(bj_cli    ${CMAKE_SOURCE_DIR}/src/mains/cli_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
-add_executable(bj_game   ${CMAKE_SOURCE_DIR}/src/mains/game_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
-add_executable(bj_player ${CMAKE_SOURCE_DIR}/src/mains/player_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
-add_executable(bj_multi  ${CMAKE_SOURCE_DIR}/src/mains/multi_process.cpp)
-add_executable(bj_gui    ${CMAKE_SOURCE_DIR}/src/mains/gui_main.cpp)
+add_executable(bj_cli        ${CMAKE_SOURCE_DIR}/src/mains/cli_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
+add_executable(bj_game       ${CMAKE_SOURCE_DIR}/src/mains/game_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
+add_executable(bj_player     ${CMAKE_SOURCE_DIR}/src/mains/player_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
+add_executable(bj_multi      ${CMAKE_SOURCE_DIR}/src/mains/multi_process.cpp)
 
+set(BJ_ALL_TARGETS ${BJ_CORE_TARGETS})
 
-set_target_properties(bj_gui PROPERTIES
-  CXX_STANDARD 17
-  CXX_STANDARD_REQUIRED ON
-)
+if(BJ_BUILD_GUI)
+  set(SFML_DIR "${CMAKE_SOURCE_DIR}/SFML-3.1.0/lib/cmake/SFML" CACHE PATH "Path to SFMLConfig.cmake")
+  find_package(SFML 3.1 COMPONENTS Graphics Window System REQUIRED)
 
-foreach(tgt bj_single bj_unit_tests bj_cli bj_game bj_player bj_multi bj_gui)
+  add_executable(bj_gui ${CMAKE_SOURCE_DIR}/src/mains/gui_main.cpp)
+  set_target_properties(bj_gui PROPERTIES
+    CXX_STANDARD 17
+    CXX_STANDARD_REQUIRED ON
+  )
+  target_include_directories(bj_gui PRIVATE "${CMAKE_SOURCE_DIR}/SFML-3.1.0/include")
+  target_link_libraries(bj_gui PRIVATE sfml-graphics sfml-window sfml-system)
+
+  list(APPEND BJ_ALL_TARGETS bj_gui)
+endif()
+
+foreach(tgt ${BJ_ALL_TARGETS})
   target_include_directories(${tgt} PRIVATE
     ${INCLUDES_DIR}
     ${CMAKE_SOURCE_DIR}/src
@@ -54,8 +65,10 @@ foreach(tgt bj_single bj_unit_tests bj_cli bj_game bj_player bj_multi bj_gui)
   )
 endforeach()
 
-foreach(tgt bj_single bj_unit_tests bj_cli bj_game bj_player bj_multi)
+foreach(tgt ${BJ_CORE_TARGETS})
   target_link_libraries(${tgt} PRIVATE OpenSSL::SSL OpenSSL::Crypto)
 endforeach()
 
-target_link_libraries(bj_gui PRIVATE sfml-graphics sfml-window sfml-system)
+enable_testing()
+add_test(NAME unit_tests COMMAND bj_unit_tests)
+
