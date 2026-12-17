@@ -4,7 +4,7 @@
 #include <vector>
 
 namespace utils {
-std::vector<std::string> split(const std::string &str, const std::string &del) {
+inline std::vector<std::string> split(const std::string &str, const std::string &del) {
   std::vector<std::string> tokens;
   size_t start = 0;
   size_t end = str.find(del);
@@ -20,7 +20,7 @@ std::vector<std::string> split(const std::string &str, const std::string &del) {
   return tokens;
 }
 
-std::vector<std::string> split(const std::string &str, const char del) {
+inline std::vector<std::string> split(const std::string &str, const char del) {
   std::vector<std::string> tokens;
   size_t start = 0;
   size_t end = str.find(del);
