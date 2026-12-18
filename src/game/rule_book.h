@@ -41,8 +41,8 @@ public:
 
   // Dealer turn options
   bool canDraw(const std::shared_ptr<Hand> &dealer_hand) const {
-    return (getValue(dealer_hand) < 17) ||
-           (getValue(dealer_hand) == 17 && !isHardValue(dealer_hand));
+    // Dealer stands on every 17, soft or hard.
+    return getValue(dealer_hand) < 17;
   }
 
   // Player Turn option conditions
@@ -153,16 +153,7 @@ public:
    * A hard ace is always value 1.
    */
   bool isHardValue(const std::shared_ptr<Hand> &hand) const {
-    uint32_t num_hard_aces = countAces(hand);
-    uint32_t value = rawValue(hand);
-    uint32_t num_soft_aces = 0;
-
-    while (value + 10 <= 21 && num_soft_aces) {
-      value += 10;
-      num_soft_aces++;
-      num_hard_aces--;
-    }
-
-    return num_soft_aces == 0;
+    // Soft means one ace can count as 11 without busting.
+    return !(countAces(hand) > 0 && rawValue(hand) + 10 <= 21);
   }
 };
