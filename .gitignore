@@ -3,11 +3,15 @@ todo.*
 bugs.*
 *.bug
 
+# Claude Code project notes
+CLAUDE.md
+
 # Generated dirs
 logs/
 target/
 build/
 .cache
 
-# todo
-todo
+
+# Internal notes
+docs/notes/

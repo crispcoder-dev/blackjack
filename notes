@@ -1,2 +1,0 @@
-Message Codec
-[1 byte: kind]  [1 byte: recipient length]  [recipient bytes]  [body bytes]

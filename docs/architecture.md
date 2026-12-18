@@ -1,0 +1,48 @@
+# Architecture
+
+## Engine
+
+`src/engine/` is blackjack-agnostic plumbing shared by every subsystem:
+
+- **Subsystem** (`engine/subsystem.h`): the per-process tick loop. Each tick: reconnect if disconnected, pump the transport, poll local input, drain the message queue (up to 100 messages) through the dispatcher, then run the current state's `onTick`.
+- **Dispatcher** (`engine/dispatcher.h`): a map of `MessageKind -> handlers`. Before dispatching, it checks the current state's `accept()` for that message kind; rejected messages are silently dropped. `engine_msg::SetInterfacePhase` bypasses this gate on purpose so the interface can always be told to change phase.
+- **StateMachine** (`engine/state_machine.h`): holds states by `StateKind`, transitions by calling `onEntry()` on the new state.
+- **MessageQueue** (`engine/message/queue.h`): plain FIFO, capped at 1000 messages; past the cap it logs and drops instead of growing.
+- **Message** (`engine/message/message.h`): kind, sender, recipient, and a single string body. There's no shared schema — each subsystem defines and parses its own body format (usually `|`-delimited fields, see `game/message/messages/to_player/hand_outcome.h`).
+
+`MessageKind` (`engine/message/kind.h`) is a string-literal wrapper, so each subsystem can declare its own message kinds without a central enum.
+
+## Subsystems
+
+Each runs as its own process (or, in single-process mode, its own object in one process) with its own state machine, dispatcher, and handlers:
+
+- **Game** (`src/game/`): owns the `Table` (seats, hands, dealer hand), `Deck`, and `RuleBook`. State machine: `Start -> Insurance`/`Wager -> Deal -> PlayerTurn -> DealerTurn -> Showdown -> Start`.
+- **Player** (`src/player/`): owns a `Bank` (balance) and `WagerControl` (current wager). Translates interface requests (cash in, change wager, choice) into game-bound messages, and game outcomes into balance changes.
+- **CLI** (`src/cli/`): console interface, talks only to Player.
+- **GUI** (`src/gui/`, in progress): SFML-based; draws the table and seats but isn't wired into the message flow yet.
+
+## IPC (multi-process mode)
+
+`src/ipc/`:
+
+- **Transport**: Unix domain sockets (`ipc/unix_socket/client.h`, `server.h`). Each subsystem has a server socket that the next subsystem downstream connects to as a client (CLI connects to Player, Player connects to Game).
+- **Framing** (`ipc/message/framer.h`): 4-byte big-endian length prefix in front of each payload.
+- **Codec** (`ipc/message/codec.h`): payload is `[1-byte kind-name length][kind name][1-byte recipient length][recipient][body]`.
+- **Handshake** (`ipc/blackjack_handshake.h`): a newly accepted connection has 5 seconds to send its name; only `"Player"`, `"Game"`, `"Interface"` are accepted, anything else is closed. Entirely non-blocking — accepting and handshaking are both polled, so one slow or silent peer can't stall any other connection.
+- **ConnectionRegistry** (`ipc/connection_registry.h`): maps peer name to its connections, polled every tick with `poll()`.
+
+## Single-process mode
+
+`SingleProcessMessageSender` (`engine/single_process/message/sender.h`) plus a bare `MessageQueue` per subsystem replace the socket client/server pair: `sendMessage` looks up the recipient's queue and calls `receiveMessage` directly, no framing or encoding involved. `Game`, `Player`, and `CLI` are identical in both modes — only the sender/receiver wiring in `src/mains/single_process.cpp` vs. the per-subsystem `src/mains/{game,player,cli}_main.cpp` differs.
+
+## Shuffling
+
+`OpenSSLRandom` (`src/game/ssl_random.h`) wraps OpenSSL's `RAND_bytes` with rejection sampling to produce an unbiased `uniformIndex`, used to drive a standard Fisher-Yates shuffle (`Deck::shuffleFisherYatesCSPRNG`).
+
+## Logging
+
+`bjlogger::Logger` (`includes/bjlogger.h`) is a thin wrapper over an `ofstream`: one log file per process, filtered by a level mask (`ERROR`/`WARN`/`DEBUG`/`INFO`) set at startup. It writes on every call rather than buffering (the README's "flushes on errors rather than on every write" describes the intent, not the current implementation).
+
+## Config
+
+Defaults live in `src/config/config.cpp`/`config.h`. `.blackjack-config` (INI-style) is parsed only by `bj_multi` (`src/mains/multi_process.cpp`), which forwards the values to the `bj_game`/`bj_player`/`bj_cli` children as `--log-level`/`--log-path`/`--socket-path` arguments. Running those binaries directly (not through `bj_multi`) skips the config file entirely and falls back to the hardcoded defaults.
