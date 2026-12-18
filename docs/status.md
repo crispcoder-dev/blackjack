@@ -12,11 +12,9 @@
 
 ## Known issues
 
-Found during a code read-through on 2026-12-17. Issues 1 and 2 have since been fixed and removed; the numbering is kept so cross-references stay valid. The rest have not been fixed — this is a record to work from, not a changelog.
+Found during a code read-through on 2026-12-17. Issues 1, 2 and 4 have since been fixed and removed; the numbering is kept so cross-references stay valid. The rest have not been fixed — this is a record to work from, not a changelog.
 
 3. **Unsigned underflow in `Bank::withdraw`.** `src/player/bank.h:19` does `balance_ -= amount` on a `size_t`, then checks `if (balance_ < 0)` — which can never be true for an unsigned type, so it never clamps. Every current caller checks the balance before withdrawing, so this hasn't been hit, but `Bank` itself provides no real protection against an overdraft. Same dead-code shape in `WagerControl::setWager` (`src/player/wager_control.h:12`).
-
-4. **`Card::getRankString()` swaps King and Queen.** `src/game/card.h:66-67` returns `"Queen"` for a King and `"King"` for a Queen. Cosmetic, but every King/Queen currently displays as the other one.
 
 5. **`RuleBook::isHardValue` always returns `true`.** `src/game/rule_book.h:155`: the loop guard is `value + 10 <= 21 && num_soft_aces`, but `num_soft_aces` starts at 0 and is only incremented inside that same loop, so the body never runs. This silently defeats the soft-17 check `canDraw()` is trying to make — the dealer currently just stands on any 17, hard or soft.
 

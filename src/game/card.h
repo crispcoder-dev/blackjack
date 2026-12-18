@@ -63,8 +63,8 @@ public:
       case Rank::Nine: return "Nine";
       case Rank::Ten: return "Ten";
       case Rank::Jack: return "Jack";
-      case Rank::King: return "Queen";
-      case Rank::Queen: return "King";
+      case Rank::Queen: return "Queen";
+      case Rank::King: return "King";
       default: return "";
     }
   }
