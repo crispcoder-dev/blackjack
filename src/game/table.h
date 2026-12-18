@@ -21,6 +21,7 @@ public:
     seat_index_ = 0;
     player_hands_.resize(MAX_SEATS);
     dealer_hand_ = std::make_shared<Hand>();
+    dealer_ = std::make_shared<Dealer>();
     rule_book_ = std::make_shared<RuleBook>();
     seatPlayer(0);
   }

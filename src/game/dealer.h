@@ -9,13 +9,13 @@ class Dealer {
 public:
   Dealer() {}
 
-  void dealCard(const std::shared_ptr<Hand> &hand,
-                const std::shared_ptr<Deck> &deck,
-                bool face_up) {
+  virtual void dealCard(const std::shared_ptr<Hand> &hand,
+                        const std::shared_ptr<Deck> &deck,
+                        bool face_up) {
     hand->receiveCard(deck->drawCard(face_up));
   }
 
-  void setCardsFaceUp(const std::shared_ptr<Hand> &hand) {
+  virtual void setCardsFaceUp(const std::shared_ptr<Hand> &hand) {
     for (const auto &c : hand->getCards()) {
       c->setFaceUp(true);
     }
