@@ -22,7 +22,7 @@ public:
         .expect("Interface", pi_msg::PlayResponse, "Accepted")
         .expect("Interface", engine_msg::SetInterfacePhase, bj_phase::Play.name());
 
-    send(std::make_shared<BustMessage>("Player", ""))
+    send(std::make_shared<BustMessage>("Player", "1|1|0"))
         .expect("Interface", pi_msg::DisplayHandOutcome, "Bust|0|975");
   }
 

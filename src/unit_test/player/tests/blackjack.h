@@ -22,8 +22,8 @@ public:
         .expect("Interface", pi_msg::PlayResponse, "Accepted")
         .expect("Interface", engine_msg::SetInterfacePhase, bj_phase::Play.name());
 
-    send(std::make_shared<BlackjackMessage>("Player", "37"))
-        .expect("Interface", pi_msg::DisplayHandOutcome, "Blackjack|0|975");
+    send(std::make_shared<BlackjackMessage>("Player", "1|1|62"))
+        .expect("Interface", pi_msg::DisplayHandOutcome, "Blackjack|62|1037");
   }
 
   std::string getName() const override {

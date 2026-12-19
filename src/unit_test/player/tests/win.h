@@ -22,8 +22,8 @@ public:
         .expect("Interface", pi_msg::PlayResponse, "Accepted")
         .expect("Interface", engine_msg::SetInterfacePhase, bj_phase::Play.name());
 
-    send(std::make_shared<WinMessage>("Player", "50"))
-        .expect("Interface", pi_msg::DisplayHandOutcome, "Win|0|975");
+    send(std::make_shared<WinMessage>("Player", "1|1|50"))
+        .expect("Interface", pi_msg::DisplayHandOutcome, "Win|50|1025");
   }
 
   std::string getName() const override {

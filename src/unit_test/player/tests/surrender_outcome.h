@@ -22,8 +22,8 @@ public:
         .expect("Interface", pi_msg::PlayResponse, "Accepted")
         .expect("Interface", engine_msg::SetInterfacePhase, bj_phase::Play.name());
 
-    send(std::make_shared<GameSurrenderMessage>("Player", "12"))
-        .expect("Interface", pi_msg::DisplayHandOutcome, "Surrender|0|975");
+    send(std::make_shared<GameSurrenderMessage>("Player", "1|1|12"))
+        .expect("Interface", pi_msg::DisplayHandOutcome, "Surrender|12|987");
   }
 
   std::string getName() const override {
