@@ -3,20 +3,21 @@
 #include "cli/state/kinds.h"
 #include "engine/message/messages/set_interface_phase.h"
 #include "interface/phase_kinds.h"
-#include "unit_test/cli/scripted.h"
+#include "unit_test/step/cli.h"
+#include <memory>
+#include <string>
 
-class CLISetInterfacePhaseTest : public ScriptedCLITest {
+class CLISetInterfacePhaseTest : public CLIStepTest {
 public:
   CLISetInterfacePhaseTest() {
-    addMessage(std::make_shared<SetInterfacePhaseMessage>("Interface", bj_phase::Play.name()),
-               "",
-               cli_state::Play.name());
-    addMessage(std::make_shared<SetInterfacePhaseMessage>("Interface", bj_phase::Wait.name()),
-               "",
-               cli_state::Wait.name());
-    addMessage(std::make_shared<SetInterfacePhaseMessage>("Interface", bj_phase::Menu.name()),
-               "",
-               cli_state::Wait.name()); // Wait is expected
+    send(std::make_shared<SetInterfacePhaseMessage>("Interface", bj_phase::Play.name()))
+        .state(cli_state::Play.name());
+
+    send(std::make_shared<SetInterfacePhaseMessage>("Interface", bj_phase::Wait.name()))
+        .state(cli_state::Wait.name());
+
+    send(std::make_shared<SetInterfacePhaseMessage>("Interface", bj_phase::Menu.name()))
+        .state(cli_state::Wait.name()); // Wait is expected
   }
 
   std::string getName() const override {

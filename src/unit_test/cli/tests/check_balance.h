@@ -1,13 +1,14 @@
 #pragma once
 
-#include "cli/message/messages/to_player/check_balance.h"
-#include "unit_test/cli/scripted.h"
+#include "interface/pi_msg.h"
+#include "unit_test/step/cli.h"
+#include <string>
 
-class CLICheckBalanceTest : public ScriptedCLITest {
+class CLICheckBalanceTest : public CLIStepTest {
 public:
   CLICheckBalanceTest() {
-    addLine("check balance");
-    addResponseMessage(std::make_shared<CheckBalanceMessage>("Player", ""));
+    line("check balance")
+        .expect("Player", pi_msg::CheckBalance);
   }
 
   std::string getName() const override {

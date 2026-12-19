@@ -1,13 +1,14 @@
 #pragma once
 
-#include "cli/message/messages/to_player/play.h"
-#include "unit_test/cli/scripted.h"
+#include "interface/pi_msg.h"
+#include "unit_test/step/cli.h"
+#include <string>
 
-class CLIPlayTest : public ScriptedCLITest {
+class CLIPlayTest : public CLIStepTest {
 public:
   CLIPlayTest() {
-    addLine("play");
-    addResponseMessage(std::make_shared<PlayMessage>("Player", ""));
+    line("play")
+        .expect("Player", pi_msg::Play);
   }
 
   std::string getName() const override {

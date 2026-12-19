@@ -1,14 +1,19 @@
 #pragma once
 
-#include "cli/message/messages/to_player/cash_in.h"
-#include "unit_test/cli/scripted.h"
+#include "cli/state/kinds.h"
+#include "interface/pi_msg.h"
+#include "unit_test/step/cli.h"
+#include <string>
 
-class CLICashInTest : public ScriptedCLITest {
+class CLICashInTest : public CLIStepTest {
 public:
   CLICashInTest() {
-    addLine("cash in");
-    addLine("100");
-    addResponseMessage(std::make_shared<CashInMessage>("Player", ""));
+    line("cash in")
+        .output("Enter an amount between 25 and 10000 to cash in:")
+        .state(cli_state::Wait.name());
+
+    line("100")
+        .expect("Player", pi_msg::CashIn, "100");
   }
 
   std::string getName() const override {
