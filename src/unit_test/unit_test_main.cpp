@@ -65,6 +65,10 @@
 #include "unit_test/player/tests/surrender_outcome.h"
 #include "unit_test/player/tests/win.h"
 
+#include "unit_test/step/examples/cli.h"
+#include "unit_test/step/examples/game.h"
+#include "unit_test/step/examples/player.h"
+
 #include "bjlogger.h"
 bjlogger::Logger logger("logs/unit_test.log", bjlogger::INFO);
 
@@ -134,6 +138,13 @@ int main(int argc, char **argv) {
     std::make_shared<PlayerInsuranceWinOddWagerBalanceTest>(),
     std::make_shared<PlayerInsuranceLoseOddWagerBalanceTest>(),
     std::make_shared<PlayerInsuranceWinEvenWagerBalanceTest>(),
+
+    // Step runner examples
+    std::make_shared<PlayerWinStepExample>(),
+    std::make_shared<PlayerInsuranceWinOddWagerStepExample>(),
+    std::make_shared<GameWinStepExample>(),
+    std::make_shared<CLICashInStepExample>(),
+    std::make_shared<CLIQuitStepExample>(),
   };
 
   logger.LOG(bjlogger::INFO, "-------Unit Tests-------");
