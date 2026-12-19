@@ -22,3 +22,6 @@ Each subsystem (game, player, CLI) should be able to be shut down and restarted 
 
 ## Config-driven game parameters and outcome logging
 Move hardcoded values (minimum/maximum bet in `rule_book.h`/`wager.h`, starting balance and wager in `player.h`) into config, and add a way to record win/loss outcomes per round, per the "Additions" section of `design/requirements.txt`.
+
+## Take the amount as an argument to `change wager`
+Typing `change wager` currently opens a second prompt that asks for the amount (`ChangeWagerConsoleInputHandler`, `src/cli/handlers/console/change_wager.h`, installed from `src/cli/handlers/console/menu.h`). Change the command to take the number on the same line, e.g. `change wager 100`, and drop the second prompt. The same handler has a bug to fix along the way: an out-of-range amount prints "Invalid amount" but is still sent to Player, because the range check doesn't return.
