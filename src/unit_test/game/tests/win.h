@@ -1,46 +1,51 @@
 #pragma once
 
-#include "game/message/messages/to_player/wager_response.h"
+#include "interface/gp_msg.h"
 #include "player/message/messages/to_game/hit.h"
 #include "player/message/messages/to_game/stand.h"
 #include "player/message/messages/to_game/wager.h"
 #include "unit_test/game/decks/win_test_deck.h"
-#include "unit_test/game/scripted.h"
+#include "unit_test/step/game.h"
+#include <memory>
+#include <string>
 
-class WinTest : public ScriptedGameTest {
+class WinTest : public GameStepTest<WinTestDeck> {
 public:
-  WinTest() : ScriptedGameTest(std::make_shared<WinTestDeck>()) {
+  WinTest() {
     // Player stands
-    addMessage(std::make_shared<WagerMessage>("Game", "25"));
-    addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<GameChoiceMessage>("Player", ""));
-    addMessage(std::make_shared<StandMessage>("Game", ""));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<WinMessage>("Player", ""));
-    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
+    send(std::make_shared<WagerMessage>("Game", "25"))
+        .expect("Player", gp_msg::WagerResponse, "Accepted")
+        .expect("Player", gp_msg::TableData, anyBody())
+        .expect("Player", gp_msg::Choice, "Hit\nStand\nSurrender\nDouble Down\n");
+
+    send(std::make_shared<StandMessage>("Game", ""))
+        .expect("Player", gp_msg::TableData, anyBody())
+        .expect("Player", gp_msg::Win, "1|1|50")
+        .expect("Player", gp_msg::RoundCompleted);
 
     // Player hits, then stands,
-    addMessage(std::make_shared<WagerMessage>("Game", "25"));
-    addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<GameChoiceMessage>("Player", ""));
-    addMessage(std::make_shared<HitMessage>("Game", ""));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    // Second Table Data Message is to update table after dealer drawing
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<WinMessage>("Player", ""));
-    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
+    send(std::make_shared<WagerMessage>("Game", "25"))
+        .expect("Player", gp_msg::WagerResponse, "Accepted")
+        .expect("Player", gp_msg::TableData, anyBody())
+        .expect("Player", gp_msg::Choice, "Hit\nStand\nDouble Down\n");
+
+    send(std::make_shared<HitMessage>("Game", ""))
+        .expect("Player", gp_msg::TableData, anyBody())
+        // Second Table Data Message is to update table after dealer drawing
+        .expect("Player", gp_msg::TableData, anyBody())
+        .expect("Player", gp_msg::Win, "1|1|50")
+        .expect("Player", gp_msg::RoundCompleted);
 
     // Player stands
-    addMessage(std::make_shared<WagerMessage>("Game", "25"));
-    addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<GameChoiceMessage>("Player", ""));
-    addMessage(std::make_shared<StandMessage>("Game", ""));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<WinMessage>("Player", ""));
-    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
+    send(std::make_shared<WagerMessage>("Game", "25"))
+        .expect("Player", gp_msg::WagerResponse, "Accepted")
+        .expect("Player", gp_msg::TableData, anyBody())
+        .expect("Player", gp_msg::Choice, "Hit\nStand\nSplit\nDouble Down\n");
+
+    send(std::make_shared<StandMessage>("Game", ""))
+        .expect("Player", gp_msg::TableData, anyBody())
+        .expect("Player", gp_msg::Win, "1|1|50")
+        .expect("Player", gp_msg::RoundCompleted);
   }
 
   std::string getName() const override {

@@ -1,24 +1,25 @@
 #pragma once
 
-#include "game/message/messages/to_player/lose.h"
-#include "game/message/messages/to_player/wager_response.h"
+#include "interface/gp_msg.h"
 #include "player/message/messages/to_game/stand.h"
 #include "player/message/messages/to_game/wager.h"
 #include "unit_test/game/decks/stand_test_deck.h"
-#include "unit_test/game/scripted.h"
+#include "unit_test/step/game.h"
+#include <memory>
+#include <string>
 
-class StandTest : public ScriptedGameTest {
+class StandTest : public GameStepTest<StandTestDeck> {
 public:
-  StandTest() : ScriptedGameTest(std::make_shared<StandTestDeck>()) {
-    addMessage(std::make_shared<WagerMessage>("Game", "25"));
-    addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<GameChoiceMessage>("Player", ""));
+  StandTest() {
+    send(std::make_shared<WagerMessage>("Game", "25"))
+        .expect("Player", gp_msg::WagerResponse, "Accepted")
+        .expect("Player", gp_msg::TableData, anyBody())
+        .expect("Player", gp_msg::Choice, "Hit\nStand\nDouble Down\n");
 
-    addMessage(std::make_shared<StandMessage>("Game", ""));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<LoseMessage>("Player", ""));
-    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
+    send(std::make_shared<StandMessage>("Game", ""))
+        .expect("Player", gp_msg::TableData, anyBody())
+        .expect("Player", gp_msg::Lose, "1|1|0")
+        .expect("Player", gp_msg::RoundCompleted);
   }
 
   std::string getName() const override {

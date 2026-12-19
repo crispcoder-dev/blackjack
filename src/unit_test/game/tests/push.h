@@ -1,63 +1,66 @@
 #pragma once
 
-#include "game/decks/push_test_deck.h"
+#include "interface/gp_msg.h"
 #include "player/message/messages/to_game/hit.h"
 #include "player/message/messages/to_game/insurance_response.h"
 #include "player/message/messages/to_game/stand.h"
 #include "player/message/messages/to_game/wager.h"
-#include "unit_test/game/scripted.h"
+#include "unit_test/game/decks/push_test_deck.h"
+#include "unit_test/step/game.h"
+#include <memory>
+#include <string>
 
-class PushTest : public ScriptedGameTest {
+class PushTest : public GameStepTest<PushTestDeck> {
 public:
-  PushTest() : ScriptedGameTest(std::make_shared<PushTestDeck>()) {
+  PushTest() {
     // Test 1
-    addMessage(std::make_shared<WagerMessage>("Game", "25"));
-    addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<GameChoiceMessage>("Player", ""));
+    send(std::make_shared<WagerMessage>("Game", "25"))
+        .expect("Player", gp_msg::WagerResponse, "Accepted")
+        .expect("Player", gp_msg::TableData, anyBody())
+        .expect("Player", gp_msg::Choice, "Hit\nStand\nSurrender\nDouble Down\n");
 
-    addMessage(std::make_shared<StandMessage>("Game", ""));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PushMessage>("Player", ""));
-    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
+    send(std::make_shared<StandMessage>("Game", ""))
+        .expect("Player", gp_msg::TableData, anyBody())
+        .expect("Player", gp_msg::Push, "1|1|25")
+        .expect("Player", gp_msg::RoundCompleted);
 
     // Test 2
-    addMessage(std::make_shared<WagerMessage>("Game", "25"));
-    addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<GameChoiceMessage>("Player", ""));
+    send(std::make_shared<WagerMessage>("Game", "25"))
+        .expect("Player", gp_msg::WagerResponse, "Accepted")
+        .expect("Player", gp_msg::TableData, anyBody())
+        .expect("Player", gp_msg::Choice, "Hit\nStand\nDouble Down\n");
 
-    addMessage(std::make_shared<HitMessage>("Game", "25"));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<GameChoiceMessage>("Player", ""));
+    send(std::make_shared<HitMessage>("Game", "25"))
+        .expect("Player", gp_msg::TableData, anyBody())
+        .expect("Player", gp_msg::Choice, "Hit\nStand\n");
 
-    addMessage(std::make_shared<StandMessage>("Game", ""));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PushMessage>("Player", ""));
-    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
+    send(std::make_shared<StandMessage>("Game", ""))
+        .expect("Player", gp_msg::TableData, anyBody())
+        .expect("Player", gp_msg::Push, "1|1|25")
+        .expect("Player", gp_msg::RoundCompleted);
 
     // Test 3
-    addMessage(std::make_shared<WagerMessage>("Game", "25"));
-    addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<GameChoiceMessage>("Player", ""));
+    send(std::make_shared<WagerMessage>("Game", "25"))
+        .expect("Player", gp_msg::WagerResponse, "Accepted")
+        .expect("Player", gp_msg::TableData, anyBody())
+        .expect("Player", gp_msg::Choice, "Hit\nStand\nDouble Down\n");
 
-    addMessage(std::make_shared<HitMessage>("Game", "25"));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PushMessage>("Player", ""));
-    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
+    send(std::make_shared<HitMessage>("Game", "25"))
+        .expect("Player", gp_msg::TableData, anyBody())
+        .expect("Player", gp_msg::TableData, anyBody())
+        .expect("Player", gp_msg::Push, "1|1|25")
+        .expect("Player", gp_msg::RoundCompleted);
 
     // Test 4
-    addMessage(std::make_shared<WagerMessage>("Game", "25"));
-    addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
+    send(std::make_shared<WagerMessage>("Game", "25"))
+        .expect("Player", gp_msg::WagerResponse, "Accepted")
+        .expect("Player", gp_msg::TableData, anyBody())
+        .expect("Player", gp_msg::InsuranceOffer);
 
-    addResponseMessage(std::make_shared<InsuranceOfferMessage>("Player", ""));
-    addMessage(std::make_shared<InsuranceResponseMessage>("Game", "Rejected"));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<PushMessage>("Player", ""));
-    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
+    send(std::make_shared<InsuranceResponseMessage>("Game", "Rejected"))
+        .expect("Player", gp_msg::TableData, anyBody())
+        .expect("Player", gp_msg::Push, "1|1|25")
+        .expect("Player", gp_msg::RoundCompleted);
   }
 
   std::string getName() const override {

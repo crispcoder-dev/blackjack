@@ -1,15 +1,17 @@
 #pragma once
 
-#include "game/decks/test_deck.h"
-#include "game/message/messages/to_player/wager_response.h"
+#include "interface/gp_msg.h"
 #include "player/message/messages/to_game/wager.h"
-#include "unit_test/game/scripted.h"
+#include "unit_test/game/decks/test_deck.h"
+#include "unit_test/step/game.h"
+#include <memory>
+#include <string>
 
-class NaNWagerTest : public ScriptedGameTest {
+class NaNWagerTest : public GameStepTest<TestDeck> {
 public:
-  NaNWagerTest() : ScriptedGameTest(std::make_shared<TestDeck>()) {
-    addMessage(std::make_shared<WagerMessage>("Game", "N"));
-    addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Rejected"));
+  NaNWagerTest() {
+    send(std::make_shared<WagerMessage>("Game", "N"))
+        .expect("Player", gp_msg::WagerResponse, "Rejected");
   }
 
   std::string getName() const override {

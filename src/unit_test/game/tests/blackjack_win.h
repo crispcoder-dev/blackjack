@@ -1,43 +1,46 @@
 #pragma once
 
-#include "game/message/messages/to_player/blackjack.h"
-#include "game/message/messages/to_player/round_completed.h"
-#include "game/message/messages/to_player/table_data.h"
-#include "game/message/messages/to_player/wager_response.h"
+#include "interface/gp_msg.h"
 #include "player/message/messages/to_game/wager.h"
 #include "unit_test/game/decks/blackjack_win_test_deck.h"
-#include "unit_test/game/scripted.h"
+#include "unit_test/step/game.h"
+#include <memory>
+#include <string>
 
-class BlackjackWinTest : public ScriptedGameTest {
+class BlackjackWinTest : public GameStepTest<BlackjackWinTestDeck> {
 public:
-  BlackjackWinTest() : ScriptedGameTest(std::make_shared<BlackjackWinTestDeck>()) {
-    addMessage(std::make_shared<WagerMessage>("Game", "25"));
-    addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<BlackjackMessage>("Player", ""));
-    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
+  BlackjackWinTest() {
+    send(std::make_shared<WagerMessage>("Game", "25"))
+        .expect("Player", gp_msg::WagerResponse, "Accepted")
+        .expect("Player", gp_msg::TableData, anyBody())
+        // Second table data message is dealer flipping hole card
+        .expect("Player", gp_msg::TableData, anyBody())
+        .expect("Player", gp_msg::Blackjack, "1|1|62")
+        .expect("Player", gp_msg::RoundCompleted);
 
-    addMessage(std::make_shared<WagerMessage>("Game", "25"));
-    addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<BlackjackMessage>("Player", ""));
-    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
+    send(std::make_shared<WagerMessage>("Game", "25"))
+        .expect("Player", gp_msg::WagerResponse, "Accepted")
+        .expect("Player", gp_msg::TableData, anyBody())
+        // Second table data message is dealer flipping hole card
+        .expect("Player", gp_msg::TableData, anyBody())
+        .expect("Player", gp_msg::Blackjack, "1|1|62")
+        .expect("Player", gp_msg::RoundCompleted);
 
-    addMessage(std::make_shared<WagerMessage>("Game", "25"));
-    addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<BlackjackMessage>("Player", ""));
-    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
+    send(std::make_shared<WagerMessage>("Game", "25"))
+        .expect("Player", gp_msg::WagerResponse, "Accepted")
+        .expect("Player", gp_msg::TableData, anyBody())
+        // Second table data message is dealer flipping hole card
+        .expect("Player", gp_msg::TableData, anyBody())
+        .expect("Player", gp_msg::Blackjack, "1|1|62")
+        .expect("Player", gp_msg::RoundCompleted);
 
-    addMessage(std::make_shared<WagerMessage>("Game", "25"));
-    addResponseMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<TableDataMessage>("Player", ""));
-    addResponseMessage(std::make_shared<BlackjackMessage>("Player", ""));
-    addResponseMessage(std::make_shared<GameRoundCompletedMessage>("Player", ""));
+    send(std::make_shared<WagerMessage>("Game", "25"))
+        .expect("Player", gp_msg::WagerResponse, "Accepted")
+        .expect("Player", gp_msg::TableData, anyBody())
+        // Second table data message is dealer flipping hole card
+        .expect("Player", gp_msg::TableData, anyBody())
+        .expect("Player", gp_msg::Blackjack, "1|1|62")
+        .expect("Player", gp_msg::RoundCompleted);
   }
 
   std::string getName() const override {
