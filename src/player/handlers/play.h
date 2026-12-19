@@ -32,14 +32,13 @@ public:
 
   void handle(const std::shared_ptr<Message> &msg) override {
     size_t amount = wager_control_->getWager();
-    if (bank_->getBalance() < amount) {
+    if (!bank_->withdraw(amount)) {
       sender_->sendMessage(std::make_shared<InsufficientFundsMessage>("Interface", "Not enough cash"));
       sender_->sendMessage(std::make_shared<PlayResponseMessage>("Interface", "Rejected"));
       sender_->sendMessage(SetInterfacePhaseMessage::to("Interface", bj_phase::Menu));
       return;
     }
 
-    bank_->withdraw(amount);
     logger.LOG(bjlogger::INFO, "Player wagering " + std::to_string(amount));
     sender_->sendMessage(std::make_shared<WagerMessage>("Game", std::to_string(amount)));
     sender_->sendMessage(SetInterfacePhaseMessage::to("Interface", bj_phase::Play));

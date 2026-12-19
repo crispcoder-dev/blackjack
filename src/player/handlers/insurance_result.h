@@ -32,7 +32,9 @@ public:
       bank_->add(wager_control_->getWager());
       message_sender_->sendMessage(std::make_shared<DisplayInsuranceResultMessage>("Interface", "Win"));
     } else if (msg->getBody() == "Lose") {
-      bank_->withdraw(wager_control_->getWager() / 2);
+      if (!bank_->withdraw(wager_control_->getWager() / 2)) {
+        logger.LOG(bjlogger::ERROR, getName() + ": balance does not cover the lost insurance bet.");
+      }
       message_sender_->sendMessage(std::make_shared<DisplayInsuranceResultMessage>("Interface", "Lose"));
     } else {
       logger.LOG(bjlogger::ERROR, getName() + ": received bad message.");

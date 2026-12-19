@@ -9,11 +9,7 @@ public:
   }
 
   void setWager(size_t wager) {
-    if (wager < 0) {
-      wager_ = 0;
-    } else {
-      wager_ = wager;
-    }
+    wager_ = wager;
   }
 
   size_t getWager() {

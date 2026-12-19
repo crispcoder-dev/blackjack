@@ -16,11 +16,16 @@ public:
     balance_ += amount;
   }
 
-  void withdraw(size_t amount) {
-    balance_ -= amount;
-    if (balance_ < 0) {
-      balance_ = 0;
+  /**
+   * Takes amount out of the balance.
+   * Returns false and leaves the balance unchanged if amount is more than the balance.
+   * */
+  bool withdraw(size_t amount) {
+    if (amount > balance_) {
+      return false;
     }
+    balance_ -= amount;
+    return true;
   }
 
   size_t getBalance() const {
