@@ -12,7 +12,7 @@
 
 ## Known issues
 
-Found during a code read-through on 2026-12-17. Issues 1 to 5 have since been fixed and removed; the numbering is kept so cross-references stay valid. The rest have not been fixed — this is a record to work from, not a changelog.
+Found during a code read-through on 2026-12-17. Issues 1 to 5 have since been fixed and removed, and issue 29 was removed when the README was corrected to describe the logger as it is; the numbering is kept so cross-references stay valid. The rest have not been fixed — this is a record to work from, not a changelog.
 
 6. **`assert(false)` with no following `return`.** `ConnectionRegistry::getConnections` (`src/ipc/connection_registry.h:127`) and `MultiProcessMessageReceiver::getMessage` (`src/engine/multi_process/message/receiver.h:43`) both end this way. Fine in a debug build; in a `Release` build (`NDEBUG` strips `assert`), both fall through and return an uninitialized reference or garbage `shared_ptr` instead of failing loudly.
 
@@ -60,8 +60,6 @@ Found during a code read-through on 2026-12-17. Issues 1 to 5 have since been fi
 
 28. **The unleveled `LOG(const std::string&)` overload bypasses the mask entirely and never flushes.** `includes/bjlogger.h:38` has no `mask_` check at all (always writes) and uses `"\n"` instead of `std::endl` (no forced flush), unlike the leveled overload which does both the opposite way. Used at exactly 4 call sites — `cli_main.cpp:27,46` and `single_process.cpp:18,56`, the "Starting/Exiting ... Process" banner lines — which always print regardless of the configured level and appear with no `"LEVEL: "` prefix, unlike every other line in the same file.
 
-29. **The documented "flush on error, buffer otherwise" logging design isn't implemented.** (Already noted generally in `docs/architecture.md`.) The leveled `LOG()` call uses `std::endl` unconditionally for every level — INFO flushes exactly as eagerly as ERROR. There's no severity-based buffering at all.
-
 30. **`operator<<(const std::string&)`, `operator<<(LL)`, and `Logger::setMask()` are dead code.** Defined, with a documented usage example in a comment (`logger << log_level << message << std::endl;`), but never called anywhere in the codebase.
 
 31. **A failed `Logger::open()` fails silently and unrecoverably.** If `logs/` doesn't exist or isn't writable (log paths are relative to the current working directory, not the binary's location), `open()` prints one line to stdout and the process carries on — every subsequent `LOG()` call is a silent no-op against a closed stream, with no exception, no return value, and no further warning. Not hit via the documented build paths (both CMake and the shell scripts create `logs/` up front), but nothing stops running a binary from the wrong directory and getting zero log output with no indication why.
@@ -91,6 +89,10 @@ Issues 39–41 were found by playing five rounds of `bj_single` on 2026-12-18.
 
 41. **Split hands aren't identified at the prompt or in the results.** After a split, the table display labels each hand ("Player 1 Hand 1", "Player 1 Hand 2"), but `RequestChoiceConsoleHandler::prompt` (`src/cli/handlers/console/request_choice.h:19`) prints only `Select: <...>` with no indication of which hand the choice applies to. `DisplayHandOutcomeHandler` (`src/cli/handlers/display_hand_outcome.h:18`) likewise prints one "You win N." or "You lose." line per hand with no hand number, so a split round ends with two unlabelled outcome lines.
 
+Issue 43 was found on 2026-12-19 while fixing `Bank::withdraw`. Issue 42, found the same day, has been fixed and removed.
+
+43. **Declining insurance with a low balance sends an insufficient-funds message.** `InsuranceHandler::handle` (`src/player/handlers/insurance.h:31`) checks the balance against half the wager before it looks at whether the player accepted or declined. A player who declines with less than half the wager left gets `InsufficientFunds` sent to the interface along with the `Rejected` response to Game. The response to Game is correct either way; only the extra message is wrong.
+
 ## Multiplayer — verify once implemented
 
 These depend on the "multihand and multiplayer tables" and "let players join and leave seats live" roadmap items (`docs/roadmap.md`) and can't be meaningfully tested until those land. Listed here so they don't get forgotten once that work starts.
@@ -103,5 +105,6 @@ These depend on the "multihand and multiplayer tables" and "let players join and
 
 ## Other gaps worth knowing about
 
+- Amounts are whole numbers because there are no half-dollar chips, so halves round down on odd wagers. At a wager of 25: insurance costs 12, a blackjack pays 37 on top of the wager (`src/game/state/states/showdown.h:54`, `src/game/state/states/deal.h:102`), and surrender returns 12 (`showdown.h:47`). This is deliberate. The insurance stake is half the wager rounded down, and a win pays 2 to 1 on that stake (24 at a wager of 25).
 - Config is defined in three places that can drift out of sync: hardcoded defaults in `config.cpp`, `.blackjack-config`, and CLI flags. Only `bj_multi` reads `.blackjack-config`; running `bj_game`/`bj_player`/`bj_cli` directly skips it.
 - The handshake's peer allowlist (`"Player"`, `"Game"`, `"Interface"`) is hardcoded in `ipc/blackjack_handshake.h` — fine for the current fixed topology, will need to change for more than one player process.
