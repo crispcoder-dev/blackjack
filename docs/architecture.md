@@ -41,7 +41,7 @@ Each runs as its own process (or, in single-process mode, its own object in one 
 
 ## Logging
 
-`bjlogger::Logger` (`includes/bjlogger.h`) is a thin wrapper over an `ofstream`: one log file per process, filtered by a level mask (`ERROR`/`WARN`/`DEBUG`/`INFO`) set at startup. It writes on every call rather than buffering (the README's "flushes on errors rather than on every write" describes the intent, not the current implementation).
+`bjlogger::Logger` (`includes/bjlogger.h`) is a thin wrapper over an `ofstream`: one log file per process, filtered by a level mask (`ERROR`/`WARN`/`DEBUG`/`INFO`) set at startup. It writes on every call rather than buffering.
 
 ## Config
 

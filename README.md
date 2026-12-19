@@ -18,7 +18,7 @@ The code is split into a generic **engine** and blackjack-specific **subsystems*
 -   **State machines:** states accept or reject messages by kind.
 -   **IPC:** the game, player, and CLI run as separate processes and talk over Unix domain sockets.
 -   **Shuffling:** a Fisher-Yates shuffle driven by a cryptographically secure RNG (OpenSSL).
--   **Logging:** buffered logger that flushes on errors rather than on every write.
+-   **Logging:** one log file per process, filtered by level and flushed on every write.
 
 Each subsystem has its own test harness, and there are unit tests for the CLI and the other components.
 
