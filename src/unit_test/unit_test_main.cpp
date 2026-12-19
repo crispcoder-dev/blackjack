@@ -51,6 +51,7 @@
 #include "unit_test/player/tests/change_wager_insufficient_funds.h"
 #include "unit_test/player/tests/check_balance.h"
 #include "unit_test/player/tests/insurance_accepted.h"
+#include "unit_test/player/tests/insurance_balance.h"
 #include "unit_test/player/tests/insurance_insufficient_funds.h"
 #include "unit_test/player/tests/insurance_offer.h"
 #include "unit_test/player/tests/insurance_rejected.h"
@@ -130,6 +131,9 @@ int main(int argc, char **argv) {
     std::make_shared<PlayerInsuranceInsufficientFundsTest>(),
     std::make_shared<PlayerInsuranceResultWinTest>(),
     std::make_shared<PlayerInsuranceResultLoseTest>(),
+    std::make_shared<PlayerInsuranceWinOddWagerBalanceTest>(),
+    std::make_shared<PlayerInsuranceLoseOddWagerBalanceTest>(),
+    std::make_shared<PlayerInsuranceWinEvenWagerBalanceTest>(),
   };
 
   logger.LOG(bjlogger::INFO, "-------Unit Tests-------");

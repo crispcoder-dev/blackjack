@@ -29,7 +29,8 @@ public:
 
   void handle(const std::shared_ptr<Message> &msg) override {
     if (msg->getBody() == "Win") {
-      bank_->add(wager_control_->getWager());
+      // The stake is half the wager rounded down, and a win pays 2 to 1 on it.
+      bank_->add(2 * (wager_control_->getWager() / 2));
       message_sender_->sendMessage(std::make_shared<DisplayInsuranceResultMessage>("Interface", "Win"));
     } else if (msg->getBody() == "Lose") {
       if (!bank_->withdraw(wager_control_->getWager() / 2)) {
