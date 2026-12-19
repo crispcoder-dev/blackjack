@@ -29,7 +29,7 @@ public:
     cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Four));
     cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Six));
 
-    // P: 23, 18
+    // P: 23, D: 18
     cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Ten));
     cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Jack));
     cards_.push_back(std::make_shared<Card>(Suit::Clubs, Rank::Two));
@@ -37,7 +37,7 @@ public:
     cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Five));
     cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Six));
 
-    // P: 30, D: AA
+    // P: 23, D: 18. The player's last card, the King, is the first card after STOP
     cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Two));
     cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Eight));
     cards_.push_back(std::make_shared<Card>(Suit::Clubs, Rank::Ace));

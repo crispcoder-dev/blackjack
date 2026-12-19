@@ -27,7 +27,7 @@ public:
     cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Four));
     cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Queen));
 
-    // P: 12 D: 18
+    // P: 15 D: 18
     cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Six));
     cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Eight));
     cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Nine));

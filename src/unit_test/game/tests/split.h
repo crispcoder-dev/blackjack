@@ -13,7 +13,7 @@
 class SplitTest : public GameStepTest<SplitTestDeck> {
 public:
   SplitTest() {
-    // Wager, Split, Stand, Hit, Stand
+    // Wager, Split, Stand on both hands, both hands win
     send(std::make_shared<WagerMessage>("Game", "25"))
         .expect("Player", gp_msg::WagerResponse, "Accepted")
         .expect("Player", gp_msg::TableData, anyBody())

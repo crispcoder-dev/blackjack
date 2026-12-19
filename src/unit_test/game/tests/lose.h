@@ -2,6 +2,7 @@
 
 #include "interface/gp_msg.h"
 #include "player/message/messages/to_game/hit.h"
+#include "player/message/messages/to_game/stand.h"
 #include "player/message/messages/to_game/wager.h"
 #include "unit_test/game/decks/lose_test_deck.h"
 #include "unit_test/step/game.h"
@@ -11,31 +12,18 @@
 class LoseTest : public GameStepTest<LoseTestDeck> {
 public:
   LoseTest() {
-    // Test 1
+    // Player stands and loses to a dealer who already has 17 or more
     send(std::make_shared<WagerMessage>("Game", "25"))
         .expect("Player", gp_msg::WagerResponse, "Accepted")
         .expect("Player", gp_msg::TableData, anyBody())
         .expect("Player", gp_msg::Choice, "Hit\nStand\nDouble Down\n");
 
-    send(std::make_shared<HitMessage>("Game", ""))
+    send(std::make_shared<StandMessage>("Game", ""))
         .expect("Player", gp_msg::TableData, anyBody())
-        .expect("Player", gp_msg::TableData, anyBody())
-        .expect("Player", gp_msg::Bust, "1|1|0")
+        .expect("Player", gp_msg::Lose, "1|1|0")
         .expect("Player", gp_msg::RoundCompleted);
 
-    // Test 2
-    send(std::make_shared<WagerMessage>("Game", "25"))
-        .expect("Player", gp_msg::WagerResponse, "Accepted")
-        .expect("Player", gp_msg::TableData, anyBody())
-        .expect("Player", gp_msg::Choice, "Hit\nStand\nDouble Down\n");
-
-    send(std::make_shared<HitMessage>("Game", ""))
-        .expect("Player", gp_msg::TableData, anyBody())
-        .expect("Player", gp_msg::TableData, anyBody())
-        .expect("Player", gp_msg::Bust, "1|1|0")
-        .expect("Player", gp_msg::RoundCompleted);
-
-    // Test 3
+    // Player hits once, stands without busting and still loses
     send(std::make_shared<WagerMessage>("Game", "25"))
         .expect("Player", gp_msg::WagerResponse, "Accepted")
         .expect("Player", gp_msg::TableData, anyBody())
@@ -45,26 +33,20 @@ public:
         .expect("Player", gp_msg::TableData, anyBody())
         .expect("Player", gp_msg::Choice, "Hit\nStand\n");
 
-    send(std::make_shared<HitMessage>("Game", ""))
+    send(std::make_shared<StandMessage>("Game", ""))
         .expect("Player", gp_msg::TableData, anyBody())
-        .expect("Player", gp_msg::TableData, anyBody())
-        .expect("Player", gp_msg::Bust, "1|1|0")
+        .expect("Player", gp_msg::Lose, "1|1|0")
         .expect("Player", gp_msg::RoundCompleted);
 
-    // Test 4
+    // Player stands and the dealer draws to a higher total without busting
     send(std::make_shared<WagerMessage>("Game", "25"))
         .expect("Player", gp_msg::WagerResponse, "Accepted")
         .expect("Player", gp_msg::TableData, anyBody())
         .expect("Player", gp_msg::Choice, "Hit\nStand\nDouble Down\n");
 
-    send(std::make_shared<HitMessage>("Game", ""))
+    send(std::make_shared<StandMessage>("Game", ""))
         .expect("Player", gp_msg::TableData, anyBody())
-        .expect("Player", gp_msg::Choice, "Hit\nStand\n");
-
-    send(std::make_shared<HitMessage>("Game", ""))
-        .expect("Player", gp_msg::TableData, anyBody())
-        .expect("Player", gp_msg::TableData, anyBody())
-        .expect("Player", gp_msg::Bust, "1|1|0")
+        .expect("Player", gp_msg::Lose, "1|1|0")
         .expect("Player", gp_msg::RoundCompleted);
   }
 

@@ -15,35 +15,26 @@ public:
   void reset() override {
     cards_.clear();
 
-    // P: 22, D: 13
-    cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Five));
-    cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Ace));
-    cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Seven));
-    cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Two));
-    cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Queen));
-
-    // P: 25, D: 7
-    cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::King));
-    cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Three));
-    cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Nine));
-    cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Four));
-    cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Six));
-
-    // P: 23, 18
+    // Player stands on 18, dealer has 19
     cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Ten));
-    cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Jack));
-    cards_.push_back(std::make_shared<Card>(Suit::Clubs, Rank::Two));
+    cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Ten));
     cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Eight));
-    cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Five));
-    cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Six));
+    cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Nine));
 
-    // P: 30, D: 5
-    cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Two));
-    cards_.push_back(std::make_shared<Card>(Suit::Diamonds, Rank::Two));
-    cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Eight));
-    cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Three));
-    cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Jack));
-    cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Queen));
+    // Player hits once and stands on 15, dealer has 18
+    cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Five));
+    cards_.push_back(std::make_shared<Card>(Suit::Clubs, Rank::Ten));
+    cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Six));
+    cards_.push_back(std::make_shared<Card>(Suit::Clubs, Rank::Eight));
+    cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Four));
+
+    // Player stands on 19, dealer draws from 10 and finishes on 21
+    cards_.push_back(std::make_shared<Card>(Suit::Diamonds, Rank::Ten));
+    cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Six));
+    cards_.push_back(std::make_shared<Card>(Suit::Diamonds, Rank::Nine));
+    cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Four));
+    cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Five));
+    cards_.push_back(std::make_shared<Card>(Suit::Clubs, Rank::Six));
 
     // STOP
     cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Ace));

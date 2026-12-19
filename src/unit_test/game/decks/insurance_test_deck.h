@@ -27,7 +27,7 @@ public:
     cards_.push_back(std::make_shared<Card>(Suit::Clubs, Rank::Seven));
     cards_.push_back(std::make_shared<Card>(Suit::Clubs, Rank::Ace));
 
-    // Dealer does not have BJ, Player Stands and wins. Player Accepted Ins Bet
+    // Dealer does not have BJ, Player stands on 18 and wins, dealer busts with 23. Player Accepted Ins Bet
     cards_.push_back(std::make_shared<Card>(Suit::Diamonds, Rank::Ten));
     cards_.push_back(std::make_shared<Card>(Suit::Clubs, Rank::Five));
     cards_.push_back(std::make_shared<Card>(Suit::Clubs, Rank::Eight));
@@ -35,7 +35,7 @@ public:
     cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Seven));
     cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Ten));
 
-    // Dealer does not have BJ, Player Stands and Wins, Player Rejected Ins Bet
+    // Dealer does not have BJ, Player stands on 18 and loses to a dealer 21. Player Rejected Ins Bet
     cards_.push_back(std::make_shared<Card>(Suit::Spades, Rank::Eight));
     cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Four));
     cards_.push_back(std::make_shared<Card>(Suit::Hearts, Rank::Jack));

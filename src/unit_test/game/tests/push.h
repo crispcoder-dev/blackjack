@@ -30,7 +30,7 @@ public:
         .expect("Player", gp_msg::TableData, anyBody())
         .expect("Player", gp_msg::Choice, "Hit\nStand\nDouble Down\n");
 
-    send(std::make_shared<HitMessage>("Game", "25"))
+    send(std::make_shared<HitMessage>("Game", ""))
         .expect("Player", gp_msg::TableData, anyBody())
         .expect("Player", gp_msg::Choice, "Hit\nStand\n");
 
@@ -45,7 +45,7 @@ public:
         .expect("Player", gp_msg::TableData, anyBody())
         .expect("Player", gp_msg::Choice, "Hit\nStand\nDouble Down\n");
 
-    send(std::make_shared<HitMessage>("Game", "25"))
+    send(std::make_shared<HitMessage>("Game", ""))
         .expect("Player", gp_msg::TableData, anyBody())
         .expect("Player", gp_msg::TableData, anyBody())
         .expect("Player", gp_msg::Push, "1|1|25")
