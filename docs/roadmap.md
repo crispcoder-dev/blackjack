@@ -23,5 +23,7 @@ Each subsystem (game, player, CLI) should be able to be shut down and restarted 
 ## Config-driven game parameters and outcome logging
 Move hardcoded values (minimum/maximum bet in `rule_book.h`/`wager.h`, starting balance and wager in `player.h`) into config, and add a way to record win/loss outcomes per round, per the "Additions" section of `design/requirements.txt`.
 
-## Take the amount as an argument to `change wager`
-Typing `change wager` currently opens a second prompt that asks for the amount (`ChangeWagerConsoleInputHandler`, `src/cli/handlers/console/change_wager.h`, installed from `src/cli/handlers/console/menu.h`). Change the command to take the number on the same line, e.g. `change wager 100`, and drop the second prompt. The same handler has a bug to fix along the way: an out-of-range amount prints "Invalid amount" but is still sent to Player, because the range check doesn't return.
+## Completed
+
+### Numbered main menu and `change wager <amount>`
+The main menu lists its commands with numbers. A command is selected by its number, by the letter shown in brackets (`p`, `c`, `w`, `b`, `q`, `h`) or by its full name. `change wager` takes the amount on the same line (`3 100`, `w 100` or `change wager 100`) and no longer opens a second prompt. A missing, non-numeric or out-of-range amount is rejected with a message and nothing is sent to Player; before, an out-of-range amount was reported and then sent anyway. Lives in `MenuConsoleInputHandler` (`src/cli/handlers/console/menu.h`); the old second-prompt handler `src/cli/handlers/console/change_wager.h` is removed. Tests are in `src/unit_test/cli/tests/` (`change_wager*.h`, `menu_*.h`, `help.h`).

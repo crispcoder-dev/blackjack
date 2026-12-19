@@ -34,8 +34,14 @@
 // Scripted CLI tests
 #include "unit_test/cli/tests/cash_in.h"
 #include "unit_test/cli/tests/change_wager.h"
+#include "unit_test/cli/tests/change_wager_bad_amount.h"
+#include "unit_test/cli/tests/change_wager_missing_amount.h"
+#include "unit_test/cli/tests/change_wager_range.h"
 #include "unit_test/cli/tests/check_balance.h"
 #include "unit_test/cli/tests/help.h"
+#include "unit_test/cli/tests/menu_invalid_selection.h"
+#include "unit_test/cli/tests/menu_letter.h"
+#include "unit_test/cli/tests/menu_number.h"
 #include "unit_test/cli/tests/play.h"
 #include "unit_test/cli/tests/quit.h"
 #include "unit_test/cli/tests/set_interface_phase.h"
@@ -105,8 +111,17 @@ int main(int argc, char **argv) {
     // Scripted CLI tests
     std::make_shared<CLICashInTest>(),
     std::make_shared<CLIChangeWagerTest>(),
+    std::make_shared<CLIChangeWagerMissingAmountTest>(),
+    std::make_shared<CLIChangeWagerBadAmountTest>(),
+    std::make_shared<CLIChangeWagerBelowRangeTest>(),
+    std::make_shared<CLIChangeWagerAboveRangeTest>(),
     std::make_shared<CLICheckBalanceTest>(),
     std::make_shared<CLIHelpTest>(),
+    std::make_shared<CLIMenuNumberTest>(),
+    std::make_shared<CLIMenuNumberQuitTest>(),
+    std::make_shared<CLIMenuLetterTest>(),
+    std::make_shared<CLIMenuLetterQuitTest>(),
+    std::make_shared<CLIMenuInvalidSelectionTest>(),
     std::make_shared<CLIPlayTest>(),
     std::make_shared<CLIQuitTest>(),
     std::make_shared<CLISetInterfacePhaseTest>(),
