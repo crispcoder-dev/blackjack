@@ -87,19 +87,7 @@ Issues 39–41 were found by playing five rounds of `bj_single` on 2026-12-18.
 
 41. **Split hands aren't identified at the prompt or in the results.** After a split, the table display labels each hand ("Player 1 Hand 1", "Player 1 Hand 2"), but `RequestChoiceConsoleHandler::prompt` (`src/cli/handlers/console/request_choice.h:19`) prints only `Select: <...>` with no indication of which hand the choice applies to. `DisplayHandOutcomeHandler` (`src/cli/handlers/display_hand_outcome.h:18`) likewise prints one "You win N." or "You lose." line per hand with no hand number, so a split round ends with two unlabelled outcome lines.
 
-Issue 43 was found on 2026-12-19 while fixing `Bank::withdraw`. Issue 42, found the same day, has been fixed and removed.
-
-43. **Declining insurance with a low balance sends an insufficient-funds message.** `InsuranceHandler::handle` (`src/player/handlers/insurance.h:31`) checks the balance against half the wager before it looks at whether the player accepted or declined. A player who declines with less than half the wager left gets `InsufficientFunds` sent to the interface along with the `Rejected` response to Game. The response to Game is correct either way; only the extra message is wrong.
-
-Issues 44 to 47 were found on 2026-12-19 while moving the tests to a runner that compares message bodies (`src/unit_test/step/`).
-
-44. **Insurance insufficient funds sends a message with no text.** `InsuranceHandler::handle` (`src/player/handlers/insurance.h:32`) sends `InsufficientFundsMessage` with an empty body. The play and change-wager paths send "Not enough cash", and double down and split send their own text. `PlayerInsuranceInsufficientFundsTest` pins the empty body as it is today.
-
-45. **An insurance result is applied even if insurance was never accepted.** `InsuranceResultHandler` (`src/player/handlers/insurance_result.h`) pays or charges on any `Win` or `Lose` result without checking that the player accepted insurance this round. Game only sends a result after an acceptance, so this isn't reached in play. `PlayerInsuranceResultWinTest` and `PlayerInsuranceResultLoseTest` send a result with no acceptance and pass.
-
-46. **The cash-in error text contradicts the accepted range.** `src/cli/handlers/console/cash_in.h:22` prints "greater than 25 and less than 10000", but the check a few lines below accepts 25 and 10000, and the prompt says "between 25 and 10000". No test types an invalid cash-in amount.
-
-47. **The statistical shuffle tests fail now and then on a correct shuffle.** `DistributionShuffleTest` (12% tolerance per card at position 0) failed once in ten runs of the suite, and `ChiSquaredPosition0Test` (alpha 0.01) was seen to fail once. Both test a random shuffle against a fixed threshold, so an occasional failure is expected by construction, and a failed run of the suite does not always mean something is broken.
+Issues 42 to 47 were found on 2026-12-19, while fixing `Bank::withdraw` and while moving the tests to a runner that compares message bodies. All six have been fixed and removed.
 
 ## Multiplayer — verify once implemented
 

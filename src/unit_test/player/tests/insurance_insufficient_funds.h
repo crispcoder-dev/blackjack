@@ -10,7 +10,7 @@ public:
   PlayerInsuranceInsufficientFundsTest() {
     startRound("1000");
     send(std::make_shared<InsuranceMessage>("Player", "Accepted"))
-        .expect("Interface", pi_msg::InsufficientFunds)
+        .expect("Interface", pi_msg::InsufficientFunds, "Not enough cash for insurance.")
         .expect("Game", gp_msg::InsuranceResponse, "Rejected");
   }
 

@@ -36,14 +36,15 @@ public:
       chi2 += (diff * diff) / expected;
     }
 
-    // Choose a threshold.
-    // Common choices: significance level alpha = 0.01 or 0.05.
-    // Critical values for chi-square(df=51):
-    //   alpha=0.05 => ~67.50
-    //   alpha=0.01 => ~79.49
+    // Critical values for chi-square with df = 51:
+    //   alpha=0.05     => 68.67
+    //   alpha=0.01     => 77.39
+    //   alpha=0.000001 => 114.08
     //
-    // We'll use alpha=0.01 for a stricter test.
-    const double chi2Critical = 79.49;
+    // We use alpha = 0.000001, so a correct shuffle fails about once in a
+    // million runs. A test that runs on every build cannot use alpha = 0.01,
+    // which fails one run in a hundred by construction.
+    const double chi2Critical = 114.08;
 
     return chi2 <= chi2Critical;
   }

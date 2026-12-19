@@ -25,7 +25,10 @@ public:
     }
 
     double expected = static_cast<double>(kTrials) / 52.0; // 1000
-    double tolerance = expected * 0.12;                    // allow 12% deviation
+    // Each count has a standard deviation of about 31.3 around 1000, so 190 is
+    // about 6 standard deviations. A correct shuffle fails about once in 15
+    // million runs. At 12% (120) it failed about once in 150 runs.
+    double tolerance = expected * 0.19;
 
     for (const auto &entry : position_zero_counts) {
       if (std::abs(entry.second - expected) > tolerance) {

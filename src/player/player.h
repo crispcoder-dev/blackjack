@@ -8,6 +8,7 @@
 #include "engine/state_machine.h"
 #include "engine/subsystem.h"
 #include "player/bank.h"
+#include "player/insurance_bet.h"
 #include "player/handlers/cash_in.h"
 #include "player/handlers/change_wager.h"
 #include "player/handlers/check_balance.h"
@@ -37,6 +38,7 @@ public:
     setMessageReceiver(message_receiver);
     bank_ = std::make_shared<Bank>();
     wager_control_ = std::make_shared<WagerControl>();
+    insurance_bet_ = std::make_shared<InsuranceBet>();
 
     // Set inital bank balance
     bank_->add(1000);
@@ -90,11 +92,11 @@ public:
                                                 bank_);
 
     std::shared_ptr<MessageHandler> insurance_handler =
-        std::make_shared<InsuranceHandler>(message_sender, bank_, wager_control_);
+        std::make_shared<InsuranceHandler>(message_sender, bank_, wager_control_, insurance_bet_);
 
     std::shared_ptr<MessageHandler> insurance_result_handler =
         std::make_shared<InsuranceResultHandler>(message_sender, state_machine,
-                                                 bank_, wager_control_);
+                                                 bank_, insurance_bet_);
 
     std::shared_ptr<MessageHandler> hand_outcome_handler =
         std::make_shared<HandOutcomeHandler>(message_sender, bank_);
@@ -142,4 +144,5 @@ public:
 private:
   std::shared_ptr<WagerControl> wager_control_;
   std::shared_ptr<Bank> bank_;
+  std::shared_ptr<InsuranceBet> insurance_bet_;
 };

@@ -52,10 +52,12 @@
 #include "unit_test/player/tests/check_balance.h"
 #include "unit_test/player/tests/insurance_accepted.h"
 #include "unit_test/player/tests/insurance_balance.h"
+#include "unit_test/player/tests/insurance_declined_low_balance.h"
 #include "unit_test/player/tests/insurance_insufficient_funds.h"
 #include "unit_test/player/tests/insurance_offer.h"
 #include "unit_test/player/tests/insurance_rejected.h"
 #include "unit_test/player/tests/insurance_result_lose.h"
+#include "unit_test/player/tests/insurance_result_not_accepted.h"
 #include "unit_test/player/tests/insurance_result_win.h"
 #include "unit_test/player/tests/lose.h"
 #include "unit_test/player/tests/play_accepted.h"
@@ -128,9 +130,11 @@ int main(int argc, char **argv) {
     std::make_shared<PlayerInsuranceOfferTest>(),
     std::make_shared<PlayerInsuranceAcceptedTest>(),
     std::make_shared<PlayerInsuranceRejectedTest>(),
+    std::make_shared<PlayerInsuranceDeclinedLowBalanceTest>(),
     std::make_shared<PlayerInsuranceInsufficientFundsTest>(),
     std::make_shared<PlayerInsuranceResultWinTest>(),
     std::make_shared<PlayerInsuranceResultLoseTest>(),
+    std::make_shared<PlayerInsuranceResultNotAcceptedTest>(),
     std::make_shared<PlayerInsuranceWinOddWagerBalanceTest>(),
     std::make_shared<PlayerInsuranceLoseOddWagerBalanceTest>(),
     std::make_shared<PlayerInsuranceWinEvenWagerBalanceTest>(),

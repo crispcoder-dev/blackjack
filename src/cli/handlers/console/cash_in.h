@@ -19,7 +19,7 @@ public:
   }
 
   void promptBadInteger() {
-    std::cout << "Input must be a positive integer greater than 25 and less than 10000.\n";
+    std::cout << "Input must be a positive integer between 25 and 10000.\n";
   }
 
   void promptOutOfRange() {
