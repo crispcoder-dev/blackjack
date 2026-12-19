@@ -12,13 +12,11 @@
 
 ## Known issues
 
-Found during a code read-through on 2026-12-17. Issues 1 to 5 have since been fixed and removed, and issue 29 was removed when the README was corrected to describe the logger as it is; the numbering is kept so cross-references stay valid. The rest have not been fixed — this is a record to work from, not a changelog.
+Found during a code read-through on 2026-12-17. Issues 1 to 5 and 8 have since been fixed and removed, and issue 29 was removed when the README was corrected to describe the logger as it is; the numbering is kept so cross-references stay valid. The rest have not been fixed — this is a record to work from, not a changelog.
 
 6. **`assert(false)` with no following `return`.** `ConnectionRegistry::getConnections` (`src/ipc/connection_registry.h:127`) and `MultiProcessMessageReceiver::getMessage` (`src/engine/multi_process/message/receiver.h:43`) both end this way. Fine in a debug build; in a `Release` build (`NDEBUG` strips `assert`), both fall through and return an uninitialized reference or garbage `shared_ptr` instead of failing loudly.
 
 7. **Busy-spin on socket backpressure.** `Connection::sendMessage` (`src/ipc/connection.h:132`) retries on `EAGAIN`/`EWOULDBLOCK` with a bare `continue`, spinning the thread at full CPU until the kernel buffer drains, instead of buffering and retrying on the next tick (the author's own comment on that line admits it should).
-
-8. **Scripted unit tests only check message kind, never body.** `ActionRunner::run()` (`src/unit_test/action_runner.h:67`) does `msg->kind() == expected.front()->kind()` and never looks at `getBody()`. Found during a deeper pass over the unit tests on 2026-12-17. This means every test that passes a specific payout, balance, or accept/reject string as the *expected* response body isn't actually checking that value — only that a message of the right kind arrived in the right order. Concrete examples: `PlayerCheckBalanceTest` (`src/unit_test/player/tests/check_balance.h:13`) expects `DisplayBalanceMessage("Interface", "1000")` but the `"1000"` is never compared; `PlayerCashInZeroAmountTest`/`PlayerCashInBadIntegerTest` expect `CashInResponseMessage(..., "Rejected")`, but `CashInHandler` sends the same two message kinds in the same order on both the accept and reject paths, so these tests can't actually tell a correct rejection from a bug that silently accepts instead. Fix: compare `getBody()` too whenever the expected message's body is non-empty.
 
 9. **Split-aces exception isn't implemented.** `design/requirements.txt` calls for splitting a pair of aces to deal exactly one card per new hand and force an immediate stand on each. `SplitHandler`/`Table::splitPlayerHand` (`src/game/table.h:134`) don't special-case aces at all — a split-aces hand plays like any other split, free to hit normally. Nothing enforces the rule, so there's nothing to test yet; implement the exception first.
 
@@ -93,6 +91,16 @@ Issue 43 was found on 2026-12-19 while fixing `Bank::withdraw`. Issue 42, found 
 
 43. **Declining insurance with a low balance sends an insufficient-funds message.** `InsuranceHandler::handle` (`src/player/handlers/insurance.h:31`) checks the balance against half the wager before it looks at whether the player accepted or declined. A player who declines with less than half the wager left gets `InsufficientFunds` sent to the interface along with the `Rejected` response to Game. The response to Game is correct either way; only the extra message is wrong.
 
+Issues 44 to 47 were found on 2026-12-19 while moving the tests to a runner that compares message bodies (`src/unit_test/step/`).
+
+44. **Insurance insufficient funds sends a message with no text.** `InsuranceHandler::handle` (`src/player/handlers/insurance.h:32`) sends `InsufficientFundsMessage` with an empty body. The play and change-wager paths send "Not enough cash", and double down and split send their own text. `PlayerInsuranceInsufficientFundsTest` pins the empty body as it is today.
+
+45. **An insurance result is applied even if insurance was never accepted.** `InsuranceResultHandler` (`src/player/handlers/insurance_result.h`) pays or charges on any `Win` or `Lose` result without checking that the player accepted insurance this round. Game only sends a result after an acceptance, so this isn't reached in play. `PlayerInsuranceResultWinTest` and `PlayerInsuranceResultLoseTest` send a result with no acceptance and pass.
+
+46. **The cash-in error text contradicts the accepted range.** `src/cli/handlers/console/cash_in.h:22` prints "greater than 25 and less than 10000", but the check a few lines below accepts 25 and 10000, and the prompt says "between 25 and 10000". No test types an invalid cash-in amount.
+
+47. **The statistical shuffle tests fail now and then on a correct shuffle.** `DistributionShuffleTest` (12% tolerance per card at position 0) failed once in ten runs of the suite, and `ChiSquaredPosition0Test` (alpha 0.01) was seen to fail once. Both test a random shuffle against a fixed threshold, so an occasional failure is expected by construction, and a failed run of the suite does not always mean something is broken.
+
 ## Multiplayer — verify once implemented
 
 These depend on the "multihand and multiplayer tables" and "let players join and leave seats live" roadmap items (`docs/roadmap.md`) and can't be meaningfully tested until those land. Listed here so they don't get forgotten once that work starts.
@@ -105,6 +113,7 @@ These depend on the "multihand and multiplayer tables" and "let players join and
 
 ## Other gaps worth knowing about
 
+- The scripted tests compare every message a subsystem sends (count, order, recipient, kind and body) except the body of the table layout message, `gp.table_data`, which is accepted as is. A wrong card or hand in the table display would not fail a test.
 - Amounts are whole numbers because there are no half-dollar chips, so halves round down on odd wagers. At a wager of 25: insurance costs 12, a blackjack pays 37 on top of the wager (`src/game/state/states/showdown.h:54`, `src/game/state/states/deal.h:102`), and surrender returns 12 (`showdown.h:47`). This is deliberate. The insurance stake is half the wager rounded down, and a win pays 2 to 1 on that stake (24 at a wager of 25).
 - Config is defined in three places that can drift out of sync: hardcoded defaults in `config.cpp`, `.blackjack-config`, and CLI flags. Only `bj_multi` reads `.blackjack-config`; running `bj_game`/`bj_player`/`bj_cli` directly skips it.
 - The handshake's peer allowlist (`"Player"`, `"Game"`, `"Interface"`) is hardcoded in `ipc/blackjack_handshake.h` — fine for the current fixed topology, will need to change for more than one player process.
