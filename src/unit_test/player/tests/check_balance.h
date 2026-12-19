@@ -1,17 +1,20 @@
 #pragma once
 
 #include "cli/message/messages/to_player/check_balance.h"
-#include "engine/message/messages/set_interface_phase.h"
+#include "engine/message/kinds.h"
+#include "interface/gp_msg.h"
 #include "interface/phase_kinds.h"
-#include "player/message/messages/to_interface/display_balance.h"
-#include "unit_test/player/scripted.h"
+#include "interface/pi_msg.h"
+#include "unit_test/step/player.h"
+#include <memory>
+#include <string>
 
-class PlayerCheckBalanceTest : public ScriptedPlayerTest {
+class PlayerCheckBalanceTest : public PlayerStepTest {
 public:
   PlayerCheckBalanceTest() {
-    addMessage(std::make_shared<CheckBalanceMessage>("Player", ""));
-    addResponseMessage(std::make_shared<DisplayBalanceMessage>("Interface", "1000"));
-    addResponseMessage(SetInterfacePhaseMessage::to("Interface", bj_phase::Menu));
+    send(std::make_shared<CheckBalanceMessage>("Player", ""))
+        .expect("Interface", pi_msg::DisplayBalance, "1000")
+        .expect("Interface", engine_msg::SetInterfacePhase, bj_phase::Menu.name());
   }
 
   std::string getName() const override {

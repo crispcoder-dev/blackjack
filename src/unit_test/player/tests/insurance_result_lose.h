@@ -1,15 +1,16 @@
 #pragma once
 
 #include "game/message/messages/to_player/insurance_result.h"
-#include "player/message/messages/to_interface/display_insurance_result.h"
 #include "unit_test/player/tests/insurance_setup.h"
+#include <memory>
+#include <string>
 
 class PlayerInsuranceResultLoseTest : public InsuranceTestSetup {
 public:
   PlayerInsuranceResultLoseTest() {
     startRound();
-    addMessage(std::make_shared<InsuranceResultMessage>("Player", "Lose"));
-    addResponseMessage(std::make_shared<DisplayInsuranceResultMessage>("Interface", "Lose"));
+    send(std::make_shared<InsuranceResultMessage>("Player", "Lose"))
+        .expect("Interface", pi_msg::DisplayInsuranceResult, "Lose");
   }
 
   std::string getName() const override {

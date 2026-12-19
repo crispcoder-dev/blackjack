@@ -1,15 +1,16 @@
 #pragma once
 
 #include "cli/message/messages/to_player/insurance.h"
-#include "player/message/messages/to_game/insurance_response.h"
 #include "unit_test/player/tests/insurance_setup.h"
+#include <memory>
+#include <string>
 
 class PlayerInsuranceAcceptedTest : public InsuranceTestSetup {
 public:
   PlayerInsuranceAcceptedTest() {
     startRound();
-    addMessage(std::make_shared<InsuranceMessage>("Player", "Accepted"));
-    addResponseMessage("Game", std::make_shared<InsuranceResponseMessage>("Game", "Accepted"));
+    send(std::make_shared<InsuranceMessage>("Player", "Accepted"))
+        .expect("Game", gp_msg::InsuranceResponse, "Accepted");
   }
 
   std::string getName() const override {

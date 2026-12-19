@@ -1,17 +1,20 @@
 #pragma once
 
 #include "cli/message/messages/to_player/cash_in.h"
-#include "engine/message/messages/set_interface_phase.h"
+#include "engine/message/kinds.h"
+#include "interface/gp_msg.h"
 #include "interface/phase_kinds.h"
-#include "player/message/messages/to_interface/cash_in_response.h"
-#include "unit_test/player/scripted.h"
+#include "interface/pi_msg.h"
+#include "unit_test/step/player.h"
+#include <memory>
+#include <string>
 
-class PlayerCashInAcceptedTest : public ScriptedPlayerTest {
+class PlayerCashInAcceptedTest : public PlayerStepTest {
 public:
   PlayerCashInAcceptedTest() {
-    addMessage(std::make_shared<CashInMessage>("Player", "100"));
-    addResponseMessage(std::make_shared<CashInResponseMessage>("Interface", "Accepted"));
-    addResponseMessage(SetInterfacePhaseMessage::to("Interface", bj_phase::Menu));
+    send(std::make_shared<CashInMessage>("Player", "100"))
+        .expect("Interface", pi_msg::CashInResponse, "Accepted")
+        .expect("Interface", engine_msg::SetInterfacePhase, bj_phase::Menu.name());
   }
 
   std::string getName() const override {

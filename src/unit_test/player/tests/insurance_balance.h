@@ -1,64 +1,33 @@
 #pragma once
 
-#include "bjlogger.h"
-#include "cli/message/messages/to_player/change_wager.h"
 #include "cli/message/messages/to_player/insurance.h"
-#include "cli/message/messages/to_player/play.h"
 #include "game/message/messages/to_player/insurance_result.h"
 #include "game/message/messages/to_player/lose.h"
-#include "game/message/messages/to_player/wager_response.h"
+#include "interface/gp_msg.h"
 #include "interface/pi_msg.h"
-#include "unit_test/player/harness.h"
-#include "unit_test/test.h"
+#include "unit_test/player/tests/insurance_setup.h"
 #include <memory>
 #include <string>
 
 // Plays one round with the given wager, accepts insurance, applies the
 // insurance result and then a hand outcome. Checks the balance the player
-// reports in the hand outcome display message. Scripted tests only compare
-// message kinds, so the body is checked here directly.
-class InsuranceBalanceTest : public Test {
+// reports in the hand outcome display message.
+class InsuranceBalanceTest : public InsuranceTestSetup {
 public:
   InsuranceBalanceTest(const std::string &wager,
                        const std::string &insurance_result,
-                       const std::string &expected_body)
-      : wager_(wager), insurance_result_(insurance_result), expected_body_(expected_body) {}
+                       const std::string &expected_body) {
+    startRound(wager);
 
-  bool run() override {
-    PlayerTestHarness harness;
-    harness.setupPlayer();
+    send(std::make_shared<InsuranceMessage>("Player", "Accepted"))
+        .expect("Game", gp_msg::InsuranceResponse, "Accepted");
 
-    if (wager_ != "25") {
-      harness.send(std::make_shared<ChangeWagerMessage>("Player", wager_));
-    }
-    harness.send(std::make_shared<PlayMessage>("Player", ""));
-    harness.send(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
-    harness.send(std::make_shared<InsuranceMessage>("Player", "Accepted"));
-    harness.send(std::make_shared<InsuranceResultMessage>("Player", insurance_result_));
+    send(std::make_shared<InsuranceResultMessage>("Player", insurance_result))
+        .expect("Interface", pi_msg::DisplayInsuranceResult, insurance_result);
 
-    // Drop everything sent so far, only the hand outcome matters.
-    harness.drainInterfaceQueue();
-    harness.drainGameQueue();
-
-    harness.send(std::make_shared<LoseMessage>("Player", "0|0|0"));
-
-    for (const auto &msg : harness.drainInterfaceQueue()) {
-      if (msg->kind() == pi_msg::DisplayHandOutcome) {
-        if (msg->getBody() == expected_body_) {
-          return true;
-        }
-        logger.LOG(bjlogger::ERROR, getName() + " expected hand outcome '" + expected_body_ + "' but got '" + msg->getBody() + "'");
-        return false;
-      }
-    }
-    logger.LOG(bjlogger::ERROR, getName() + " no hand outcome message received");
-    return false;
+    send(std::make_shared<LoseMessage>("Player", "0|0|0"))
+        .expect("Interface", pi_msg::DisplayHandOutcome, expected_body);
   }
-
-private:
-  std::string wager_;
-  std::string insurance_result_;
-  std::string expected_body_;
 };
 
 class PlayerInsuranceWinOddWagerBalanceTest : public InsuranceBalanceTest {

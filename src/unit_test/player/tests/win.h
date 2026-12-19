@@ -1,28 +1,29 @@
 #pragma once
 
 #include "cli/message/messages/to_player/play.h"
-#include "engine/message/messages/set_interface_phase.h"
+#include "engine/message/kinds.h"
 #include "game/message/messages/to_player/wager_response.h"
 #include "game/message/messages/to_player/win.h"
+#include "interface/gp_msg.h"
 #include "interface/phase_kinds.h"
-#include "player/message/messages/to_game/wager.h"
-#include "player/message/messages/to_interface/display_hand_outcome.h"
-#include "player/message/messages/to_interface/play_response.h"
-#include "unit_test/player/scripted.h"
+#include "interface/pi_msg.h"
+#include "unit_test/step/player.h"
+#include <memory>
+#include <string>
 
-class PlayerWinTest : public ScriptedPlayerTest {
+class PlayerWinTest : public PlayerStepTest {
 public:
   PlayerWinTest() {
-    addMessage(std::make_shared<PlayMessage>("Player", ""));
-    addResponseMessage("Game", std::make_shared<WagerMessage>("Game", "25"));
-    addResponseMessage("Interface", SetInterfacePhaseMessage::to("Interface", bj_phase::Play));
+    send(std::make_shared<PlayMessage>("Player", ""))
+        .expect("Game", gp_msg::Wager, "25")
+        .expect("Interface", engine_msg::SetInterfacePhase, bj_phase::Play.name());
 
-    addMessage(std::make_shared<WagerResponseMessage>("Player", "Accepted"));
-    addResponseMessage(std::make_shared<PlayResponseMessage>("Interface", "Accepted"));
-    addResponseMessage(SetInterfacePhaseMessage::to("Interface", bj_phase::Play));
+    send(std::make_shared<WagerResponseMessage>("Player", "Accepted"))
+        .expect("Interface", pi_msg::PlayResponse, "Accepted")
+        .expect("Interface", engine_msg::SetInterfacePhase, bj_phase::Play.name());
 
-    addMessage(std::make_shared<WinMessage>("Player", "50"));
-    addResponseMessage(std::make_shared<DisplayHandOutcomeMessage>("Interface", ""));
+    send(std::make_shared<WinMessage>("Player", "50"))
+        .expect("Interface", pi_msg::DisplayHandOutcome, "Win|0|975");
   }
 
   std::string getName() const override {

@@ -1,18 +1,18 @@
 #pragma once
 
 #include "game/message/messages/to_player/insurance_offer.h"
-#include "player/message/messages/to_interface/request_insurance.h"
 #include "unit_test/player/tests/insurance_setup.h"
+#include <memory>
+#include <string>
 
 class PlayerInsuranceOfferTest : public InsuranceTestSetup {
 public:
   PlayerInsuranceOfferTest() {
     // Gets player to play state
     startRound();
-    // Game sending insurance offer
-    addMessage(std::make_shared<InsuranceOfferMessage>("Player", ""));
-    // Player sending request insurance to interface
-    addResponseMessage(std::make_shared<RequestInsuranceMessage>("Interface", ""));
+    // Game sending insurance offer, player asks the interface for the choice
+    send(std::make_shared<InsuranceOfferMessage>("Player", ""))
+        .expect("Interface", pi_msg::RequestInsurance);
   }
 
   std::string getName() const override {
