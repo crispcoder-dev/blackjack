@@ -75,7 +75,7 @@ public:
 
     std::shared_ptr<MessageHandler> play_handler =
         std::make_shared<PlayHandler>(message_sender, state_machine, bank_,
-                                      wager_control_);
+                                      wager_control_, insurance_bet_);
 
     std::shared_ptr<MessageHandler> game_choice_handler =
         std::make_shared<GameChoiceHandler>(message_sender);

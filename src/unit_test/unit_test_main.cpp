@@ -58,6 +58,7 @@
 #include "unit_test/player/tests/insurance_rejected.h"
 #include "unit_test/player/tests/insurance_result_lose.h"
 #include "unit_test/player/tests/insurance_result_not_accepted.h"
+#include "unit_test/player/tests/insurance_stale_bet.h"
 #include "unit_test/player/tests/insurance_result_win.h"
 #include "unit_test/player/tests/lose.h"
 #include "unit_test/player/tests/play_accepted.h"
@@ -135,6 +136,7 @@ int main(int argc, char **argv) {
     std::make_shared<PlayerInsuranceResultWinTest>(),
     std::make_shared<PlayerInsuranceResultLoseTest>(),
     std::make_shared<PlayerInsuranceResultNotAcceptedTest>(),
+    std::make_shared<PlayerInsuranceStaleBetTest>(),
     std::make_shared<PlayerInsuranceWinOddWagerBalanceTest>(),
     std::make_shared<PlayerInsuranceLoseOddWagerBalanceTest>(),
     std::make_shared<PlayerInsuranceWinEvenWagerBalanceTest>(),

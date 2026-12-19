@@ -8,6 +8,7 @@
 #include "engine/state_machine.h"
 #include "interface/phase_kinds.h"
 #include "player/bank.h"
+#include "player/insurance_bet.h"
 #include "player/message/messages/to_game/wager.h"
 #include "player/message/messages/to_interface/insufficient_funds.h"
 #include "player/message/messages/to_interface/play_response.h"
@@ -20,17 +21,22 @@ public:
   PlayHandler(const std::shared_ptr<MessageSender> &sender,
               const std::shared_ptr<StateMachine> &state_machine,
               const std::shared_ptr<Bank> &bank,
-              const std::shared_ptr<WagerControl> &wager_control)
+              const std::shared_ptr<WagerControl> &wager_control,
+              const std::shared_ptr<InsuranceBet> &insurance_bet)
       : sender_(sender),
         state_machine_(state_machine),
         wager_control_(wager_control),
-        bank_(bank) {}
+        bank_(bank),
+        insurance_bet_(insurance_bet) {}
 
   std::string getName() const override {
     return "PlayHandler";
   }
 
   void handle(const std::shared_ptr<Message> &msg) override {
+    // An insurance bet belongs to one round. Drop any left over from the last one.
+    insurance_bet_->clear();
+
     size_t amount = wager_control_->getWager();
     if (!bank_->withdraw(amount)) {
       sender_->sendMessage(std::make_shared<InsufficientFundsMessage>("Interface", "Not enough cash"));
@@ -49,4 +55,5 @@ private:
   std::shared_ptr<StateMachine> state_machine_;
   std::shared_ptr<WagerControl> wager_control_;
   std::shared_ptr<Bank> bank_;
+  std::shared_ptr<InsuranceBet> insurance_bet_;
 };
