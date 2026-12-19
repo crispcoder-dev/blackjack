@@ -5,7 +5,8 @@
 - Standard blackjack rules: deal, hit, stand, double down, split (including splitting a hand more than once), surrender, insurance, naturals (blackjack), push, bust.
 - Dealer draws to 17, keeps one card face down until the round resolves.
 - A player has a cash balance: cash in more, change the wager between rounds, see the balance update after every hand.
-- The main menu is numbered. Pick a command by its number, by the letter shown in brackets, or by typing its name. Changing the wager takes the amount on the same line, for example `3 100`.
+- Menus and prompts are numbered. Pick a menu command, a move in a round or an insurance answer by its number, by the letter shown in brackets, or by typing its name. Cashing in and changing the wager take the amount on the same line, for example `3 100`.
+- A line typed while the game is working is ignored, so a move can't be queued up by accident.
 - Command-line interface: play a full round from the terminal, see every hand at the table including the dealer's.
 - Two ways to run the game: as a single process, or as three separate processes (game, player, CLI) talking over Unix sockets, to exercise the client/server split.
 - Deck reshuffles automatically (using a cryptographically secure shuffle) once the shoe runs low.

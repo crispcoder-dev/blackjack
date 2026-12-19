@@ -33,12 +33,17 @@
 
 // Scripted CLI tests
 #include "unit_test/cli/tests/cash_in.h"
+#include "unit_test/cli/tests/cash_in_rejected.h"
 #include "unit_test/cli/tests/change_wager.h"
 #include "unit_test/cli/tests/change_wager_bad_amount.h"
 #include "unit_test/cli/tests/change_wager_missing_amount.h"
 #include "unit_test/cli/tests/change_wager_range.h"
 #include "unit_test/cli/tests/check_balance.h"
+#include "unit_test/cli/tests/choice_not_offered.h"
+#include "unit_test/cli/tests/choice_selection.h"
 #include "unit_test/cli/tests/help.h"
+#include "unit_test/cli/tests/input_dropped_while_waiting.h"
+#include "unit_test/cli/tests/insurance_selection.h"
 #include "unit_test/cli/tests/menu_invalid_selection.h"
 #include "unit_test/cli/tests/menu_letter.h"
 #include "unit_test/cli/tests/menu_number.h"
@@ -110,6 +115,8 @@ int main(int argc, char **argv) {
 
     // Scripted CLI tests
     std::make_shared<CLICashInTest>(),
+    std::make_shared<CLICashInRejectedTest>(),
+    std::make_shared<CLICashInUpperBoundTest>(),
     std::make_shared<CLIChangeWagerTest>(),
     std::make_shared<CLIChangeWagerMissingAmountTest>(),
     std::make_shared<CLIChangeWagerBadAmountTest>(),
@@ -117,6 +124,11 @@ int main(int argc, char **argv) {
     std::make_shared<CLIChangeWagerAboveRangeTest>(),
     std::make_shared<CLICheckBalanceTest>(),
     std::make_shared<CLIHelpTest>(),
+    std::make_shared<CLIInputDroppedWhileWaitingTest>(),
+    std::make_shared<CLIChoiceSelectionTest>(),
+    std::make_shared<CLIChoicePartialPromptTest>(),
+    std::make_shared<CLIChoiceNotOfferedTest>(),
+    std::make_shared<CLIInsuranceSelectionTest>(),
     std::make_shared<CLIMenuNumberTest>(),
     std::make_shared<CLIMenuNumberQuitTest>(),
     std::make_shared<CLIMenuLetterTest>(),

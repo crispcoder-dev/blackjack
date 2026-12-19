@@ -13,6 +13,7 @@ public:
     line("0")
         .output("Invalid option.")
         .output("Main Menu:")
+        .output("  2. (c)ash in <amount>")
         .output("  3. change (w)ager <amount>")
         .state(cli_state::Wait.name());
 

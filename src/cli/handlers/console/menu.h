@@ -1,6 +1,6 @@
 #pragma once
 
-#include "cli/handlers/console/cash_in.h"
+#include "cli/message/messages/to_player/cash_in.h"
 #include "cli/message/messages/to_player/change_wager.h"
 #include "cli/message/messages/to_player/check_balance.h"
 #include "cli/message/messages/to_player/play.h"
@@ -17,8 +17,8 @@
 
 /**
  * The main menu. A command is selected by its number, by the letter shown in
- * brackets or by its full name. Change wager takes the amount on the same
- * line, e.g. "3 100", "w 100" or "change wager 100".
+ * brackets or by its full name. Cash in and change wager take the amount on
+ * the same line, e.g. "3 100", "w 100" or "change wager 100".
  */
 class MenuConsoleInputHandler : public ConsoleInputHandler {
 public:
@@ -29,7 +29,7 @@ public:
   void prompt() override {
     std::cout << "Main Menu:\n";
     std::cout << "  1. (p)lay\n";
-    std::cout << "  2. (c)ash in\n";
+    std::cout << "  2. (c)ash in <amount>\n";
     std::cout << "  3. change (w)ager <amount>\n";
     std::cout << "  4. check (b)alance\n";
     std::cout << "  5. (q)uit\n";
@@ -40,8 +40,21 @@ public:
     std::vector<std::string> args;
     Command command = parse(input, args);
 
+    if (command == CashIn) {
+      int amount = 0;
+      if (parseAmount("cash in", args, min_cash_in_, max_cash_in_, amount)) {
+        sender_->sendMessage(std::make_shared<CashInMessage>("Player", std::to_string(amount)));
+        router_->clearHandler();
+      }
+      return;
+    }
+
     if (command == ChangeWager) {
-      changeWager(args);
+      int amount = 0;
+      if (parseAmount("change wager", args, min_wager_, max_wager_, amount)) {
+        sender_->sendMessage(std::make_shared<ChangeWagerMessage>("Player", std::to_string(amount)));
+        router_->clearHandler();
+      }
       return;
     }
 
@@ -56,7 +69,7 @@ public:
       std::cout << "Type a number, the letter in brackets, or the full command.\n";
       std::cout << "Type \"play\" to begin a round of blackjack.\n";
       std::cout << "Type \"check balance\" to display player balance.\n";
-      std::cout << "Type \"cash in\" to add money to player balance.\n";
+      std::cout << "Type \"cash in <amount>\" to add money to player balance.\n";
       std::cout << "Type \"change wager <amount>\" to set a new wager amount per hand.\n";
       std::cout << "Type \"quit\" to exit the game.\n";
       prompt();
@@ -66,9 +79,6 @@ public:
     } else if (command == Play) {
       sender_->sendMessage(std::make_shared<PlayMessage>("Player", ""));
       router_->clearHandler();
-    } else if (command == CashIn) {
-      auto handler = std::make_shared<CashInConsoleInputHandler>(sender_, router_);
-      router_->setHandler(handler);
     } else if (command == CheckBalance) {
       sender_->sendMessage(std::make_shared<CheckBalanceMessage>("Player", ""));
       router_->clearHandler();
@@ -86,6 +96,8 @@ private:
 
   static const int min_wager_ = 25;
   static const int max_wager_ = 3000;
+  static const int min_cash_in_ = 25;
+  static const int max_cash_in_ = 10000;
 
   /**
    * Works out which command a line selects. Whatever follows the command on
@@ -132,33 +144,34 @@ private:
   }
 
   /**
-   * Sends the new wager to the player if args holds one amount in range.
-   * Otherwise says what was wrong and shows the menu again.
+   * Reads the amount that follows a command. Returns true and sets amount if
+   * args holds one whole number from min to max. Otherwise says what was
+   * wrong, shows the menu again and returns false.
    */
-  void changeWager(const std::vector<std::string> &args) {
-    const std::string range = std::to_string(min_wager_) + " and " + std::to_string(max_wager_);
+  bool parseAmount(const std::string &command_name, const std::vector<std::string> &args,
+                   int min, int max, int &amount) {
+    const std::string range = std::to_string(min) + " and " + std::to_string(max);
 
     if (args.empty()) {
-      std::cout << "Usage: change wager <amount>, between " << range << ".\n";
+      std::cout << "Usage: " << command_name << " <amount>, between " << range << ".\n";
       prompt();
-      return;
+      return false;
     }
 
     if (args.size() > 1 || !utils::is_integer(args[0])) {
       std::cout << "Amount must be a whole number between " << range << ".\n";
       prompt();
-      return;
+      return false;
     }
 
-    int amount = std::stoi(args[0]);
-    if (amount < min_wager_ || amount > max_wager_) {
-      std::cout << "Invalid amount. Min is " << min_wager_ << ". Max is " << max_wager_ << ".\n";
+    amount = std::stoi(args[0]);
+    if (amount < min || amount > max) {
+      std::cout << "Invalid amount. Min is " << min << ". Max is " << max << ".\n";
       prompt();
-      return;
+      return false;
     }
 
-    sender_->sendMessage(std::make_shared<ChangeWagerMessage>("Player", std::to_string(amount)));
-    router_->clearHandler();
+    return true;
   }
 
   std::shared_ptr<MessageSender> sender_;

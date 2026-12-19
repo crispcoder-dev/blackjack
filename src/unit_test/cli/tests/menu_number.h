@@ -36,8 +36,8 @@ public:
         .output("Main Menu:")
         .state(cli_state::Wait.name());
 
-    line("2")
-        .output("Enter an amount between 25 and 10000 to cash in:")
+    line("2 100")
+        .expect("Player", pi_msg::CashIn, "100")
         .state(cli_state::Wait.name());
   }
 

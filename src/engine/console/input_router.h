@@ -16,6 +16,12 @@ public:
     current_ = nullptr;
   }
 
+  /**
+   * Passes a line to the current handler. With no handler set the line is
+   * dropped on purpose: input typed while the subsystem is waiting for a
+   * reply must not be kept and acted on later, so a user cannot queue up
+   * actions by accident.
+   */
   void submitLine(const std::string &line) {
     if (current_) {
       current_->handleLine(line);

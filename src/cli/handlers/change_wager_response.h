@@ -17,7 +17,7 @@ public:
 
   void handle(const std::shared_ptr<Message> &msg) override {
     if (msg->getBody() == "Accepted") {
-      std::cout << "Changed wager sucessfully\n";
+      std::cout << "Changed wager successfully\n";
       return;
     }
 
