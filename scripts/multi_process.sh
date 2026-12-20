@@ -58,7 +58,7 @@ for name in "${!TARGETS[@]}"; do
     build_log="$LOGS_DIR/build_${name}.txt"
 
     compile=(
-        g++ -std=c++11 "$src/mains/$name.cpp" "$src/config/config.cpp"
+        g++ -std=c++11 "$src/mains/$name.cpp"
         "${INCLUDE_FLAGS[@]}"
         -o "$TARGET_DIR/$exe"
         -lcrypto -lssl

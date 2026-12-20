@@ -6,7 +6,7 @@ The project has no `.env` file. Settings come from `blackjack-config.json`, comm
 
 A JSON file in the project root. Only `bj_multi` reads it. It passes each value to the process it starts as a command-line flag. Every field below must be present with a string value: if the file is missing, the JSON is malformed, or a field is missing or not a string, `bj_multi` prints the problem (the path, the line and column, or the `Section.FIELD`) and exits with 1 before starting any process.
 
-Running `bj_game`, `bj_player` or `bj_cli` directly skips the file, and their flags or the defaults in `src/config/config.cpp` apply instead.
+Running `bj_game`, `bj_player` or `bj_cli` directly skips the file, and their flags or the defaults in `src/config/config.h` apply instead.
 
 | Section | Field | Value in the file | Default when run directly | Meaning |
 |---|---|---|---|---|

@@ -19,17 +19,17 @@ bjlogger::Logger logger;
 int main(int argc, char **argv) {
 
   // Args
-  config::GAME_LOG_LEVEL = config::ParseLogLevel(utils::get_arg(argc, argv, "--log-level", "INFO"));
-  config::GAME_LOG_PATH = utils::get_arg(argc, argv, "--log-path", config::GAME_LOG_PATH);
-  config::GAME_UNIX_SOCKET_PATH = utils::get_arg(argc, argv, "--socket-path", config::GAME_UNIX_SOCKET_PATH);
+  const bjlogger::LL log_level = config::ParseLogLevel(utils::get_arg(argc, argv, "--log-level", config::DEFAULT_GAME_LOG_LEVEL));
+  const std::string log_path = utils::get_arg(argc, argv, "--log-path", config::DEFAULT_GAME_LOG_PATH);
+  const std::string socket_path = utils::get_arg(argc, argv, "--socket-path", config::DEFAULT_GAME_UNIX_SOCKET_PATH);
 
   // Logger
-  logger.open(config::GAME_LOG_PATH, config::GAME_LOG_LEVEL);
+  logger.open(log_path, log_level);
   logger.LOG(bjlogger::INFO, "Starting Game Process...");
 
   // Game subsystem
   std::shared_ptr<MessageFactory> factory = std::make_shared<GameMessageFactory>();
-  std::shared_ptr<UNIXSocketServer> server = std::make_shared<UNIXSocketServer>("Game", config::GAME_UNIX_SOCKET_PATH, factory);
+  std::shared_ptr<UNIXSocketServer> server = std::make_shared<UNIXSocketServer>("Game", socket_path, factory);
   std::shared_ptr<MessageReceiver> receiver = std::make_shared<MultiProcessMessageReceiver>("Game", nullptr, server);
   std::shared_ptr<MultiProcessMessageSender> sender = std::make_shared<MultiProcessMessageSender>(nullptr, server);
   sender->registerReceiver("Player", false);

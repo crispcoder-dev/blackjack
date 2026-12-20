@@ -30,7 +30,7 @@ BUILD_LOG="$LOGS_DIR/build_log.txt"
 includes="$BLACKJACK_DIR/includes"
 src="$BLACKJACK_DIR/src"
 compile=(
-    g++ -std=c++11 "$src/mains/single_process.cpp" "$src/config/config.cpp"
+    g++ -std=c++11 "$src/mains/single_process.cpp"
     "-I$includes"
     "-I$src"
     "-I$src/cli"
