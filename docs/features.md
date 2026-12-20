@@ -3,7 +3,8 @@
 ## Working
 
 - Standard blackjack rules: deal, hit, stand, double down, split (including splitting a hand more than once), surrender, insurance, naturals (blackjack), push, bust.
-- Dealer draws to 17, keeps one card face down until the round resolves.
+- Dealer draws to 17 and stands on all 17s, including soft 17 (an ace counted as 11), and keeps one card face down until the round resolves.
+- Surrender is offered when the dealer shows an ace or a ten-value card and does not have blackjack, including after insurance is taken or declined.
 - A player has a cash balance: cash in more, change the wager between rounds, see the balance update after every hand.
 - Menus and prompts are numbered. Pick a menu command, a move in a round or an insurance answer by its number, by the letter shown in brackets, or by typing its name. Cashing in and changing the wager take the amount on the same line, for example `3 100`.
 - A line typed while the game is working is ignored, so a move can't be queued up by accident.
