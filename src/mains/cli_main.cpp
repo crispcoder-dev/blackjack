@@ -17,13 +17,13 @@ bjlogger::Logger logger;
 int main(int argc, char **argv) {
 
   // Args
-  config::CLI_LOG_LEVEL = config::ParseLogLevel(utils::get_arg(argc, argv, "--log-level", "INFO"));
-  config::CLI_LOG_PATH = utils::get_arg(argc, argv, "--log-path", config::CLI_LOG_PATH);
-  config::CLI_UNIX_SOCKET_PATH = utils::get_arg(argc, argv, "--socket-path", config::CLI_UNIX_SOCKET_PATH);
-  config::PLAYER_UNIX_SOCKET_PATH = utils::get_arg(argc, argv, "--peer-socket-path", config::PLAYER_UNIX_SOCKET_PATH);
+  const bjlogger::LL log_level = config::ParseLogLevel(utils::get_arg(argc, argv, "--log-level", config::DEFAULT_CLI_LOG_LEVEL));
+  const std::string log_path = utils::get_arg(argc, argv, "--log-path", config::DEFAULT_CLI_LOG_PATH);
+  const std::string socket_path = utils::get_arg(argc, argv, "--socket-path", config::DEFAULT_CLI_UNIX_SOCKET_PATH);
+  const std::string peer_socket_path = utils::get_arg(argc, argv, "--peer-socket-path", config::DEFAULT_PLAYER_UNIX_SOCKET_PATH);
 
   // Logger
-  logger.open(config::CLI_LOG_PATH, config::CLI_LOG_LEVEL);
+  logger.open(log_path, log_level);
   logger.LOG("Starting CLI Process...");
 
   // CLI subsystem
@@ -32,7 +32,7 @@ int main(int argc, char **argv) {
   std::shared_ptr<MessageReceiver> receiver = std::make_shared<MultiProcessMessageReceiver>("CLI", client, nullptr);
   std::shared_ptr<MultiProcessMessageSender> sender = std::make_shared<MultiProcessMessageSender>(client, nullptr);
   sender->registerReceiver("Player", true);
-  sender->setReconnectTarget(config::PLAYER_UNIX_SOCKET_PATH, "Player");
+  sender->setReconnectTarget(peer_socket_path, "Player");
   std::shared_ptr<CLI> cli = std::make_shared<CLI>(sender, receiver);
 
   // Main loop

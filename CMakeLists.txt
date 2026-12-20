@@ -18,11 +18,11 @@ set(INCLUDES_DIR ${CMAKE_SOURCE_DIR}/includes)
 
 set(BJ_CORE_TARGETS bj_single bj_unit_tests bj_cli bj_game bj_player bj_multi)
 
-add_executable(bj_single     ${CMAKE_SOURCE_DIR}/src/mains/single_process.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
-add_executable(bj_unit_tests ${CMAKE_SOURCE_DIR}/src/unit_test/unit_test_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
-add_executable(bj_cli        ${CMAKE_SOURCE_DIR}/src/mains/cli_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
-add_executable(bj_game       ${CMAKE_SOURCE_DIR}/src/mains/game_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
-add_executable(bj_player     ${CMAKE_SOURCE_DIR}/src/mains/player_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
+add_executable(bj_single     ${CMAKE_SOURCE_DIR}/src/mains/single_process.cpp)
+add_executable(bj_unit_tests ${CMAKE_SOURCE_DIR}/src/unit_test/unit_test_main.cpp)
+add_executable(bj_cli        ${CMAKE_SOURCE_DIR}/src/mains/cli_main.cpp)
+add_executable(bj_game       ${CMAKE_SOURCE_DIR}/src/mains/game_main.cpp)
+add_executable(bj_player     ${CMAKE_SOURCE_DIR}/src/mains/player_main.cpp)
 add_executable(bj_multi      ${CMAKE_SOURCE_DIR}/src/mains/multi_process.cpp)
 add_executable(bj_integration_tests ${CMAKE_SOURCE_DIR}/src/integration_tests/integration_test_main.cpp)
 
