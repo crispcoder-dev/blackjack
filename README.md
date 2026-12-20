@@ -42,6 +42,10 @@ The game and engine are C++11. The GUI requires C++17 (an SFML 3 requirement) an
 
 ## Building
 
+CMake and the shell scripts produce the same binaries in `build/`, with the same names.
+
+### With CMake
+
 ```bash
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build
@@ -54,7 +58,23 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBJ_BUILD_GUI=ON
 cmake --build build
 ```
 
+### With the shell scripts (GCC)
+
+Run these from the project root. `env.sh` sets the paths the other scripts use, so source it first in each new shell. Always source it from the project root: it takes the current directory as the project root, so sourcing it anywhere else points every script at the wrong folder.
+
+```bash
+source ./scripts/env.sh
+./scripts/single_process.sh   # builds bj_single
+./scripts/multi_process.sh    # builds bj_multi, bj_game, bj_player and bj_cli
+./scripts/gui.sh              # builds bj_gui
+./scripts/unit_test.sh        # builds bj_unit_tests
+```
+
+Each script exits non-zero if a compile fails and writes the compiler output to `logs/`. `single_process.sh` and `multi_process.sh` also create `tmp/`, which `bj_multi` needs for its sockets.
+
 ## Running
+
+Run the game from the project root: the binaries write logs to `logs/`, and `bj_multi` puts its sockets in `tmp/`, both relative to the current directory.
 
 ### For multiprocess
 
@@ -82,6 +102,8 @@ Requires a display and a build with `-DBJ_BUILD_GUI=ON`.
 ./build/bj_unit_tests
 ```
 
+`ctest` only works after a CMake build:
+
 ```bash
 ctest --test-dir build --output-on-failure
 ```
@@ -97,8 +119,17 @@ tail -f <logfile name>
 
 ## Cleaning
 
+After building with CMake:
+
 ```bash
 rm -rf ./build
+```
+
+After building with the scripts. This also deletes `logs/` and `tmp/`:
+
+```bash
+source ./scripts/env.sh
+./scripts/clean.sh
 ```
 
 ## Project layout
@@ -108,6 +139,7 @@ rm -rf ./build
 | `src/`      | Engine and subsystem source                             |
 | `includes/` | Headers                                                 |
 | `design/`   | Design documents                                        |
+| `scripts/`  | Build and helper scripts                                |
 | `docs/`     | Architecture, features, roadmap, config, dependencies, known issues |
 | `Lato/`     | Fonts used by the GUI                                   |
 | SFML-3.1.0/ | Bundled SFML 3.1.0 headers and libraries (Linux x86_64) |

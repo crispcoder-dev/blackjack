@@ -8,19 +8,19 @@ if [ ! -d "$BLACKJACK_DIR" ]; then
 fi
 
 # Create build directory.
-if [ ! -d $TARGET_DIR ]; then
+if [ ! -d "$TARGET_DIR" ]; then
     echo "Making target dir."
     mkdir "$TARGET_DIR"
 fi
 
 # Create logs directory.
-if [ ! -d $LOGS_DIR ]; then
+if [ ! -d "$LOGS_DIR" ]; then
     echo "Making logs dir."
     mkdir "$LOGS_DIR"
 fi
 
 # Create tmp directory.
-if [ ! -d $TMP_DIR ]; then
+if [ ! -d "$TMP_DIR" ]; then
     echo "Making tmp dir."
     mkdir "$TMP_DIR"
 fi
@@ -29,24 +29,27 @@ fi
 BUILD_LOG="$LOGS_DIR/build_log.txt"
 includes="$BLACKJACK_DIR/includes"
 src="$BLACKJACK_DIR/src"
-compile="g++ -std=c++11 $src/mains/single_process.cpp $src/config/config.cpp \
--I$includes \
--I$src \
--I$src/cli \
--I$src/cli/messages \
--I$src/cli/states \
--I$src/game \
--I$src/game/messages \
--I$src/game/states \
--I$src/player \
--I$src/player/messages \
--I$src/player/states \
--I$src/utils \
--o $TARGET_DIR/blackjack_single \
--lcrypto -lssl"
+compile=(
+    g++ -std=c++11 "$src/mains/single_process.cpp" "$src/config/config.cpp"
+    "-I$includes"
+    "-I$src"
+    "-I$src/cli"
+    "-I$src/cli/messages"
+    "-I$src/cli/states"
+    "-I$src/game"
+    "-I$src/game/messages"
+    "-I$src/game/states"
+    "-I$src/player"
+    "-I$src/player/messages"
+    "-I$src/player/states"
+    "-I$src/utils"
+    -o "$TARGET_DIR/bj_single"
+    -lcrypto -lssl
+)
 
 # Check that compile command is what was expected.
-echo "$compile"
+echo "${compile[*]}"
 
 # Run compilation with redirect stderr to stdout and tee output to log file.
-$compile 2>&1 | tee "$BUILD_LOG"
+"${compile[@]}" 2>&1 | tee "$BUILD_LOG"
+exit "${PIPESTATUS[0]}"
