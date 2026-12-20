@@ -64,10 +64,11 @@ public:
   }
 
   // Can surrender when dealer is showing an ace or a 10 but doesn't have blackjack.
+  // Card::getValue() counts an ace as 1, so an ace up card is checked as 1.
   bool canSurrender(const std::shared_ptr<Hand> &player_hand,
                     const std::shared_ptr<Hand> &dealer_hand) const {
     return player_hand->getSize() == 2 && getValue(player_hand) != 21 &&
-           (getUpCardValue(dealer_hand) == 11 ||
+           (getUpCardValue(dealer_hand) == 1 ||
             getUpCardValue(dealer_hand) == 10) &&
            !is21(dealer_hand);
   }
