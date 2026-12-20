@@ -15,7 +15,7 @@ The engine, the game logic and the IPC layer use only the C++11 standard library
 |---|---|
 | CMake 3.20 or newer | Builds every target, finds OpenSSL and SFML, and writes `compile_commands.json` for clangd. |
 | Ninja | The CMake generator used in the build commands. It is faster than Make for incremental builds. |
-| GCC or Clang | Any C++11 compiler for the core targets, and C++17 for the GUI. |
+| GCC or Clang | Any C++11 compiler for the core targets, and C++17 for the GUI. The shell scripts in `scripts/` call `g++`. |
 
 ## Assets
 
