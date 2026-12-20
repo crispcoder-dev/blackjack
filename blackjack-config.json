@@ -1,0 +1,17 @@
+{
+  "Game": {
+    "GAME_LOG_LEVEL": "INFO",
+    "GAME_LOG_PATH": "logs/game_process.log",
+    "GAME_UNIX_SOCKET_PATH": "./tmp/bj-game"
+  },
+  "Player": {
+    "PLAYER_LOG_LEVEL": "INFO",
+    "PLAYER_LOG_PATH": "logs/player_process.log",
+    "PLAYER_UNIX_SOCKET_PATH": "./tmp/bj-player"
+  },
+  "CLI": {
+    "CLI_LOG_LEVEL": "INFO",
+    "CLI_LOG_PATH": "logs/cli_process.log",
+    "CLI_UNIX_SOCKET_PATH": "./tmp/bj-cli"
+  }
+}

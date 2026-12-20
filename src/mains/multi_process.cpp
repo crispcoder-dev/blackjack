@@ -1,6 +1,7 @@
+#include "config/launcher_config.h"
+#include "utils/arg_parser.h"
 #include <cerrno>
 #include <cstring>
-#include <fstream>
 #include <iostream>
 #include <map>
 #include <ostream>
@@ -10,49 +11,6 @@
 #include <vector>
 
 namespace {
-
-std::map<std::string, std::string> ParseConfigFile(const std::string &path) {
-  std::map<std::string, std::string> values;
-  std::ifstream file(path);
-  if (!file.is_open()) {
-    std::cerr << "Failed to open config file: " << path << std::endl;
-    return values;
-  }
-
-  std::string section, line;
-  while (std::getline(file, line)) {
-    size_t start = line.find_first_not_of(" \t\r\n");
-    if (start == std::string::npos) {
-      continue;
-    }
-    size_t end = line.find_last_not_of(" \t\r\n");
-    line = line.substr(start, end - start + 1);
-
-    if (line.empty() || line[0] == '#' || line[0] == ';') {
-      continue;
-    }
-
-    if (line.front() == '[' && line.back() == ']') {
-      section = line.substr(1, line.size() - 2);
-      continue;
-    }
-
-    size_t eq = line.find('=');
-    if (eq == std::string::npos) {
-      continue;
-    }
-
-    std::string key = line.substr(0, eq);
-    std::string value = line.substr(eq + 1);
-    if (value.size() >= 2 && value.front() == '"' && value.back() == '"') {
-      value = value.substr(1, value.size() - 2);
-    }
-
-    values[section + "." + key] = value;
-  }
-
-  return values;
-}
 
 pid_t SpawnProcess(const std::string &path, std::vector<std::string> args) {
   pid_t pid = fork();
@@ -80,7 +38,16 @@ pid_t SpawnProcess(const std::string &path, std::vector<std::string> args) {
 } // namespace
 
 int main(int argc, char **argv) {
-  auto config = ParseConfigFile(".blackjack-config");
+  const std::string config_path = utils::get_arg(argc, argv, "--config", "blackjack-config.json");
+
+  // Stop before starting any process: a missing or partial config would
+  // otherwise pass empty flags that replace the children's defaults.
+  std::map<std::string, std::string> config;
+  std::string error;
+  if (!LoadLauncherConfig(config_path, config, error)) {
+    std::cerr << error << std::endl;
+    return 1;
+  }
 
   pid_t game_pid = SpawnProcess("./build/bj_game",
                                 {

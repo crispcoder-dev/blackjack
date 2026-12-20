@@ -5,6 +5,7 @@
 | Dependency | Used by | Why |
 |---|---|---|
 | OpenSSL (`libssl-dev`) | Game | The deck shuffle needs a cryptographically secure random source. OpenSSL's `RAND_bytes` provides one and is available on every Linux system. |
+| nlohmann/json 3.12.0 | `bj_multi` | Reads `blackjack-config.json`. It is a single header that works in C++11, is MIT-licensed, actively maintained and fuzzed by Google's OSS-Fuzz, and reports parse errors with the line and column and missing keys by name. The header is kept at `includes/nlohmann/json.hpp` with its license (`includes/nlohmann/LICENSE.MIT`), so both the CMake build and the scripts find it through the existing `includes/` path, with no package to install. Debian and Ubuntu packages lag at 3.11.3, another reason to keep a pinned copy. Its SHA-256 matches the one published with the v3.12.0 release: `aaf127c04cb31c406e5b04a63f1ae89369fccde6d8fa7cdda1ed4f32dfc5de63`. |
 | SFML 3.1.0 | GUI only | A small 2D graphics and windowing library for drawing the table. It is bundled under `SFML-3.1.0/` (Linux x86_64) so the GUI builds without a system install. SFML 3 requires C++17, so only the GUI target uses C++17. It also needs the system graphics libraries listed in `README.md`. |
 
 The engine, the game logic and the IPC layer use only the C++11 standard library and POSIX (Unix domain sockets, `fork`/`execv`). The test runner is written in the project (`src/unit_test/`) and has no test framework dependency.

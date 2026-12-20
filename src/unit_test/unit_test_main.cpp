@@ -55,6 +55,12 @@
 #include "unit_test/cli/tests/quit.h"
 #include "unit_test/cli/tests/set_interface_phase.h"
 
+// Launcher config tests
+#include "unit_test/config/tests/malformed_json.h"
+#include "unit_test/config/tests/missing_key.h"
+#include "unit_test/config/tests/missing_section.h"
+#include "unit_test/config/tests/non_string_value.h"
+
 // Scripted player tests
 #include "unit_test/player/tests/blackjack.h"
 #include "unit_test/player/tests/bust.h"
@@ -175,6 +181,12 @@ int main(int argc, char **argv) {
     std::make_shared<PlayerInsuranceWinOddWagerBalanceTest>(),
     std::make_shared<PlayerInsuranceLoseOddWagerBalanceTest>(),
     std::make_shared<PlayerInsuranceWinEvenWagerBalanceTest>(),
+
+    // Launcher config tests
+    std::make_shared<LauncherConfigMalformedJsonTest>(),
+    std::make_shared<LauncherConfigMissingKeyTest>(),
+    std::make_shared<LauncherConfigMissingSectionTest>(),
+    std::make_shared<LauncherConfigNonStringValueTest>(),
   };
 
   logger.LOG(bjlogger::INFO, "-------Unit Tests-------");
