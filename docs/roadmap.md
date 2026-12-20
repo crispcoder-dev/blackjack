@@ -1,29 +1,45 @@
 # Roadmap
 
-## Wire the GUI to the game
+## In progress
+
+### Wire the GUI to the game
 The SFML table and seats are drawn but send and receive no messages yet. Needs the same message wiring the CLI already has to Player.
 
-## Let players join and leave seats live
+### Let players join and leave seats live
 Seats are currently fixed when the game process starts. Players should be able to connect and disconnect while the game keeps running.
 
-## Multi-deck shoe (up to 8 decks)
+## Next
+
+### Multi-deck shoe (up to 8 decks)
 `Deck` only has `SingleDeck` (52 cards) and `DoubleDeck` (104 cards) today. `design/requirements.txt` calls for a shoe of up to 8 decks.
 
-## Multihand and multiplayer tables
+### Multihand and multiplayer tables
 `Table`'s data model already supports multiple seats and multiple hands per seat, but nothing yet lets one player occupy more than one seat, or seats more than one distinct player at a time.
 
 Intended design: multiplayer (more than one distinct player seated at a table at once) and multihand (up to 5 hands per player at a table), with splitting allowed up to 3 times per hand (i.e. up to 4 resulting hands from one original hand).
 
-## Shared bank/ledger subsystem
+### Shared bank/ledger subsystem
 Move the player balance out of each `Player` process and into a subsystem that can track balances for multiple players across sessions, instead of each player process holding its own in-memory balance.
 
-## Independently restartable subsystems
+### Independently restartable subsystems
 Each subsystem (game, player, CLI) should be able to be shut down and restarted on its own, without taking the others down, per `design/implementation_notes.txt`.
 
-## Config-driven game parameters and outcome logging
-Move hardcoded values (minimum/maximum bet in `rule_book.h`/`wager.h`, starting balance and wager in `player.h`) into config, and add a way to record win/loss outcomes per round, per the "Additions" section of `design/requirements.txt`.
+### Config-driven game parameters and outcome logging
+Move hardcoded values (minimum/maximum bet in `src/game/handlers/wager.h`, starting balance in `src/player/player.h`, starting wager in `src/player/wager_control.h`; listed in `config.md`) into config, and add a way to record win/loss outcomes per round, per the "Additions" section of `design/requirements.txt`.
 
 ## Completed
+
+### Core game rules
+Deal, hit, stand, double down, split, surrender, insurance, naturals, push and bust, with the dealer standing on every 17. The game runs as a state machine (`Start`, `Insurance`, `Wager`, `Deal`, `PlayerTurn`, `DealerTurn`, `Showdown`) in `src/game/`, with the rules in `RuleBook` (`src/game/rule_book.h`) and the table in `Table` (`src/game/table.h`). The deck is shuffled with Fisher-Yates driven by OpenSSL's CSPRNG and reshuffles when fewer than half the cards remain.
+
+### Player and CLI
+The Player subsystem (`src/player/`) holds the balance (`Bank`) and the current wager (`WagerControl`) and translates between the interface and Game. The CLI (`src/cli/`) is a console interface that talks only to Player.
+
+### Single- and multi-process modes
+`bj_single` (`src/mains/single_process.cpp`) runs every subsystem in one process. `bj_multi` (`src/mains/multi_process.cpp`) reads `.blackjack-config` and starts `bj_game`, `bj_player` and `bj_cli` as separate processes that talk over Unix domain sockets, using the transport, framing, codec and handshake in `src/ipc/`.
+
+### Unit and step tests
+`bj_unit_tests` (`src/unit_test/unit_test_main.cpp`) runs one test tree per subsystem under `src/unit_test/`. Game, Player and CLI tests use the step runner in `src/unit_test/step/`, which sends a message and compares every message the subsystem sends back (count, order, recipient, kind and body).
 
 ### Numbered main menu and `change wager <amount>`
 The main menu lists its commands with numbers. A command is selected by its number, by the letter shown in brackets (`p`, `c`, `w`, `b`, `q`, `h`) or by its full name. `change wager` takes the amount on the same line (`3 100`, `w 100` or `change wager 100`) and no longer opens a second prompt. A missing, non-numeric or out-of-range amount is rejected with a message and nothing is sent to Player; before, an out-of-range amount was reported and then sent anyway. Lives in `MenuConsoleInputHandler` (`src/cli/handlers/console/menu.h`); the old second-prompt handler `src/cli/handlers/console/change_wager.h` is removed. Tests are in `src/unit_test/cli/tests/` (`change_wager*.h`, `menu_*.h`, `help.h`).

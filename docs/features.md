@@ -1,6 +1,6 @@
 # Features
 
-## Working
+What the game can do today.
 
 - Standard blackjack rules: deal, hit, stand, double down, split (including splitting a hand more than once), surrender, insurance, naturals (blackjack), push, bust.
 - Dealer draws to 17 and stands on all 17s, including soft 17 (an ace counted as 11), and keeps one card face down until the round resolves.
@@ -13,11 +13,4 @@
 - Deck reshuffles automatically (using a cryptographically secure shuffle) once the shoe runs low.
 - Unit tests for the game rules, the player's bank/wager logic, and the CLI.
 
-## In progress
-
-- Graphical interface (SFML): the table and seats are drawn, but it isn't connected to the game yet — you can't actually play through it.
-- Players joining or leaving a seat while the game is already running.
-
-## Not started
-
-See `roadmap.md` for what's planned next.
+Work in progress and planned features are in `roadmap.md`.

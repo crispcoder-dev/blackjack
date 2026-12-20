@@ -1,16 +1,4 @@
-# Status
-
-## Done
-
-- Core game rules (see `features.md`), CLI client, unit tests.
-- Single-process and multi-process (Unix socket) execution modes.
-
-## In progress
-
-- SFML GUI: table and seats are drawn, wiring to the game is ongoing.
-- Letting players join and leave seats while the game runs.
-
-## Known issues
+# Known issues
 
 Found during a code read-through on 2026-12-17. Issues 1 to 5 and 8 have since been fixed and removed, and issue 29 was removed when the README was corrected to describe the logger as it is; the numbering is kept so cross-references stay valid. The rest have not been fixed — this is a record to work from, not a changelog.
 
@@ -101,3 +89,8 @@ These depend on the "multihand and multiplayer tables" and "let players join and
 - Amounts are whole numbers because there are no half-dollar chips, so halves round down on odd wagers. At a wager of 25: insurance costs 12, a blackjack pays 37 on top of the wager (`src/game/state/states/showdown.h:54`, `src/game/state/states/deal.h:102`), and surrender returns 12 (`showdown.h:47`). This is deliberate. The insurance stake is half the wager rounded down, and a win pays 2 to 1 on that stake (24 at a wager of 25).
 - Config is defined in three places that can drift out of sync: hardcoded defaults in `config.cpp`, `.blackjack-config`, and CLI flags. Only `bj_multi` reads `.blackjack-config`; running `bj_game`/`bj_player`/`bj_cli` directly skips it.
 - The handshake's peer allowlist (`"Player"`, `"Game"`, `"Interface"`) is hardcoded in `ipc/blackjack_handshake.h` — fine for the current fixed topology, will need to change for more than one player process.
+- The shell scripts in `scripts/` are out of date with the code and are left out of the README until they are fixed. Run from the project root after `source ./scripts/env.sh`:
+  - `unit_test.sh` compiles `$UNITTEST_DIR/src/unit_test_main.cpp` (`unit_test/src/...`), which doesn't exist; the file is `src/unit_test/unit_test_main.cpp`. It also leaves out `config.cpp`.
+  - `multi_process.sh` names its binaries `blackjack_*`, but `multi_process.cpp` starts `./build/bj_game`, `./build/bj_player` and `./build/bj_cli`, which only CMake builds. It also adds include paths under `src/subsystem/`, which moved to `src/engine/`.
+  - `gui.sh` compiles with `-std=c++11` (SFML 3 needs C++17), has no `-I$includes`, and doesn't use the bundled `SFML-3.1.0/`.
+  - `gui.sh` and `unit_test.sh` tell the user to run `source env_nav.sh`, which doesn't exist.

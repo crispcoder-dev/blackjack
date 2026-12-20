@@ -4,10 +4,11 @@ A blackjack game written in C++11, built as a multi-process system on top of a s
 
 This is a personal project for practicing C++ and system design. It is not intended for real-money use; it is for entertainment and learning only.
 
+Author: crispcoder
+
 ## Status
 
--   **Working:** core game rules, CLI client, unit tests
--   **In progress:** SFML GUI (table and seats are drawn; wiring to the game is ongoing), and polling for player connections so players can join and leave seats.
+What works today is listed in [`docs/features.md`](docs/features.md). Work in progress and planned work are in [`docs/roadmap.md`](docs/roadmap.md), and known bugs in [`docs/known-issues.md`](docs/known-issues.md).
 
 ## Architecture
 
@@ -41,8 +42,6 @@ The game and engine are C++11. The GUI requires C++17 (an SFML 3 requirement) an
 
 ## Building
 
-### With CMake
-
 ```bash
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build
@@ -53,18 +52,6 @@ To also build the GUI:
 ```bash
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBJ_BUILD_GUI=ON
 cmake --build build
-```
-
-### With the shell scripts (GCC)
-
-Run these from the project root:
-
-```bash
-source ./env.sh      # set environment variables
-./single_process.sh          # build the game
-./multi_process.sh          # build the game
-./gui.sh             # build with the GUI enabled
-./unit_test.sh       # build the unit tests
 ```
 
 ## Running
@@ -91,20 +78,12 @@ Requires a display and a build with `-DBJ_BUILD_GUI=ON`.
 
 ## Tests
 
-After building with CMake:
-
 ```bash
 ./build/bj_unit_tests
 ```
 
 ```bash
 ctest --test-dir build --output-on-failure
-```
-
-After building with scripts:
-
-```bash
-./build/unit_test
 ```
 
 ## Logs
@@ -118,15 +97,6 @@ tail -f <logfile name>
 
 ## Cleaning
 
-After building with scripts:
-
-```bash
-source ./env.sh
-./clean.sh
-```
-
-After building with CMake:
-
 ```bash
 rm -rf ./build
 ```
@@ -138,8 +108,7 @@ rm -rf ./build
 | `src/`      | Engine and subsystem source                             |
 | `includes/` | Headers                                                 |
 | `design/`   | Design documents                                        |
-| `notes/`    | Development notes                                       |
-| `scripts/`  | Build and helper scripts                                |
+| `docs/`     | Architecture, features, roadmap, config, dependencies, known issues |
 | `Lato/`     | Fonts used by the GUI                                   |
 | SFML-3.1.0/ | Bundled SFML 3.1.0 headers and libraries (Linux x86_64) |
 
