@@ -82,6 +82,8 @@ Run the game from the project root: the binaries write logs to `logs/`, and `bj_
 ./build/bj_multi
 ```
 
+`bj_multi` reads its settings from `blackjack-config.json`. Pass `--config=<path>` to use another file. See `docs/config.md`.
+
 ### For single process
 
 ```bash
@@ -98,11 +100,19 @@ Requires a display and a build with `-DBJ_BUILD_GUI=ON`.
 
 ## Tests
 
+Unit tests:
+
 ```bash
 ./build/bj_unit_tests
 ```
 
-`ctest` only works after a CMake build:
+Integration tests start the real `bj_multi`, `bj_game`, `bj_player` and `bj_cli` processes, so they only build with CMake and must run from the project root:
+
+```bash
+./build/bj_integration_tests
+```
+
+`ctest` runs both, and only works after a CMake build:
 
 ```bash
 ctest --test-dir build --output-on-failure

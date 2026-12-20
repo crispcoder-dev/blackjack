@@ -1,24 +1,32 @@
 # Configuration
 
-The project has no `.env` file. Settings come from `.blackjack-config`, command-line flags and one CMake option. The defaults are in `src/config/config.cpp`.
+The project has no `.env` file. Settings come from `blackjack-config.json`, command-line flags and one CMake option.
+
+## `blackjack-config.json`
+
+A JSON file in the project root. Only `bj_multi` reads it. It passes each value to the process it starts as a command-line flag. Every field below must be present with a string value: if the file is missing, the JSON is malformed, or a field is missing or not a string, `bj_multi` prints the problem (the path, the line and column, or the `Section.FIELD`) and exits with 1 before starting any process.
+
+Running `bj_game`, `bj_player` or `bj_cli` directly skips the file, and their flags or the defaults in `src/config/config.cpp` apply instead.
+
+| Section | Field | Value in the file | Default when run directly | Meaning |
+|---|---|---|---|---|
+| `Game` | `GAME_LOG_LEVEL` | `INFO` | `INFO` | Log level for `bj_game` |
+| `Game` | `GAME_LOG_PATH` | `logs/game_process.log` | `logs/game_process.log` | Log file for `bj_game` |
+| `Game` | `GAME_UNIX_SOCKET_PATH` | `./tmp/bj-game` | `tmp/bj-game` | Socket that `bj_game` listens on |
+| `Player` | `PLAYER_LOG_LEVEL` | `INFO` | `INFO` | Log level for `bj_player` |
+| `Player` | `PLAYER_LOG_PATH` | `logs/player_process.log` | `logs/player_process.log` | Log file for `bj_player` |
+| `Player` | `PLAYER_UNIX_SOCKET_PATH` | `./tmp/bj-player` | `tmp/bj-player` | Socket that `bj_player` listens on |
+| `CLI` | `CLI_LOG_LEVEL` | `INFO` | `INFO` | Log level for `bj_cli` |
+| `CLI` | `CLI_LOG_PATH` | `logs/cli_process.log` | `logs/cli_process.log` | Log file for `bj_cli` |
+| `CLI` | `CLI_UNIX_SOCKET_PATH` | `./tmp/bj-cli` | `tmp/bj-cli` | Socket path for `bj_cli` |
+
+Log levels are `ERROR`, `WARN`, `DEBUG` and `INFO`. Any other value is read as `INFO`. Known issue 25 in `known-issues.md` explains why `DEBUG` currently logs less than `INFO`.
+
+The file is read with nlohmann/json (see `dependencies.md`), in `src/config/launcher_config.h`.
 
 ## `.blackjack-config`
 
-An INI-style file in the project root. Lines starting with `#` or `;` are comments. Only `bj_multi` reads it. It passes each value to the process it starts as a command-line flag. Running `bj_game`, `bj_player` or `bj_cli` directly skips the file, and the flags or the defaults apply instead.
-
-| Section | Field | Default | Meaning |
-|---|---|---|---|
-| `[Game]` | `GAME_LOG_LEVEL` | `INFO` | Log level for `bj_game` |
-| `[Game]` | `GAME_LOG_PATH` | `logs/game_process.log` | Log file for `bj_game` |
-| `[Game]` | `GAME_UNIX_SOCKET_PATH` | `tmp/bj-game` | Socket that `bj_game` listens on |
-| `[Player]` | `PLAYER_LOG_LEVEL` | `INFO` | Log level for `bj_player` |
-| `[Player]` | `PLAYER_LOG_PATH` | `logs/player_process.log` | Log file for `bj_player` |
-| `[Player]` | `PLAYER_UNIX_SOCKET_PATH` | `tmp/bj-player` | Socket that `bj_player` listens on |
-| `[CLI]` | `CLI_LOG_LEVEL` | `INFO` | Log level for `bj_cli` |
-| `[CLI]` | `CLI_LOG_PATH` | `logs/cli_process.log` | Log file for `bj_cli` |
-| `[CLI]` | `CLI_UNIX_SOCKET_PATH` | `tmp/bj-cli` | Socket path for `bj_cli` |
-
-Log levels are `ERROR`, `WARN`, `DEBUG` and `INFO`. Any other value is read as `INFO`. Known issue 25 in `known-issues.md` explains why `DEBUG` currently logs less than `INFO`.
+The older INI-style file with the same settings. It is kept in the repo, but nothing reads it any more. Changes made only here have no effect.
 
 ## Command-line flags
 
@@ -30,6 +38,12 @@ Log levels are `ERROR`, `WARN`, `DEBUG` and `INFO`. Any other value is read as `
 | `--log-path` | its log file | its log file | its log file |
 | `--socket-path` | its own socket | its own socket | its own socket |
 | `--peer-socket-path` | not used | the Game socket to connect to | the Player socket to connect to |
+
+`bj_multi` takes one flag:
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `--config` | `blackjack-config.json` | The config file to read, relative to the current directory |
 
 `bj_single` takes no flags.
 

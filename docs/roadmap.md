@@ -36,7 +36,7 @@ Deal, hit, stand, double down, split, surrender, insurance, naturals, push and b
 The Player subsystem (`src/player/`) holds the balance (`Bank`) and the current wager (`WagerControl`) and translates between the interface and Game. The CLI (`src/cli/`) is a console interface that talks only to Player.
 
 ### Single- and multi-process modes
-`bj_single` (`src/mains/single_process.cpp`) runs every subsystem in one process. `bj_multi` (`src/mains/multi_process.cpp`) reads `.blackjack-config` and starts `bj_game`, `bj_player` and `bj_cli` as separate processes that talk over Unix domain sockets, using the transport, framing, codec and handshake in `src/ipc/`.
+`bj_single` (`src/mains/single_process.cpp`) runs every subsystem in one process. `bj_multi` (`src/mains/multi_process.cpp`) reads `blackjack-config.json` and starts `bj_game`, `bj_player` and `bj_cli` as separate processes that talk over Unix domain sockets, using the transport, framing, codec and handshake in `src/ipc/`.
 
 ### Unit and step tests
 `bj_unit_tests` (`src/unit_test/unit_test_main.cpp`) runs one test tree per subsystem under `src/unit_test/`. Game, Player and CLI tests use the step runner in `src/unit_test/step/`, which sends a message and compares every message the subsystem sends back (count, order, recipient, kind and body).

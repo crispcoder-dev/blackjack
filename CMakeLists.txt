@@ -24,8 +24,13 @@ add_executable(bj_cli        ${CMAKE_SOURCE_DIR}/src/mains/cli_main.cpp ${CMAKE_
 add_executable(bj_game       ${CMAKE_SOURCE_DIR}/src/mains/game_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
 add_executable(bj_player     ${CMAKE_SOURCE_DIR}/src/mains/player_main.cpp ${CMAKE_SOURCE_DIR}/src/config/config.cpp)
 add_executable(bj_multi      ${CMAKE_SOURCE_DIR}/src/mains/multi_process.cpp)
+add_executable(bj_integration_tests ${CMAKE_SOURCE_DIR}/src/integration_tests/integration_test_main.cpp)
 
-set(BJ_ALL_TARGETS ${BJ_CORE_TARGETS})
+set(BJ_ALL_TARGETS ${BJ_CORE_TARGETS} bj_integration_tests)
+
+# The integration tests run the bj_multi binary, so the others must be built first.
+add_dependencies(bj_integration_tests bj_multi bj_game bj_player bj_cli)
+target_compile_definitions(bj_integration_tests PRIVATE BJ_MULTI_PATH="$<TARGET_FILE:bj_multi>")
 
 if(BJ_BUILD_GUI)
   set(SFML_DIR "${CMAKE_SOURCE_DIR}/SFML-3.1.0/lib/cmake/SFML" CACHE PATH "Path to SFMLConfig.cmake")
@@ -71,4 +76,6 @@ endforeach()
 
 enable_testing()
 add_test(NAME unit_tests COMMAND bj_unit_tests)
+add_test(NAME integration_tests COMMAND bj_integration_tests WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(integration_tests PROPERTIES TIMEOUT 60)
 
