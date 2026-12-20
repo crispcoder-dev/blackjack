@@ -20,6 +20,10 @@
 #include "unit_test/game/tests/split.h"
 #include "unit_test/game/tests/stand.h"
 #include "unit_test/game/tests/surrender.h"
+#include "unit_test/game/tests/surrender_dealer_ace.h"
+#include "unit_test/game/tests/surrender_dealer_ace_insurance.h"
+#include "unit_test/game/tests/dealer_stands_soft_17.h"
+#include "unit_test/game/tests/dealer_draws_to_soft_17.h"
 #include "unit_test/game/tests/win.h"
 #include "unit_test/game/tests/zero_wager.h"
 
@@ -98,6 +102,10 @@ int main(int argc, char **argv) {
     std::make_shared<SplitTest>(),
     std::make_shared<InsuranceTest>(),
     std::make_shared<SurrenderTest>(),
+    std::make_shared<SurrenderDealerAceTest>(),
+    std::make_shared<SurrenderDealerAceInsuranceTest>(),
+    std::make_shared<DealerStandsOnSoft17Test>(),
+    std::make_shared<DealerDrawsToSoft17Test>(),
     std::make_shared<WinTest>(),
     std::make_shared<LoseTest>(),
     std::make_shared<PushTest>(),
