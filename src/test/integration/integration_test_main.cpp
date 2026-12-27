@@ -1,7 +1,11 @@
 #include "test/integration/multi_game_no_random_failure.h"
+#include "test/integration/multi_game_socket_missing_folder.h"
 #include "test/integration/multi_malformed_config.h"
 #include "test/integration/multi_missing_config.h"
+#include "test/integration/multi_quit_right_after_launch.h"
 #include "test/integration/multi_valid_config.h"
+#include "test/integration/player_alone_keeps_running.h"
+#include "test/integration/processes_started_in_wrong_order.h"
 #include <csignal>
 #include <iostream>
 #include <memory>
@@ -16,6 +20,10 @@ int main() {
     std::make_shared<MultiMalformedConfigExitsBeforeSpawnTest>(),
     std::make_shared<MultiValidConfigStartsChildrenTest>(),
     std::make_shared<MultiValidConfigGameLogHasNoRandomFailureTest>(),
+    std::make_shared<PlayerAloneKeepsRunningTest>(),
+    std::make_shared<ProcessesStartedInWrongOrderStillWorkTest>(),
+    std::make_shared<MultiQuitRightAfterLaunchShutsDownAllTest>(),
+    std::make_shared<MultiGameSocketInMissingFolderExitsFastTest>(),
   };
 
   bool any_failed = false;

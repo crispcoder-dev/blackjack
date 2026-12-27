@@ -29,7 +29,11 @@ set(BJ_ALL_TARGETS ${BJ_CORE_TARGETS} bj_integration_tests)
 
 # The integration tests run the bj_multi binary, so the others must be built first.
 add_dependencies(bj_integration_tests bj_multi bj_game bj_player bj_cli)
-target_compile_definitions(bj_integration_tests PRIVATE BJ_MULTI_PATH="$<TARGET_FILE:bj_multi>")
+target_compile_definitions(bj_integration_tests PRIVATE
+  BJ_MULTI_PATH="$<TARGET_FILE:bj_multi>"
+  BJ_GAME_PATH="$<TARGET_FILE:bj_game>"
+  BJ_PLAYER_PATH="$<TARGET_FILE:bj_player>"
+  BJ_CLI_PATH="$<TARGET_FILE:bj_cli>")
 
 if(BJ_BUILD_GUI)
   # SFML is downloaded and compiled at configure time, pinned to the commit
