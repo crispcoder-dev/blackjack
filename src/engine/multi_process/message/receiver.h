@@ -5,6 +5,7 @@
 #include "ipc/unix_socket/client.h"
 #include "ipc/unix_socket/server.h"
 #include <cassert>
+#include <cstdlib>
 #include <memory>
 #include <string>
 
@@ -41,6 +42,7 @@ public:
     }
 
     assert(false && "Must not pull messages from empty message receiver!");
+    std::abort(); // assert is compiled out under NDEBUG
   }
 
   /**

@@ -4,6 +4,7 @@
 #include "ipc/connection.h"
 #include <algorithm>
 #include <cassert>
+#include <cstdlib>
 #include <map>
 #include <memory>
 #include <poll.h>
@@ -125,6 +126,7 @@ public:
       return connections_[name];
     }
     assert(false && "Must not get connection that is not registered!");
+    std::abort(); // assert is compiled out under NDEBUG
   }
 
 private:
