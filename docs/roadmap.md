@@ -55,3 +55,6 @@ The deck shuffle reads its random bytes from the Linux kernel with `getrandom(2)
 
 ### SFML fetched by CMake, shell build scripts removed
 SFML 3.1.0 is no longer bundled in the repo. With `-DBJ_BUILD_GUI=ON`, CMake `FetchContent` (in `CMakeLists.txt`) downloads it at commit `8835b6b955c96fa1ad1278a8dae6f05c4143effc` (the 3.1.0 tag), builds the graphics, window and system modules as static libraries and links them into `bj_gui`. The `SFML-3.1.0/` folder and the whole `scripts/` folder are removed, so CMake is the only way to build. The `unit_tests` ctest entry now runs from the project root.
+
+### Abort after unreachable asserts in the IPC layer
+`ConnectionRegistry::getConnections` (`src/ipc/connection_registry.h`) and `MultiProcessMessageReceiver::getMessage` (`src/engine/multi_process/message/receiver.h`) ended in `assert(false)` with no return. A `Release` build strips the assert, so both fell off the end of a non-void function. The asserts stay, and `std::abort()` now follows each, so every build type stops there. No test was added: the path is unreachable in normal use and the change is small.
