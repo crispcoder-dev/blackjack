@@ -1,3 +1,4 @@
+#include "integration_tests/tests/multi_game_no_random_failure.h"
 #include "integration_tests/tests/multi_malformed_config.h"
 #include "integration_tests/tests/multi_missing_config.h"
 #include "integration_tests/tests/multi_valid_config.h"
@@ -14,6 +15,7 @@ int main() {
     std::make_shared<MultiMissingConfigExitsBeforeSpawnTest>(),
     std::make_shared<MultiMalformedConfigExitsBeforeSpawnTest>(),
     std::make_shared<MultiValidConfigStartsChildrenTest>(),
+    std::make_shared<MultiValidConfigGameLogHasNoRandomFailureTest>(),
   };
 
   bool any_failed = false;

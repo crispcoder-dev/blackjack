@@ -1,10 +1,13 @@
 #pragma once
 
+#include "bjlogger.h"
 #include <algorithm>
 #include <cerrno>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <stdexcept>
+#include <string>
 #include <sys/random.h>
 #include <sys/types.h>
 #include <vector>
@@ -12,15 +15,20 @@
 // Random numbers from the Linux kernel's CSPRNG, read with getrandom(2).
 class SecureRandom {
 public:
-  static void randomBytes(void *out, size_t len) {
+  // Signature of getrandom(2). Tests pass a fake; the default is the kernel call.
+  typedef ssize_t (*RandomSource)(void *buf, size_t len, unsigned int flags);
+
+  static void randomBytes(void *out, size_t len, RandomSource source = ::getrandom) {
     unsigned char *p = static_cast<unsigned char *>(out);
     while (len > 0) {
       // Flags 0: block until the kernel pool is initialised, then read from it.
-      ssize_t n = getrandom(p, len, 0);
+      ssize_t n = source(p, len, 0);
       if (n < 0) {
-        if (errno == EINTR) {
+        int err = errno;
+        if (err == EINTR) {
           continue;
         }
+        logger.LOG(bjlogger::ERROR, std::string("SecureRandom: getrandom failed: ") + std::strerror(err));
         throw std::runtime_error("getrandom failed");
       }
       p += n;

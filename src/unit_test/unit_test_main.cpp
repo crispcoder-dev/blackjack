@@ -35,6 +35,15 @@
 #include "unit_test/game/tests/distribution_shuffle.h"
 #include "unit_test/game/tests/lossless_shuffle.h"
 
+// Secure random tests
+#include "unit_test/game/tests/secure_random_bytes_fills_buffer.h"
+#include "unit_test/game/tests/secure_random_bytes_calls_differ.h"
+#include "unit_test/game/tests/secure_random_uniform_index_bounds.h"
+#include "unit_test/game/tests/secure_random_retries_on_eintr.h"
+#include "unit_test/game/tests/secure_random_throws_on_failure.h"
+#include "unit_test/game/tests/secure_random_handles_short_reads.h"
+#include "unit_test/game/tests/secure_random_logs_failure.h"
+
 // Scripted CLI tests
 #include "unit_test/cli/tests/cash_in.h"
 #include "unit_test/cli/tests/cash_in_rejected.h"
@@ -126,6 +135,15 @@ int main(int argc, char **argv) {
     std::make_shared<DistributionShuffleTest>(),
     std::make_shared<ChiSquaredPosition0Test>(),
     std::make_shared<LosslessShuffleTest>(),
+
+    // Secure random tests
+    std::make_shared<SecureRandomBytesFillsBufferTest>(),
+    std::make_shared<SecureRandomBytesCallsDifferTest>(),
+    std::make_shared<SecureRandomUniformIndexBoundsTest>(),
+    std::make_shared<SecureRandomRetriesOnEintrTest>(),
+    std::make_shared<SecureRandomThrowsOnFailureTest>(),
+    std::make_shared<SecureRandomHandlesShortReadsTest>(),
+    std::make_shared<SecureRandomLogsFailureTest>(),
 
     // Scripted CLI tests
     std::make_shared<CLICashInTest>(),
