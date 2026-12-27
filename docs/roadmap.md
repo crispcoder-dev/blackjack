@@ -26,6 +26,40 @@ Move the player balance out of each `Player` process and into a subsystem that c
 ### Independently restartable subsystems
 Each subsystem (game, player, CLI) should be able to be shut down and restarted on its own, without taking the others down.
 
+Proposed change, in three steps. It fixes known issues 22 (a lost peer is not noticed) and 49 (messages sent while a link is down are dropped), and is the first piece of the continuous game described under "Let players join and leave seats live". Not started.
+
+The gap today: when a peer closes, `Connection` marks itself closed, but `UNIXSocketClient` never looks at that mark, so `isConnected()` stays true and the reconnect loop never runs again. On the server side `ConnectionRegistry` removes the closed connection, but nobody is told, so Game never learns that Player has gone. A write to a closed socket raises `SIGPIPE`, which kills the process.
+
+**Step 1: notice a lost link (transport only).**
+- `src/ipc/connection.h`: mark the connection closed on a read error or a failed write, not only on a clean close. Send with `MSG_NOSIGNAL` so a write to a closed socket returns an error instead of killing the process. Close the socket in the destructor, so one place owns it.
+- `src/ipc/unix_socket/client.h`: in `pump()`, drop a connection that is marked closed. `isConnected()` then becomes false and the existing 200 ms retry takes over.
+- `src/ipc/connection_registry.h`: keep removing closed connections, and delete the leftover second loop that closes sockets a second time.
+- Result: a restarted peer is picked up again. A CLI reconnects to a restarted Player and shows its menu.
+
+**Step 2: tell the subsystem, and react (issue 22).** Deliver two new engine messages into the subsystem's own queue, `engine.peer_connected` and `engine.peer_disconnected`, each carrying the peer's name. Handlers and states react to them like any other message, and the component test harness can drive them without sockets. Proposed reactions:
+
+| Who | Lost peer | Reaction |
+|---|---|---|
+| Game | Player | Forfeit the hand in play, reset the table, go back to waiting for a player. Game keeps running. |
+| Player | Game | Drop the round in progress, tell the CLI the game is unavailable, keep retrying. |
+| Player | CLI | Abandon the round and wait for a CLI to connect again. |
+| CLI | Player | Print "Lost connection, reconnecting…", accept only quit, show the menu again on reconnect. |
+
+Keep-alives are not needed for this step: on a Unix socket the kernel reports a closed peer even after a crash. They are needed only for a peer that hangs without exiting. Under `bj_multi` nothing changes for the user, since the launcher still ends all three when one exits.
+
+**Step 3: stop dropping messages (issue 49).** Gate input on link state instead of queueing messages:
+- Player tells the CLI when its link to Game is up or down, using the step 2 messages.
+- While the link is down, the CLI shows "Waiting for game…" and accepts only quit.
+- A quit while the link is down ends Player and CLI locally. Game sees the connection close and resets, which step 2 handles.
+- A send queue is avoided because it replays stale commands: a wager typed during an outage would be placed when the link returns. The "not connected, dropping" error stays as a logged last resort.
+
+Open decisions:
+1. When Player loses Game mid-round, is the wager lost or returned? Proposed: returned, since the hand was never settled.
+2. A Player with no CLI: wait for a new CLI, or exit? Proposed: wait.
+3. Step 3: gate or queue? Proposed: gate.
+
+Tests: component tests for the step 2 and 3 reactions, and integration tests that kill one process and check the others.
+
 ### Config-driven game parameters and outcome logging
 Move hardcoded values (minimum/maximum bet in `src/game/handlers/wager.h`, starting balance in `src/player/player.h`, starting wager in `src/player/wager_control.h`; listed in `config.md`) into config, and add a way to record win/loss outcomes per round.
 
