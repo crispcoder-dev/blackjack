@@ -4,33 +4,33 @@
 #include "test/game_test.h"
 
 // Deck tests
-#include "test/unit/game/tests/chi_squared_shuffle.h"
-#include "test/unit/game/tests/distribution_shuffle.h"
-#include "test/unit/game/tests/lossless_shuffle.h"
+#include "test/unit/game/chi_squared_shuffle.h"
+#include "test/unit/game/distribution_shuffle.h"
+#include "test/unit/game/lossless_shuffle.h"
 
 // Secure random tests
-#include "test/unit/game/tests/secure_random_bytes_fills_buffer.h"
-#include "test/unit/game/tests/secure_random_bytes_calls_differ.h"
-#include "test/unit/game/tests/secure_random_uniform_index_bounds.h"
-#include "test/unit/game/tests/secure_random_retries_on_eintr.h"
-#include "test/unit/game/tests/secure_random_throws_on_failure.h"
-#include "test/unit/game/tests/secure_random_handles_short_reads.h"
-#include "test/unit/game/tests/secure_random_logs_failure.h"
+#include "test/unit/game/secure_random_bytes_fills_buffer.h"
+#include "test/unit/game/secure_random_bytes_calls_differ.h"
+#include "test/unit/game/secure_random_uniform_index_bounds.h"
+#include "test/unit/game/secure_random_retries_on_eintr.h"
+#include "test/unit/game/secure_random_throws_on_failure.h"
+#include "test/unit/game/secure_random_handles_short_reads.h"
+#include "test/unit/game/secure_random_logs_failure.h"
 
 // Logging tests
-#include "test/unit/logging/tests/log_level_error.h"
-#include "test/unit/logging/tests/log_level_warn.h"
-#include "test/unit/logging/tests/log_level_info.h"
-#include "test/unit/logging/tests/log_level_debug.h"
-#include "test/unit/logging/tests/parse_log_level.h"
-#include "test/unit/logging/tests/log_default_mask.h"
-#include "test/unit/logging/tests/log_without_file_stderr.h"
+#include "test/unit/logging/log_level_error.h"
+#include "test/unit/logging/log_level_warn.h"
+#include "test/unit/logging/log_level_info.h"
+#include "test/unit/logging/log_level_debug.h"
+#include "test/unit/logging/parse_log_level.h"
+#include "test/unit/logging/log_default_mask.h"
+#include "test/unit/logging/log_without_file_stderr.h"
 
 // Launcher config tests
-#include "test/unit/config/tests/malformed_json.h"
-#include "test/unit/config/tests/missing_key.h"
-#include "test/unit/config/tests/missing_section.h"
-#include "test/unit/config/tests/non_string_value.h"
+#include "test/unit/config/malformed_json.h"
+#include "test/unit/config/missing_key.h"
+#include "test/unit/config/missing_section.h"
+#include "test/unit/config/non_string_value.h"
 
 #include "bjlogger.h"
 bjlogger::Logger logger("logs/unit_test.log", bjlogger::INFO);

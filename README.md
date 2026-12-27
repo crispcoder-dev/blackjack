@@ -21,7 +21,7 @@ The code is split into a generic **engine** and blackjack-specific **subsystems*
 -   **Shuffling:** a Fisher-Yates shuffle driven by a cryptographically secure RNG (the Linux kernel's, read with `getrandom`).
 -   **Logging:** one log file per process, filtered by level (`ERROR`, `WARN`, `INFO`, `DEBUG`, each including the ones before it) and flushed on every write. If the log file can't be opened, only errors are logged, to stderr.
 
-Each subsystem has its own test harness, and there are unit tests for the CLI and the other components.
+Each subsystem has its own test harness. Tests come in three tiers under `src/test/`: unit tests of single pieces, component tests that drive one whole subsystem through its messages, and integration tests that start the real processes.
 
 ## Getting the code
 
@@ -122,10 +122,16 @@ Requires a display and a CMake build with `-DBJ_BUILD_GUI=ON`. It loads its font
 
 ## Tests
 
-Unit tests:
+Unit tests (single pieces such as the shuffle, logger and config loader):
 
 ```bash
 ./build/bj_unit_tests
+```
+
+Component tests drive the Game, Player and CLI subsystems one at a time through their messages, in one process with no sockets:
+
+```bash
+./build/bj_component_tests
 ```
 
 Integration tests start the real `bj_multi`, `bj_game`, `bj_player` and `bj_cli` processes, so they must run from the project root:
@@ -134,7 +140,7 @@ Integration tests start the real `bj_multi`, `bj_game`, `bj_player` and `bj_cli`
 ./build/bj_integration_tests
 ```
 
-`ctest` runs both:
+`ctest` runs all three (`unit_tests`, `component_tests`, `integration_tests`):
 
 ```bash
 ctest --test-dir build --output-on-failure

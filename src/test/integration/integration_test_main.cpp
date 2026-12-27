@@ -1,7 +1,7 @@
-#include "test/integration/tests/multi_game_no_random_failure.h"
-#include "test/integration/tests/multi_malformed_config.h"
-#include "test/integration/tests/multi_missing_config.h"
-#include "test/integration/tests/multi_valid_config.h"
+#include "test/integration/multi_game_no_random_failure.h"
+#include "test/integration/multi_malformed_config.h"
+#include "test/integration/multi_missing_config.h"
+#include "test/integration/multi_valid_config.h"
 #include <csignal>
 #include <iostream>
 #include <memory>

@@ -13,6 +13,6 @@ What the game can do today.
 - The three programs of the multi-process mode can be started by hand in any order. A program started before the one it connects to waits and connects when that one appears, instead of stopping with an error. A command typed before the link is up can still be lost.
 - Deck reshuffles automatically (using a cryptographically secure shuffle) once the shoe runs low.
 - The log detail setting does what its name says: the most detailed setting records everything, and each setting includes the ones below it. If a log file can't be opened, the game still runs and only errors are reported.
-- Unit tests for the game rules, the player's bank/wager logic, and the CLI.
+- Automated tests at three levels: small checks of single pieces (shuffle, logging, settings), tests that play through the game, player and command-line parts one at a time, and tests that start the real programs together.
 
 Work in progress and planned features are in `roadmap.md`.

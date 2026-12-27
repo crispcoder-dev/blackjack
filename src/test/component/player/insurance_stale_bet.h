@@ -6,7 +6,7 @@
 #include "game/message/messages/to_player/lose.h"
 #include "game/message/messages/to_player/round_completed.h"
 #include "interface/phase_kinds.h"
-#include "test/component/player/tests/insurance_setup.h"
+#include "test/component/player/insurance_setup.h"
 #include <memory>
 #include <string>
 

@@ -5,7 +5,7 @@
 #include "game/message/messages/to_player/lose.h"
 #include "interface/gp_msg.h"
 #include "interface/pi_msg.h"
-#include "test/component/player/tests/insurance_setup.h"
+#include "test/component/player/insurance_setup.h"
 #include <memory>
 #include <string>
 
