@@ -134,7 +134,7 @@ Component tests drive the Game, Player and CLI subsystems one at a time through 
 ./build/bj_component_tests
 ```
 
-Integration tests start the real `bj_multi`, `bj_game`, `bj_player` and `bj_cli` processes, so they must run from the project root:
+Integration tests start the real `bj_multi`, `bj_game`, `bj_player` and `bj_cli` processes, so they must run from the project root. The 8 tests take about 2 seconds. They cover config errors, a valid start and quit, a process started before its peer, the processes started in the wrong order, a quit right after launching `bj_multi`, and `bj_multi` exiting 1 when `bj_game` cannot open its socket:
 
 ```bash
 ./build/bj_integration_tests

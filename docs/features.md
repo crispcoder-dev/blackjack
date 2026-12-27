@@ -11,6 +11,7 @@ What the game can do today.
 - Command-line interface: play a full round from the terminal, see every hand at the table including the dealer's.
 - Two ways to run the game: as a single process, or as three separate processes (game, player, CLI) talking over Unix sockets, to exercise the client/server split.
 - The three programs of the multi-process mode can be started by hand in any order. A program started before the one it connects to waits and connects when that one appears, instead of stopping with an error. A command typed before the link is up can still be lost.
+- When the multi-process game ends, the launcher always returns to the terminal. Quitting ends all three programs. If one has not stopped 2 seconds after the others, the launcher stops it, says which one, and reports a failure.
 - Deck reshuffles automatically (using a cryptographically secure shuffle) once the shoe runs low.
 - The log detail setting does what its name says: the most detailed setting records everything, and each setting includes the ones below it. If a log file can't be opened, the game still runs and only errors are reported.
 - Automated tests at three levels: small checks of single pieces (shuffle, logging, settings), tests that play through the game, player and command-line parts one at a time, and tests that start the real programs together.

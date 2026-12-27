@@ -65,3 +65,5 @@ These values are hardcoded. Moving them into config is on the roadmap.
 | Starting wager | 25 | `src/player/wager_control.h` |
 | Reconnect retry interval | 200 ms | `src/engine/multi_process/message/sender.h` |
 | `bj_multi` wait for a child's socket | 5 seconds, checked every 10 ms | `src/mains/multi_process.cpp` |
+| `bj_multi` wait for the other children to exit after the first one does | 2 seconds, checked every 10 ms | `src/mains/multi_process.cpp` |
+| `bj_multi` wait after SIGTERM before SIGKILL | 500 ms | `src/mains/multi_process.cpp` |
