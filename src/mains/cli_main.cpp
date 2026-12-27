@@ -24,7 +24,7 @@ int main(int argc, char **argv) {
 
   // Logger
   logger.open(log_path, log_level);
-  logger.LOG("Starting CLI Process...");
+  logger.LOG(bjlogger::INFO, "Starting CLI Process...");
 
   // CLI subsystem
   std::shared_ptr<MessageFactory> factory = std::make_shared<CLIMessageFactory>();
@@ -43,6 +43,6 @@ int main(int argc, char **argv) {
     std::this_thread::sleep_for(std::chrono::milliseconds(16));
   }
 
-  logger.LOG("Exiting CLI Process...");
+  logger.LOG(bjlogger::INFO, "Exiting CLI Process...");
   return 0;
 }

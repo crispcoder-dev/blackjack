@@ -6,11 +6,13 @@
 #include <string>
 
 namespace bjlogger {
+// Each level includes the ones before it: a mask of INFO logs ERROR, WARN and
+// INFO, and a mask of DEBUG logs everything.
 enum LL : uint8_t {
   ERROR = 1,
   WARN = 2,
-  DEBUG = 3,
-  INFO = 4
+  INFO = 3,
+  DEBUG = 4
 };
 
 class Logger {
@@ -28,89 +30,57 @@ public:
     logFile.close();
   }
 
-  void setMask(LL mask) {
-    mask_ = mask;
-  }
-
   /**
-   * Prints message to log file.
-   * */
-  void LOG(const std::string &msg) {
-    logFile << msg << "\n";
-  }
-
-  /**
-   * Logs a message with a level used for filtering.
-   * If the logger level is lower than the level of the message,
-   * the message will NOT be logged.
+   * Logs a message if its level is within the mask. Each line is prefixed
+   * with its level and flushed.
+   *
+   * Lines go to the log file. If no file is open, because open() has not been
+   * called yet or it failed, only ERROR lines are written, to stderr. Nothing
+   * is ever written to stdout, which the console interface uses.
    * */
   void LOG(LL level, const std::string &msg) {
-    if (mask_ >= level) {
-      switch (level) {
-        case LL::INFO:
-          logFile << "INFO: " << msg << std::endl;
-          break;
-        case LL::DEBUG:
-          logFile << "DEBUG: " << msg << std::endl;
-          break;
-        case LL::WARN:
-          logFile << "WARN: " << msg << std::endl;
-          break;
-        case LL::ERROR:
-          logFile << "ERROR: " << msg << std::endl;
-          break;
-        default: { /* do nothing.*/
-        }
-      }
+    if (level > mask_) {
+      return;
     }
-  }
 
-  /**
-   * Simply prints message to log file.
-   * */
-  std::ofstream &operator<<(const std::string &msg) {
-    logFile << msg;
-    return logFile;
-  }
-
-  /**
-   * Change Logger message level using stream insertion.
-   * Also prints the log level message to log file.
-   *
-   * Usage: logger << log_level << message << std::endl;
-   * */
-  std::ofstream &operator<<(LL level) {
-    switch (level) {
-      case LL::INFO:
-        logFile << "INFO: ";
-        break;
-      case LL::DEBUG:
-        logFile << "DEBUG: ";
-        break;
-      case LL::WARN:
-        logFile << "WARN: ";
-        break;
-      case LL::ERROR:
-        logFile << "ERROR: ";
-        break;
-      default: {
-        /* do nothing.*/
-      }
+    const char *name = levelName(level);
+    if (name == nullptr) {
+      return;
     }
-    return logFile;
+
+    if (logFile.is_open()) {
+      logFile << name << ": " << msg << std::endl;
+    } else if (level == LL::ERROR) {
+      std::cerr << name << ": " << msg << std::endl;
+    }
   }
 
   void open(const std::string &filename, LL mask) {
     mask_ = mask;
     logFile.open(filename.c_str(), std::ios::app);
     if (!logFile.is_open()) {
-      std::cout << "Failed to open log file." << std::endl;
+      std::cerr << "Failed to open log file " << filename << "; only errors will be logged, to stderr." << std::endl;
     }
   }
 
 private:
+  static const char *levelName(LL level) {
+    switch (level) {
+      case LL::ERROR:
+        return "ERROR";
+      case LL::WARN:
+        return "WARN";
+      case LL::INFO:
+        return "INFO";
+      case LL::DEBUG:
+        return "DEBUG";
+    }
+    return nullptr;
+  }
+
   std::ofstream logFile;
-  LL mask_;
+  // Until open() sets it, only errors are logged.
+  LL mask_ = LL::ERROR;
 };
 
 } // namespace bjlogger

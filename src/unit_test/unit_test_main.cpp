@@ -64,6 +64,15 @@
 #include "unit_test/cli/tests/quit.h"
 #include "unit_test/cli/tests/set_interface_phase.h"
 
+// Logging tests
+#include "unit_test/logging/tests/log_level_error.h"
+#include "unit_test/logging/tests/log_level_warn.h"
+#include "unit_test/logging/tests/log_level_info.h"
+#include "unit_test/logging/tests/log_level_debug.h"
+#include "unit_test/logging/tests/parse_log_level.h"
+#include "unit_test/logging/tests/log_default_mask.h"
+#include "unit_test/logging/tests/log_without_file_stderr.h"
+
 // Launcher config tests
 #include "unit_test/config/tests/malformed_json.h"
 #include "unit_test/config/tests/missing_key.h"
@@ -199,6 +208,15 @@ int main(int argc, char **argv) {
     std::make_shared<PlayerInsuranceWinOddWagerBalanceTest>(),
     std::make_shared<PlayerInsuranceLoseOddWagerBalanceTest>(),
     std::make_shared<PlayerInsuranceWinEvenWagerBalanceTest>(),
+
+    // Logging tests
+    std::make_shared<LogLevelErrorWritesOnlyErrorTest>(),
+    std::make_shared<LogLevelWarnWritesErrorAndWarnTest>(),
+    std::make_shared<LogLevelInfoWritesErrorWarnInfoTest>(),
+    std::make_shared<LogLevelDebugWritesAllTest>(),
+    std::make_shared<ParseLogLevelTest>(),
+    std::make_shared<LogDefaultMaskIsErrorTest>(),
+    std::make_shared<LogWithoutFileWritesErrorsToStderrOnlyTest>(),
 
     // Launcher config tests
     std::make_shared<LauncherConfigMalformedJsonTest>(),

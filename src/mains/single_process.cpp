@@ -15,7 +15,7 @@
 bjlogger::Logger logger("logs/bj_single_process.log", bjlogger::LL::ERROR);
 
 int main(int argc, char **argv) {
-  logger.LOG("Starting Blackjack Service...");
+  logger.LOG(bjlogger::INFO, "Starting Blackjack Service...");
 
   // Make single process message sender. Routes messages between subsystems.
   std::shared_ptr<MessageSender> sender = std::make_shared<SingleProcessMessageSender>();
@@ -53,6 +53,6 @@ int main(int argc, char **argv) {
     std::this_thread::sleep_for(std::chrono::milliseconds(16));
   }
 
-  logger.LOG("Exiting Blackjack service ...");
+  logger.LOG(bjlogger::INFO, "Exiting Blackjack service ...");
   return 0;
 }
