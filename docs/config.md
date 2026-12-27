@@ -51,7 +51,7 @@ The older INI-style file with the same settings. It is kept in the repo, but not
 
 | CMake option | Default | Meaning |
 |---|---|---|
-| `BJ_BUILD_GUI` | `OFF` | Also build the SFML GUI (`bj_gui`). Needs the system graphics libraries listed in `README.md`. |
+| `BJ_BUILD_GUI` | `OFF` | Also build the SFML GUI (`bj_gui`). Downloads and compiles SFML 3.1.0 on the first configure, so it needs a network connection, and the system graphics libraries listed in `README.md`. |
 
 ## Not configurable yet
 

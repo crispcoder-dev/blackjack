@@ -4,7 +4,7 @@ project(Blackjack LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-option(BJ_BUILD_GUI "Build the SFML GUI (needs the bundled SFML 3.1 and system graphics libraries)" OFF)
+option(BJ_BUILD_GUI "Build the SFML GUI (downloads and compiles SFML 3.1.0; needs the system graphics libraries)" OFF)
 
 # Required for clangd/coc
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -31,15 +31,25 @@ add_dependencies(bj_integration_tests bj_multi bj_game bj_player bj_cli)
 target_compile_definitions(bj_integration_tests PRIVATE BJ_MULTI_PATH="$<TARGET_FILE:bj_multi>")
 
 if(BJ_BUILD_GUI)
-  set(SFML_DIR "${CMAKE_SOURCE_DIR}/SFML-3.1.0/lib/cmake/SFML" CACHE PATH "Path to SFMLConfig.cmake")
-  find_package(SFML 3.1 COMPONENTS Graphics Window System REQUIRED)
+  # SFML is downloaded and compiled at configure time, pinned to the commit
+  # behind the 3.1.0 tag, and linked statically into bj_gui.
+  include(FetchContent)
+  # Normal variables, not cache entries, so they do not outlive this configure.
+  # SFML's option() calls respect them.
+  set(BUILD_SHARED_LIBS OFF)
+  set(SFML_BUILD_AUDIO OFF)
+  set(SFML_BUILD_NETWORK OFF)
+  FetchContent_Declare(SFML
+    GIT_REPOSITORY https://github.com/SFML/SFML.git
+    GIT_TAG 8835b6b955c96fa1ad1278a8dae6f05c4143effc # 3.1.0
+  )
+  FetchContent_MakeAvailable(SFML)
 
   add_executable(bj_gui ${CMAKE_SOURCE_DIR}/src/mains/gui_main.cpp)
   set_target_properties(bj_gui PROPERTIES
     CXX_STANDARD 17
     CXX_STANDARD_REQUIRED ON
   )
-  target_include_directories(bj_gui PRIVATE "${CMAKE_SOURCE_DIR}/SFML-3.1.0/include")
   target_link_libraries(bj_gui PRIVATE SFML::Graphics SFML::Window SFML::System)
 
   list(APPEND BJ_ALL_TARGETS bj_gui)
@@ -70,7 +80,7 @@ endforeach()
 
 
 enable_testing()
-add_test(NAME unit_tests COMMAND bj_unit_tests)
+add_test(NAME unit_tests COMMAND bj_unit_tests WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME integration_tests COMMAND bj_integration_tests WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 set_tests_properties(integration_tests PROPERTIES TIMEOUT 60)
 

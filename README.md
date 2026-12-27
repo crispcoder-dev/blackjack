@@ -36,7 +36,7 @@ Every command below is run from this `blackjack/` folder.
 
 Built and tested on Linux. The processes use Unix domain sockets and `fork`/`execv`, so Windows is not supported.
 
-The repo carries its own copies of nlohmann/json, SFML 3.1.0 (Linux x86_64) and the Lato font. What it expects from the system is the build tools and, for the GUI only, the graphics libraries that the bundled SFML links against.
+The repo carries its own copies of nlohmann/json and the Lato font. What it expects from the system is the build tools and, for the GUI only, a network connection to download SFML and the graphics libraries that SFML links against.
 
 ### Core game and tests
 
@@ -54,11 +54,11 @@ Arch:
 sudo pacman -S --needed base-devel cmake ninja git
 ```
 
-CMake and Ninja are not needed if you build with the shell scripts, which call `g++` directly.
-
 ### GUI (optional)
 
-The bundled SFML libraries are shared objects that load X11, Xrandr, Xcursor, Xi, udev, FreeType, HarfBuzz and OpenGL from the system. The CMake build also needs the headers for them.
+SFML 3.1.0 is not in the repo. When the GUI is enabled, CMake downloads its source from GitHub at a pinned commit, compiles it and links it statically into `bj_gui`. This needs `git` and a network connection the first time you configure; the download is kept in `build/_deps/`, so later builds work offline until `build/` is deleted.
+
+SFML uses X11, Xrandr, Xcursor, Xi, udev, FreeType, HarfBuzz and OpenGL from the system, and compiling it needs their headers.
 
 Ubuntu/Debian:
 
@@ -78,9 +78,7 @@ The game and engine are C++11. The GUI requires C++17 (an SFML 3 requirement) an
 
 ## Building
 
-CMake and the shell scripts produce the same binaries in `build/`, with the same names.
-
-### With CMake
+The project is built with CMake. The binaries go in `build/`. Configuring also creates `logs/` and `tmp/`, which the binaries need at run time.
 
 ```bash
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
@@ -93,20 +91,6 @@ To also build the GUI:
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBJ_BUILD_GUI=ON
 cmake --build build
 ```
-
-### With the shell scripts (GCC)
-
-Run these from the project root. `env.sh` sets the paths the other scripts use, so source it first in each new shell. Always source it from the project root: it takes the current directory as the project root, so sourcing it anywhere else points every script at the wrong folder.
-
-```bash
-source ./scripts/env.sh
-./scripts/single_process.sh   # builds bj_single
-./scripts/multi_process.sh    # builds bj_multi, bj_game, bj_player and bj_cli
-./scripts/gui.sh              # builds bj_gui
-./scripts/unit_test.sh        # builds bj_unit_tests
-```
-
-Each script exits non-zero if a compile fails and writes the compiler output to `logs/`. `single_process.sh` and `multi_process.sh` also create `tmp/`, which `bj_multi` needs for its sockets.
 
 ## Running
 
@@ -134,7 +118,7 @@ The socket file `tmp/bj-game` can be left behind after quitting. It is removed o
 ./build/bj_gui
 ```
 
-Requires a display. `bj_gui` is only built by CMake with `-DBJ_BUILD_GUI=ON` or by `./scripts/gui.sh`. It loads its font from `Lato/`, so it must also be run from the project root.
+Requires a display and a CMake build with `-DBJ_BUILD_GUI=ON`. It loads its font from `Lato/`, so it must also be run from the project root.
 
 ## Tests
 
@@ -144,13 +128,13 @@ Unit tests:
 ./build/bj_unit_tests
 ```
 
-Integration tests start the real `bj_multi`, `bj_game`, `bj_player` and `bj_cli` processes, so they only build with CMake and must run from the project root:
+Integration tests start the real `bj_multi`, `bj_game`, `bj_player` and `bj_cli` processes, so they must run from the project root:
 
 ```bash
 ./build/bj_integration_tests
 ```
 
-`ctest` runs both, and only works after a CMake build:
+`ctest` runs both:
 
 ```bash
 ctest --test-dir build --output-on-failure
@@ -167,18 +151,17 @@ tail -f <logfile name>
 
 ## Cleaning
 
-After building with CMake:
-
 ```bash
 rm -rf ./build
 ```
 
-After building with the scripts. This also deletes `logs/` and `tmp/`:
+To also delete the logs and socket files:
 
 ```bash
-source ./scripts/env.sh
-./scripts/clean.sh
+rm -rf ./logs ./tmp
 ```
+
+Run the CMake configure step again afterwards to recreate `logs/` and `tmp/`.
 
 ## Project layout
 
@@ -187,10 +170,8 @@ source ./scripts/env.sh
 | `src/`      | Engine and subsystem source                             |
 | `includes/` | Headers                                                 |
 | `design/`   | Design documents                                        |
-| `scripts/`  | Build and helper scripts                                |
 | `docs/`     | Architecture, features, roadmap, config, dependencies, known issues |
 | `Lato/`     | Fonts used by the GUI                                   |
-| SFML-3.1.0/ | Bundled SFML 3.1.0 headers and libraries (Linux x86_64) |
 
 ## Goals
 
