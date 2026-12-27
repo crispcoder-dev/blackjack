@@ -39,6 +39,9 @@ pid_t SpawnProcess(const std::string &path, std::vector<std::string> args) {
 
 const int kSocketWaitTimeoutMs = 5000;
 const int kSocketPollIntervalMs = 10;
+const int kExitGraceMs = 2000;
+const int kExitPollIntervalMs = 10;
+const int kStopGraceMs = 500;
 
 // Waits for the process pid to bind its listening socket, which shows as a
 // socket file at socket_path. The next process connects to that socket, and a
@@ -70,10 +73,34 @@ bool WaitUntilListening(const std::string &name, pid_t pid, const std::string &s
   return true;
 }
 
-// Asks a child that was already started to stop, and waits for it.
+// Waits up to timeout_ms for every listed child to exit by itself. Children
+// that exit are removed from the list.
+void WaitForExit(std::vector<pid_t> &pids, int timeout_ms) {
+  for (int waited = 0; !pids.empty() && waited <= timeout_ms; waited += kExitPollIntervalMs) {
+    for (auto it = pids.begin(); it != pids.end();) {
+      if (waitpid(*it, nullptr, WNOHANG) == *it) {
+        it = pids.erase(it);
+      } else {
+        ++it;
+      }
+    }
+    if (!pids.empty()) {
+      usleep(kExitPollIntervalMs * 1000);
+    }
+  }
+}
+
+// Asks a child that was already started to stop, and waits for it. A child
+// that has not exited shortly after SIGTERM is killed.
 void StopProcess(pid_t pid) {
-  if (pid > 0) {
-    kill(pid, SIGTERM);
+  if (pid <= 0) {
+    return;
+  }
+  kill(pid, SIGTERM);
+  std::vector<pid_t> pending{pid};
+  WaitForExit(pending, kStopGraceMs);
+  if (!pending.empty()) {
+    kill(pid, SIGKILL);
     waitpid(pid, nullptr, 0);
   }
 }
@@ -134,13 +161,45 @@ int main(int argc, char **argv) {
 
   if (game_pid < 0 || player_pid < 0 || cli_pid < 0) {
     std::cerr << "One or more child processes failed to spawn." << std::endl;
+    StopProcess(game_pid);
+    StopProcess(player_pid);
+    StopProcess(cli_pid);
     return 1;
   }
 
-  int status;
-  waitpid(game_pid, &status, 0);
-  waitpid(player_pid, &status, 0);
-  waitpid(cli_pid, &status, 0);
+  // The three processes make up one game, so the run ends when any of them
+  // does. A quit normally reaches all three; the rest get a moment to exit by
+  // themselves and are then stopped, so bj_multi never waits on a child that
+  // did not hear the quit.
+  std::vector<pid_t> running{game_pid, player_pid, cli_pid};
+  int status = 0;
+  pid_t first = -1;
+  do {
+    first = waitpid(-1, &status, 0);
+  } while (first < 0 && errno == EINTR);
+  if (first < 0) {
+    std::cerr << "waitpid() failed: " << std::strerror(errno) << std::endl;
+    for (pid_t pid : running) {
+      StopProcess(pid);
+    }
+    return 1;
+  }
+  for (auto it = running.begin(); it != running.end(); ++it) {
+    if (*it == first) {
+      running.erase(it);
+      break;
+    }
+  }
 
-  return 0;
+  WaitForExit(running, kExitGraceMs);
+  const bool had_to_stop = !running.empty();
+  for (pid_t pid : running) {
+    const std::string name = pid == game_pid ? "bj_game" : pid == player_pid ? "bj_player" : "bj_cli";
+    std::cerr << name << " did not exit within " << kExitGraceMs / 1000
+              << " seconds of the game ending and was stopped." << std::endl;
+    StopProcess(pid);
+  }
+
+  const bool first_exit_clean = WIFEXITED(status) && WEXITSTATUS(status) == 0;
+  return (first_exit_clean && !had_to_stop) ? 0 : 1;
 }
