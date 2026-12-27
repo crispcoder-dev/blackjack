@@ -4,7 +4,7 @@
 
 `src/engine/` is blackjack-agnostic plumbing shared by every subsystem:
 
-- **Subsystem** (`engine/subsystem.h`): the per-process tick loop. Each tick: reconnect if disconnected, pump the transport, poll local input, drain the message queue (up to 100 messages) through the dispatcher, then run the current state's `onTick`.
+- **Subsystem** (`engine/subsystem.h`): the per-process tick loop. Each tick: if disconnected, try to reconnect (a failed connect is retried every 200 ms, and `onReconnected()` runs only on the tick that makes a connection), pump the transport, poll local input, drain the message queue (up to 100 messages) through the dispatcher, then run the current state's `onTick`.
 - **Dispatcher** (`engine/dispatcher.h`): a map of `MessageKind -> handlers`. Before dispatching, it checks the current state's `accept()` for that message kind; rejected messages are silently dropped. `engine_msg::SetInterfacePhase` bypasses this gate on purpose so the interface can always be told to change phase.
 - **StateMachine** (`engine/state_machine.h`): holds states by `StateKind`, transitions by calling `onEntry()` on the new state.
 - **MessageQueue** (`engine/message/queue.h`): plain FIFO, capped at 1000 messages; past the cap it logs and drops instead of growing.
@@ -30,6 +30,8 @@ Each runs as its own process (or, in single-process mode, its own object in one 
 - **Codec** (`ipc/message/codec.h`): payload is `[1-byte kind-name length][kind name][1-byte recipient length][recipient][body]`.
 - **Handshake** (`ipc/blackjack_handshake.h`): a newly accepted connection has 5 seconds to send its name; only `"Player"`, `"Game"`, `"Interface"` are accepted, anything else is closed. Entirely non-blocking — accepting and handshaking are both polled, so one slow or silent peer can't stall any other connection.
 - **ConnectionRegistry** (`ipc/connection_registry.h`): maps peer name to its connections, polled every tick with `poll()`.
+- **Start-up order**: `bj_multi` removes any stale game and player socket files, starts `bj_game`, waits for its socket file to appear (polling every 10 ms, up to 5 seconds), then does the same for `bj_player`, then starts `bj_cli`. If a child exits before opening its socket, `bj_multi` prints which one, stops any child already started and exits with code 1. If the file has not appeared after 5 seconds it prints a warning and starts the next process anyway. A process started by hand before its peer is listening does not crash: `UNIXSocketClient::connect` returns false and the sender retries every 200 ms.
+- **Messages while a link is down**: `UNIXSocketClient::sendMessage` logs an ERROR (`<name>: not connected, dropping <message>`) and drops the message. Nothing queues it for later (see `known-issues.md`).
 
 ## Single-process mode
 

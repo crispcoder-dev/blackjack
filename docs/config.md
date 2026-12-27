@@ -63,3 +63,5 @@ These values are hardcoded. Moving them into config is on the roadmap.
 | Maximum bet | 1000 | `src/game/handlers/wager.h` |
 | Starting balance | 1000 | `src/player/player.h` |
 | Starting wager | 25 | `src/player/wager_control.h` |
+| Reconnect retry interval | 200 ms | `src/engine/multi_process/message/sender.h` |
+| `bj_multi` wait for a child's socket | 5 seconds, checked every 10 ms | `src/mains/multi_process.cpp` |
