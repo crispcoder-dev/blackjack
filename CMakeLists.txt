@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 project(Blackjack LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 option(BJ_BUILD_GUI "Build the SFML GUI (downloads and compiles SFML 3.1.0; needs the system graphics libraries)" OFF)
@@ -46,10 +46,6 @@ if(BJ_BUILD_GUI)
   FetchContent_MakeAvailable(SFML)
 
   add_executable(bj_gui ${CMAKE_SOURCE_DIR}/src/mains/gui_main.cpp)
-  set_target_properties(bj_gui PROPERTIES
-    CXX_STANDARD 17
-    CXX_STANDARD_REQUIRED ON
-  )
   target_link_libraries(bj_gui PRIVATE SFML::Graphics SFML::Window SFML::System)
 
   list(APPEND BJ_ALL_TARGETS bj_gui)
