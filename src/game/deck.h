@@ -2,7 +2,7 @@
 
 #include "bjlogger.h"
 #include "game/card.h"
-#include "ssl_random.h"
+#include "secure_random.h"
 #include <algorithm>
 #include <cassert>
 #include <cstdint>
@@ -58,5 +58,5 @@ protected:
   uint32_t max_size_;
 
 private:
-  OpenSSLRandom rng_;
+  SecureRandom rng_;
 };

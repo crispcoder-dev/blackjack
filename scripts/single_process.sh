@@ -44,7 +44,6 @@ compile=(
     "-I$src/player/states"
     "-I$src/utils"
     -o "$TARGET_DIR/bj_single"
-    -lcrypto -lssl
 )
 
 # Check that compile command is what was expected.

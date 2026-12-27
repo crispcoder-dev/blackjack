@@ -6,8 +6,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 option(BJ_BUILD_GUI "Build the SFML GUI (needs the bundled SFML 3.1 and system graphics libraries)" OFF)
 
-find_package(OpenSSL REQUIRED)
-
 # Required for clangd/coc
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
@@ -70,9 +68,6 @@ foreach(tgt ${BJ_ALL_TARGETS})
   )
 endforeach()
 
-foreach(tgt ${BJ_CORE_TARGETS})
-  target_link_libraries(${tgt} PRIVATE OpenSSL::SSL OpenSSL::Crypto)
-endforeach()
 
 enable_testing()
 add_test(NAME unit_tests COMMAND bj_unit_tests)

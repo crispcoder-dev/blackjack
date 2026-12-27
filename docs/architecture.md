@@ -37,7 +37,7 @@ Each runs as its own process (or, in single-process mode, its own object in one 
 
 ## Shuffling
 
-`OpenSSLRandom` (`src/game/ssl_random.h`) wraps OpenSSL's `RAND_bytes` with rejection sampling to produce an unbiased `uniformIndex`, used to drive a standard Fisher-Yates shuffle (`Deck::shuffleFisherYatesCSPRNG`).
+`SecureRandom` (`src/game/secure_random.h`) reads bytes from the Linux kernel's CSPRNG with `getrandom` and applies rejection sampling to produce an unbiased `uniformIndex`, used to drive a standard Fisher-Yates shuffle (`Deck::shuffleFisherYatesCSPRNG`).
 
 ## Logging
 

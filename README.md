@@ -18,24 +18,60 @@ The code is split into a generic **engine** and blackjack-specific **subsystems*
 -   **Subsystems:** each owns one job (game logic, player, CLI, and so on) and defines its own message kinds. A small `kind` class based on string literals lets each subsystem declare its messages without a global enum.
 -   **State machines:** states accept or reject messages by kind.
 -   **IPC:** the game, player, and CLI run as separate processes and talk over Unix domain sockets.
--   **Shuffling:** a Fisher-Yates shuffle driven by a cryptographically secure RNG (OpenSSL).
+-   **Shuffling:** a Fisher-Yates shuffle driven by a cryptographically secure RNG (the Linux kernel's, read with `getrandom`).
 -   **Logging:** one log file per process, filtered by level and flushed on every write.
 
 Each subsystem has its own test harness, and there are unit tests for the CLI and the other components.
 
-## Requirements
-
-Core game and tests (Ubuntu/Debian):
+## Getting the code
 
 ```bash
-sudo apt install build-essential cmake ninja-build libssl-dev git
+git clone https://github.com/crispcoder-dev/blackjack.git
+cd blackjack
 ```
 
-GUI (optional). SFML 3.1.0 is bundled in `SFML-3.1.0/` for Linux x86_64, but it needs these system packages:
+Every command below is run from this `blackjack/` folder.
+
+## Requirements
+
+Built and tested on Linux. The processes use Unix domain sockets and `fork`/`execv`, so Windows is not supported.
+
+The repo carries its own copies of nlohmann/json, SFML 3.1.0 (Linux x86_64) and the Lato font. What it expects from the system is the build tools and, for the GUI only, the graphics libraries that the bundled SFML links against.
+
+### Core game and tests
+
+A C++11 compiler, CMake 3.20 or newer and Ninja. The core targets link against nothing but the C++ standard library; the shuffle reads its random bytes from the kernel with `getrandom`, which needs Linux 3.17 and glibc 2.25 or newer.
+
+Ubuntu/Debian:
+
+```bash
+sudo apt install build-essential cmake ninja-build git
+```
+
+Arch:
+
+```bash
+sudo pacman -S --needed base-devel cmake ninja git
+```
+
+CMake and Ninja are not needed if you build with the shell scripts, which call `g++` directly.
+
+### GUI (optional)
+
+The bundled SFML libraries are shared objects that load X11, Xrandr, Xcursor, Xi, udev, FreeType, HarfBuzz and OpenGL from the system. The CMake build also needs the headers for them.
+
+Ubuntu/Debian:
 
 ```bash
 sudo apt install libx11-dev libxrandr-dev libxcursor-dev libxi-dev libudev-dev \
   libfreetype-dev libharfbuzz-dev libopengl-dev libgl-dev
+```
+
+Arch:
+
+```bash
+sudo pacman -S --needed libx11 libxrandr libxcursor libxi systemd-libs \
+  freetype2 harfbuzz libglvnd
 ```
 
 The game and engine are C++11. The GUI requires C++17 (an SFML 3 requirement) and a display, so it won't run over plain SSH or in a headless container.
@@ -84,6 +120,8 @@ Run the game from the project root: the binaries write logs to `logs/`, and `bj_
 
 `bj_multi` reads its settings from `blackjack-config.json`. Pass `--config=<path>` to use another file. See `docs/config.md`.
 
+The socket file `tmp/bj-game` can be left behind after quitting. It is removed on the next start.
+
 ### For single process
 
 ```bash
@@ -96,7 +134,7 @@ Run the game from the project root: the binaries write logs to `logs/`, and `bj_
 ./build/bj_gui
 ```
 
-Requires a display and a build with `-DBJ_BUILD_GUI=ON`.
+Requires a display. `bj_gui` is only built by CMake with `-DBJ_BUILD_GUI=ON` or by `./scripts/gui.sh`. It loads its font from `Lato/`, so it must also be run from the project root.
 
 ## Tests
 

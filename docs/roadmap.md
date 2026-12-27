@@ -30,7 +30,7 @@ Move hardcoded values (minimum/maximum bet in `src/game/handlers/wager.h`, start
 ## Completed
 
 ### Core game rules
-Deal, hit, stand, double down, split, surrender, insurance, naturals, push and bust, with the dealer standing on every 17. The game runs as a state machine (`Start`, `Insurance`, `Wager`, `Deal`, `PlayerTurn`, `DealerTurn`, `Showdown`) in `src/game/`, with the rules in `RuleBook` (`src/game/rule_book.h`) and the table in `Table` (`src/game/table.h`). The deck is shuffled with Fisher-Yates driven by OpenSSL's CSPRNG and reshuffles when fewer than half the cards remain.
+Deal, hit, stand, double down, split, surrender, insurance, naturals, push and bust, with the dealer standing on every 17. The game runs as a state machine (`Start`, `Insurance`, `Wager`, `Deal`, `PlayerTurn`, `DealerTurn`, `Showdown`) in `src/game/`, with the rules in `RuleBook` (`src/game/rule_book.h`) and the table in `Table` (`src/game/table.h`). The deck is shuffled with Fisher-Yates driven by the Linux kernel's CSPRNG (`getrandom`, in `src/game/secure_random.h`) and reshuffles when fewer than half the cards remain.
 
 ### Player and CLI
 The Player subsystem (`src/player/`) holds the balance (`Bank`) and the current wager (`WagerControl`) and translates between the interface and Game. The CLI (`src/cli/`) is a console interface that talks only to Player.

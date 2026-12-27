@@ -61,7 +61,6 @@ for name in "${!TARGETS[@]}"; do
         g++ -std=c++11 "$src/mains/$name.cpp"
         "${INCLUDE_FLAGS[@]}"
         -o "$TARGET_DIR/$exe"
-        -lcrypto -lssl
     )
 
     echo "----- Compiling $name.cpp -> $exe -----"
