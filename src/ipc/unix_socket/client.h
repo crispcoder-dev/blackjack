@@ -15,21 +15,21 @@
 class UNIXSocketClient {
 public:
   UNIXSocketClient(const std::string &local_name, const std::shared_ptr<MessageFactory> &message_factory)
-      : local_name_(local_name), message_factory_(message_factory), is_connected_(false) {
+      : local_name_(local_name), message_factory_(message_factory) {
 
     queue_ = std::make_shared<MessageQueue>();
   }
 
   /**
    * Connects to unix socket at address.
-   * Throws runtime exception if connection fails.
+   * Returns false if the connection could not be made, so the caller can retry.
    */
-  void connect(const std::string &address, const std::string &peer_name) {
+  bool connect(const std::string &address, const std::string &peer_name) {
     // Bind socket
     int sockfd = socket(AF_UNIX, SOCK_STREAM, 0);
     if (sockfd == -1) {
       logger.LOG(bjlogger::ERROR, local_name_ + ": failed to create socket");
-      throw std::runtime_error(local_name_ + ": failed to create socket");
+      return false;
     }
 
     // Construct sun family path
@@ -41,33 +41,47 @@ public:
     // Attempt connection
     if (::connect(sockfd, (struct sockaddr *)&server_addr, sizeof(struct sockaddr_un)) == -1) {
       close(sockfd);
-      logger.LOG(bjlogger::ERROR, local_name_ + ": failed to connect to " + address);
-      throw std::runtime_error(local_name_ + ": failed to connect");
+      // The peer may not be listening yet and the caller retries, so log only
+      // the first failure in a row.
+      if (!connect_failure_logged_) {
+        logger.LOG(bjlogger::INFO, local_name_ + ": failed to connect to " + address + ", will keep retrying");
+        connect_failure_logged_ = true;
+      }
+      return false;
     }
 
     // Handshake: tell the server who we are.
     uint8_t name_len = (uint8_t)local_name_.size();
     if ((write(sockfd, &name_len, sizeof(name_len)) == -1) || (write(sockfd, local_name_.c_str(), local_name_.length()) == -1)) {
       close(sockfd);
-      logger.LOG(bjlogger::ERROR, local_name_ + ": failed to send identification");
-      throw std::runtime_error(local_name_ + ": failed handshake");
+      if (!handshake_failure_logged_) {
+        logger.LOG(bjlogger::ERROR, local_name_ + ": failed to send identification, will keep retrying");
+        handshake_failure_logged_ = true;
+      }
+      return false;
     }
 
     // Save connection
     conn_ = std::make_shared<Connection>(peer_name, sockfd, queue_, message_factory_);
     conn_->setNonBlocking();
+    connect_failure_logged_ = false;
+    handshake_failure_logged_ = false;
 
-    is_connected_ = true;
+    return true;
   }
 
   bool isConnected() const {
-    return is_connected_;
+    return conn_ != nullptr;
   }
 
   /**
    * Encodes and sends a message over the unix socket.
    */
   void sendMessage(const std::shared_ptr<Message> &msg) {
+    if (!conn_) {
+      logger.LOG(bjlogger::ERROR, local_name_ + ": not connected, dropping " + msg->getName());
+      return;
+    }
     logger.LOG(bjlogger::INFO, local_name_ + ": sending " + msg->getName() + " to " + msg->getRecipient());
     conn_->sendMessage(msg);
   }
@@ -76,7 +90,9 @@ public:
    * Utility function for receiving messages over the unix socket.
    */
   void pump() {
-    conn_->pump();
+    if (conn_) {
+      conn_->pump();
+    }
   }
 
   /**
@@ -106,5 +122,6 @@ private:
   std::shared_ptr<Connection> conn_;
   std::shared_ptr<MessageQueue> queue_;
   std::shared_ptr<MessageFactory> message_factory_;
-  bool is_connected_;
+  bool connect_failure_logged_ = false;
+  bool handshake_failure_logged_ = false;
 };

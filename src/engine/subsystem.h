@@ -48,8 +48,7 @@ public:
   }
 
   void tick(double dt) {
-    if (!isConnected()) {
-      sender_->reconnect();
+    if (!isConnected() && sender_->reconnect()) {
       onReconnected();
     }
 

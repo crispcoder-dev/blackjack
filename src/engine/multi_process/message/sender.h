@@ -60,10 +60,10 @@ public:
   }
 
   /**
-   * Returns true if the receiver is connected
+   * Returns true if no receiver, or the receiver is connected
    */
   bool isConnected() override {
-    return client_ && client_->isConnected();
+    return !client_ || client_->isConnected();
   }
 
   /**
@@ -77,17 +77,18 @@ public:
   /**
    * Reconnects on an interval if disconnected.
    */
-  void reconnect() override {
+  bool reconnect() override {
     if (!client_ || client_->isConnected() || reconnect_path_.empty()) {
-      return;
+      return false;
     }
 
     auto now = std::chrono::steady_clock::now();
-    if (now - last_attempt_ < std::chrono::seconds(3)) {
-      return;
+    if (now - last_attempt_ < std::chrono::milliseconds(200)) {
+      return false;
     }
     last_attempt_ = now;
-    client_->connect(reconnect_path_, reconnect_name_);
+
+    return client_->connect(reconnect_path_, reconnect_name_);
   }
 
 private:

@@ -33,6 +33,9 @@ public:
 
   /**
    * Attempt to reconnect if not connected.
+   * Returns true only if this call made a new connection.
    */
-  virtual void reconnect() {}
+  virtual bool reconnect() {
+    return false;
+  }
 };
