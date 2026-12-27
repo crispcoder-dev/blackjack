@@ -1,0 +1,181 @@
+#include <memory>
+
+// Test interfaces
+#include "test/game_test.h"
+
+// Scripted game tests
+#include "test/component/game/tests/blackjack_push.h"
+#include "test/component/game/tests/blackjack_win.h"
+#include "test/component/game/tests/bust.h"
+#include "test/component/game/tests/double_down.h"
+#include "test/component/game/tests/empty_wager.h"
+#include "test/component/game/tests/hit.h"
+#include "test/component/game/tests/insurance.h"
+#include "test/component/game/tests/lose.h"
+#include "test/component/game/tests/max_wager.h"
+#include "test/component/game/tests/min_wager.h"
+#include "test/component/game/tests/nan_wager.h"
+#include "test/component/game/tests/negative_wager.h"
+#include "test/component/game/tests/push.h"
+#include "test/component/game/tests/split.h"
+#include "test/component/game/tests/stand.h"
+#include "test/component/game/tests/surrender.h"
+#include "test/component/game/tests/surrender_dealer_ace.h"
+#include "test/component/game/tests/surrender_dealer_ace_insurance.h"
+#include "test/component/game/tests/dealer_stands_soft_17.h"
+#include "test/component/game/tests/dealer_draws_to_soft_17.h"
+#include "test/component/game/tests/win.h"
+#include "test/component/game/tests/zero_wager.h"
+
+// Reactive game tests
+#include "test/component/game/tests/reshuffle_deck.h"
+
+// Scripted CLI tests
+#include "test/component/cli/tests/cash_in.h"
+#include "test/component/cli/tests/cash_in_rejected.h"
+#include "test/component/cli/tests/change_wager.h"
+#include "test/component/cli/tests/change_wager_bad_amount.h"
+#include "test/component/cli/tests/change_wager_missing_amount.h"
+#include "test/component/cli/tests/change_wager_range.h"
+#include "test/component/cli/tests/check_balance.h"
+#include "test/component/cli/tests/choice_not_offered.h"
+#include "test/component/cli/tests/choice_selection.h"
+#include "test/component/cli/tests/help.h"
+#include "test/component/cli/tests/input_dropped_while_waiting.h"
+#include "test/component/cli/tests/insurance_selection.h"
+#include "test/component/cli/tests/menu_invalid_selection.h"
+#include "test/component/cli/tests/menu_letter.h"
+#include "test/component/cli/tests/menu_number.h"
+#include "test/component/cli/tests/play.h"
+#include "test/component/cli/tests/quit.h"
+#include "test/component/cli/tests/set_interface_phase.h"
+
+// Scripted player tests
+#include "test/component/player/tests/blackjack.h"
+#include "test/component/player/tests/bust.h"
+#include "test/component/player/tests/cash_in_accepted.h"
+#include "test/component/player/tests/cash_in_bad_integer.h"
+#include "test/component/player/tests/cash_in_zero_amount.h"
+#include "test/component/player/tests/change_wager_accepted.h"
+#include "test/component/player/tests/change_wager_bad_integer.h"
+#include "test/component/player/tests/change_wager_insufficient_funds.h"
+#include "test/component/player/tests/check_balance.h"
+#include "test/component/player/tests/insurance_accepted.h"
+#include "test/component/player/tests/insurance_balance.h"
+#include "test/component/player/tests/insurance_declined_low_balance.h"
+#include "test/component/player/tests/insurance_insufficient_funds.h"
+#include "test/component/player/tests/insurance_offer.h"
+#include "test/component/player/tests/insurance_rejected.h"
+#include "test/component/player/tests/insurance_result_lose.h"
+#include "test/component/player/tests/insurance_result_not_accepted.h"
+#include "test/component/player/tests/insurance_stale_bet.h"
+#include "test/component/player/tests/insurance_result_win.h"
+#include "test/component/player/tests/lose.h"
+#include "test/component/player/tests/play_accepted.h"
+#include "test/component/player/tests/play_insufficient_funds.h"
+#include "test/component/player/tests/play_while_in_progress.h"
+#include "test/component/player/tests/push.h"
+#include "test/component/player/tests/surrender_outcome.h"
+#include "test/component/player/tests/win.h"
+
+#include "bjlogger.h"
+bjlogger::Logger logger("logs/component_test.log", bjlogger::INFO);
+
+int main(int argc, char **argv) {
+
+  std::vector<std::shared_ptr<Test>> all_tests{
+    // Scripted game tests
+    std::make_shared<ZeroWagerTest>(),
+    std::make_shared<EmptyWagerTest>(),
+    std::make_shared<NegativeWagerTest>(),
+    std::make_shared<NaNWagerTest>(),
+    std::make_shared<MaxWagerTest>(),
+    std::make_shared<MinWagerTest>(),
+    std::make_shared<StandTest>(),
+    std::make_shared<HitTest>(),
+    std::make_shared<DoubleDownTest>(),
+    std::make_shared<SplitTest>(),
+    std::make_shared<InsuranceTest>(),
+    std::make_shared<SurrenderTest>(),
+    std::make_shared<SurrenderDealerAceTest>(),
+    std::make_shared<SurrenderDealerAceInsuranceTest>(),
+    std::make_shared<DealerStandsOnSoft17Test>(),
+    std::make_shared<DealerDrawsToSoft17Test>(),
+    std::make_shared<WinTest>(),
+    std::make_shared<LoseTest>(),
+    std::make_shared<PushTest>(),
+    std::make_shared<BustTest>(),
+    std::make_shared<BlackjackWinTest>(),
+    std::make_shared<BlackjackPushTest>(),
+
+    // Reactive game tests
+    std::make_shared<ReshuffleDeckTest>(),
+
+    // Scripted CLI tests
+    std::make_shared<CLICashInTest>(),
+    std::make_shared<CLICashInRejectedTest>(),
+    std::make_shared<CLICashInUpperBoundTest>(),
+    std::make_shared<CLIChangeWagerTest>(),
+    std::make_shared<CLIChangeWagerMissingAmountTest>(),
+    std::make_shared<CLIChangeWagerBadAmountTest>(),
+    std::make_shared<CLIChangeWagerBelowRangeTest>(),
+    std::make_shared<CLIChangeWagerAboveRangeTest>(),
+    std::make_shared<CLICheckBalanceTest>(),
+    std::make_shared<CLIHelpTest>(),
+    std::make_shared<CLIInputDroppedWhileWaitingTest>(),
+    std::make_shared<CLIChoiceSelectionTest>(),
+    std::make_shared<CLIChoicePartialPromptTest>(),
+    std::make_shared<CLIChoiceNotOfferedTest>(),
+    std::make_shared<CLIInsuranceSelectionTest>(),
+    std::make_shared<CLIMenuNumberTest>(),
+    std::make_shared<CLIMenuNumberQuitTest>(),
+    std::make_shared<CLIMenuLetterTest>(),
+    std::make_shared<CLIMenuLetterQuitTest>(),
+    std::make_shared<CLIMenuInvalidSelectionTest>(),
+    std::make_shared<CLIPlayTest>(),
+    std::make_shared<CLIQuitTest>(),
+    std::make_shared<CLISetInterfacePhaseTest>(),
+
+    // Scripted player tests
+    std::make_shared<PlayerCashInAcceptedTest>(),
+    std::make_shared<PlayerCashInZeroAmountTest>(),
+    std::make_shared<PlayerCashInBadIntegerTest>(),
+    std::make_shared<PlayerChangeWagerAcceptedTest>(),
+    std::make_shared<PlayerChangeWagerBadIntegerTest>(),
+    std::make_shared<PlayerChangeWagerInsufficientFundsTest>(),
+    std::make_shared<PlayerCheckBalanceTest>(),
+    std::make_shared<PlayerPlayAcceptedTest>(),
+    std::make_shared<PlayerPlayWhileInProgressTest>(),
+    std::make_shared<PlayerPlayInsufficientFundsTest>(),
+    std::make_shared<PlayerWinTest>(),
+    std::make_shared<PlayerLoseTest>(),
+    std::make_shared<PlayerBustTest>(),
+    std::make_shared<PlayerPushTest>(),
+    std::make_shared<PlayerBlackjackTest>(),
+    std::make_shared<PlayerSurrenderOutcomeTest>(),
+    std::make_shared<PlayerInsuranceOfferTest>(),
+    std::make_shared<PlayerInsuranceAcceptedTest>(),
+    std::make_shared<PlayerInsuranceRejectedTest>(),
+    std::make_shared<PlayerInsuranceDeclinedLowBalanceTest>(),
+    std::make_shared<PlayerInsuranceInsufficientFundsTest>(),
+    std::make_shared<PlayerInsuranceResultWinTest>(),
+    std::make_shared<PlayerInsuranceResultLoseTest>(),
+    std::make_shared<PlayerInsuranceResultNotAcceptedTest>(),
+    std::make_shared<PlayerInsuranceStaleBetTest>(),
+    std::make_shared<PlayerInsuranceWinOddWagerBalanceTest>(),
+    std::make_shared<PlayerInsuranceLoseOddWagerBalanceTest>(),
+    std::make_shared<PlayerInsuranceWinEvenWagerBalanceTest>(),
+  };
+
+  logger.LOG(bjlogger::INFO, "-------Component Tests-------");
+  bool any_failed = false;
+  for (const auto &test : all_tests) {
+    logger.LOG(bjlogger::INFO, "running test " + test->getName());
+    if (!test->run()) {
+      std::cout << test->getName() << " failed\n";
+      any_failed = true;
+    }
+  }
+
+  return any_failed;
+}
