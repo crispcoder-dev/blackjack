@@ -43,7 +43,7 @@ Each runs as its own process (or, in single-process mode, its own object in one 
 
 ## Logging
 
-`bjlogger::Logger` (`includes/bjlogger.h`) is a thin wrapper over an `ofstream`: one log file per process, filtered by a level mask (`ERROR`/`WARN`/`DEBUG`/`INFO`) set at startup. It writes on every call rather than buffering.
+`bjlogger::Logger` (`includes/bjlogger.h`) is a thin wrapper over an `ofstream`: one log file per process, filtered by a level mask set at startup. The levels are ordered `ERROR`, `WARN`, `INFO`, `DEBUG`, and each includes the ones before it, so a mask of `DEBUG` logs everything. Each line is prefixed with its level and flushed on every call rather than buffered. The mask defaults to `ERROR`, so logging before `open()` is defined. If no file is open (`open()` was not called, or it failed), only `ERROR` lines are written, to stderr; nothing is ever written to stdout, which the console interface uses. A failed `open()` prints one line to stderr saying so.
 
 ## Config
 

@@ -11,6 +11,7 @@ What the game can do today.
 - Command-line interface: play a full round from the terminal, see every hand at the table including the dealer's.
 - Two ways to run the game: as a single process, or as three separate processes (game, player, CLI) talking over Unix sockets, to exercise the client/server split.
 - Deck reshuffles automatically (using a cryptographically secure shuffle) once the shoe runs low.
+- The log detail setting does what its name says: the most detailed setting records everything, and each setting includes the ones below it. If a log file can't be opened, the game still runs and only errors are reported.
 - Unit tests for the game rules, the player's bank/wager logic, and the CLI.
 
 Work in progress and planned features are in `roadmap.md`.

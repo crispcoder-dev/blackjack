@@ -1,6 +1,6 @@
 # Blackjack
 
-A blackjack game written in C++11, built as a multi-process system on top of a small message-passing engine. The game logic, the player, and the interfaces are separate subsystems that communicate over Unix sockets.
+A blackjack game written in C++17, built as a multi-process system on top of a small message-passing engine. The game logic, the player, and the interfaces are separate subsystems that communicate over Unix sockets.
 
 This is a personal project for practicing C++ and system design. It is not intended for real-money use; it is for entertainment and learning only.
 
@@ -19,7 +19,7 @@ The code is split into a generic **engine** and blackjack-specific **subsystems*
 -   **State machines:** states accept or reject messages by kind.
 -   **IPC:** the game, player, and CLI run as separate processes and talk over Unix domain sockets.
 -   **Shuffling:** a Fisher-Yates shuffle driven by a cryptographically secure RNG (the Linux kernel's, read with `getrandom`).
--   **Logging:** one log file per process, filtered by level and flushed on every write.
+-   **Logging:** one log file per process, filtered by level (`ERROR`, `WARN`, `INFO`, `DEBUG`, each including the ones before it) and flushed on every write. If the log file can't be opened, only errors are logged, to stderr.
 
 Each subsystem has its own test harness, and there are unit tests for the CLI and the other components.
 
@@ -40,7 +40,7 @@ The repo carries its own copies of nlohmann/json and the Lato font. What it expe
 
 ### Core game and tests
 
-A C++11 compiler, CMake 3.20 or newer and Ninja. The core targets link against nothing but the C++ standard library; the shuffle reads its random bytes from the kernel with `getrandom`, which needs Linux 3.17 and glibc 2.25 or newer.
+A C++17 compiler, CMake 3.20 or newer and Ninja. The core targets link against nothing but the C++ standard library; the shuffle reads its random bytes from the kernel with `getrandom`, which needs Linux 3.17 and glibc 2.25 or newer.
 
 Ubuntu/Debian:
 
@@ -74,7 +74,7 @@ sudo pacman -S --needed libx11 libxrandr libxcursor libxi systemd-libs \
   freetype2 harfbuzz libglvnd
 ```
 
-The game and engine are C++11. The GUI requires C++17 (an SFML 3 requirement) and a display, so it won't run over plain SSH or in a headless container.
+The project is C++17 throughout (the GUI needs it for SFML 3). The GUI also requires a display, so it won't run over plain SSH or in a headless container.
 
 ## Building
 
@@ -142,7 +142,7 @@ ctest --test-dir build --output-on-failure
 
 ## Logs
 
-Logs are written to `logs/` when you build or run a target. To follow the game's runtime log live:
+Logs are written to `logs/` when you build or run a target. `bj_single` logs only errors, so it writes nothing there in normal play. If a log file can't be opened (for example when the binary is run from a directory with no `logs/`), the process prints one line to stderr and logs only errors, to stderr. Nothing is written to stdout. To follow the game's runtime log live:
 
 ```bash
 cd logs
