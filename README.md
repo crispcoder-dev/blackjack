@@ -169,7 +169,6 @@ Run the CMake configure step again afterwards to recreate `logs/` and `tmp/`.
 | ----------- | ------------------------------------------------------- |
 | `src/`      | Engine and subsystem source                             |
 | `includes/` | Headers                                                 |
-| `design/`   | Design documents                                        |
 | `docs/`     | Architecture, features, roadmap, config, dependencies, known issues |
 | `Lato/`     | Fonts used by the GUI                                   |
 

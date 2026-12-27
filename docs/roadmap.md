@@ -11,7 +11,7 @@ Seats are currently fixed when the game process starts. Players should be able t
 ## Next
 
 ### Multi-deck shoe (up to 8 decks)
-`Deck` only has `SingleDeck` (52 cards) and `DoubleDeck` (104 cards) today. `design/requirements.txt` calls for a shoe of up to 8 decks.
+`Deck` only has `SingleDeck` (52 cards) and `DoubleDeck` (104 cards) today. The shoe should support up to 8 decks.
 
 ### Multihand and multiplayer tables
 `Table`'s data model already supports multiple seats and multiple hands per seat, but nothing yet lets one player occupy more than one seat, or seats more than one distinct player at a time.
@@ -22,10 +22,10 @@ Intended design: multiplayer (more than one distinct player seated at a table at
 Move the player balance out of each `Player` process and into a subsystem that can track balances for multiple players across sessions, instead of each player process holding its own in-memory balance.
 
 ### Independently restartable subsystems
-Each subsystem (game, player, CLI) should be able to be shut down and restarted on its own, without taking the others down, per `design/implementation_notes.txt`.
+Each subsystem (game, player, CLI) should be able to be shut down and restarted on its own, without taking the others down.
 
 ### Config-driven game parameters and outcome logging
-Move hardcoded values (minimum/maximum bet in `src/game/handlers/wager.h`, starting balance in `src/player/player.h`, starting wager in `src/player/wager_control.h`; listed in `config.md`) into config, and add a way to record win/loss outcomes per round, per the "Additions" section of `design/requirements.txt`.
+Move hardcoded values (minimum/maximum bet in `src/game/handlers/wager.h`, starting balance in `src/player/player.h`, starting wager in `src/player/wager_control.h`; listed in `config.md`) into config, and add a way to record win/loss outcomes per round.
 
 ## Completed
 

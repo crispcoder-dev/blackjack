@@ -4,7 +4,7 @@ Found during a code read-through on 2026-12-17. Issues 1 to 6 and 8 have since b
 
 7. **Busy-spin on socket backpressure.** `Connection::sendMessage` (`src/ipc/connection.h:132`) retries on `EAGAIN`/`EWOULDBLOCK` with a bare `continue`, spinning the thread at full CPU until the kernel buffer drains, instead of buffering and retrying on the next tick (the author's own comment on that line admits it should).
 
-9. **Split-aces exception isn't implemented.** `design/requirements.txt` calls for splitting a pair of aces to deal exactly one card per new hand and force an immediate stand on each. `SplitHandler`/`Table::splitPlayerHand` (`src/game/table.h:134`) don't special-case aces at all — a split-aces hand plays like any other split, free to hit normally. Nothing enforces the rule, so there's nothing to test yet; implement the exception first.
+9. **Split-aces exception isn't implemented.** The rules require that splitting a pair of aces deals exactly one card per new hand and forces an immediate stand on each. `SplitHandler`/`Table::splitPlayerHand` (`src/game/table.h:134`) don't special-case aces at all — a split-aces hand plays like any other split, free to hit normally. Nothing enforces the rule, so there's nothing to test yet; implement the exception first.
 
 10. **Re-splitting is untested.** `RuleBook::canSplit` allows splitting a hand a second time (both resulting hands have 2 cards after a split), but no test ever sends a second `Split` message within the same round.
 
@@ -14,7 +14,7 @@ Found during a code read-through on 2026-12-17. Issues 1 to 6 and 8 have since b
 
 13. **Reshuffle timing is only loosely checked.** `ReshuffleDeckTest` confirms a reshuffle eventually happens, not that it happens at the exact point `RuleBook::isTimeToShuffle` specifies (fewer than half the shoe remaining).
 
-14. **Player removal below the minimum bet isn't implemented.** `design/requirements.txt` calls for removing a player from the table once their balance drops below the minimum bet. `Table::vacateSeat` (`src/game/table.h:49`) exists but nothing calls it for this reason, in single-player or otherwise.
+14. **Player removal below the minimum bet isn't implemented.** The rules require removing a player from the table once their balance drops below the minimum bet. `Table::vacateSeat` (`src/game/table.h:49`) exists but nothing calls it for this reason, in single-player or otherwise.
 
 15. **Leftover bytes after the handshake name are silently dropped.** `Connection::appendToBuffer` (`src/ipc/connection.h:89`) does `recv_buffer_.append(payload, len)` where `payload` is a `std::string`. With a `std::string` first argument, `append(const string&, size_t)` resolves to the substring overload `append(const basic_string& str, size_type subpos, size_type count = npos)`, not a "length" overload — so the one call site, `conn->appendToBuffer(seed_buffer, seed_buffer.size())` (`src/ipc/connection_registry.h:94`), appends `seed_buffer.substr(seed_buffer.size())`, i.e. nothing. `BlackjackHandshake`'s own comment claims bytes read along with the handshake name are "preserved into the new connection's own buffer, not discarded" — they aren't. If a peer's first write ever contains its handshake name plus the start of a real message, that message silently vanishes. Fix: `recv_buffer_.append(payload.data(), len)` or just `recv_buffer_ += payload;`.
 
@@ -30,7 +30,7 @@ Found during a code read-through on 2026-12-17. Issues 1 to 6 and 8 have since b
 
 21. **`onReconnected()` fires every tick while disconnected, not just after an actual reconnect.** It's called unconditionally right after `reconnect()`, even when `reconnect()`'s own 3-second throttle made it a no-op. For CLI, `onReconnected()` (`src/cli/cli.h:127`) enqueues a `RestartMessage` to itself — so any extended disconnect floods its own `MessageQueue` with duplicate `RestartMessage`s roughly every 16ms, hitting the 1000-message cap in about 16 seconds and then logging "queue is full" forever.
 
-22. **A crash in one subsystem isn't detected by its peers.** Nothing reacts to a lost connection beyond `Connection::isMarkedForClose()` quietly closing the socket. If `bj_cli` crashes for any reason, `bj_player` and `bj_game` just keep running forever waiting for a connection that's never coming back — the opposite of `design/implementation_notes.txt`'s goal that each subsystem be independently restartable.
+22. **A crash in one subsystem isn't detected by its peers.** Nothing reacts to a lost connection beyond `Connection::isMarkedForClose()` quietly closing the socket. If `bj_cli` crashes for any reason, `bj_player` and `bj_game` just keep running forever waiting for a connection that's never coming back — the opposite of the goal that each subsystem be independently restartable.
 
 23. **`multi_process.cpp`'s `waitpid` calls are sequential and unbounded** (`src/mains/multi_process.cpp:117-120`): `waitpid(game_pid)`, then `waitpid(player_pid)`, then `waitpid(cli_pid)`, each blocking with no timeout. Combined with issue 22: if `bj_cli` crashes but `bj_game`/`bj_player` don't (nothing told them to), `bj_multi` is stuck on `waitpid(game_pid, ...)` forever — the terminal never returns a prompt, with no indication why.
 
