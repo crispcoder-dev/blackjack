@@ -73,6 +73,8 @@ Issues 39–41 were found by playing five rounds of `bj_single` on 2026-12-18. I
 
 Issues 42 to 47 were found on 2026-12-19, while fixing `Bank::withdraw` and while moving the tests to a runner that compares message bodies. All six have been fixed and removed.
 
+48. **`SecureRandom::uniformIndex(UINT32_MAX)` divides by zero.** `src/game/secure_random.h`. The range size `n = upperInclusive + 1` is a `uint32_t`, so it wraps to 0 for `UINT32_MAX`, and the next line computes `% n`. `Deck` only passes indexes below the deck size, so nothing hits this today. A caller that passed `UINT32_MAX` would crash. Fix: compute `n` as a `uint64_t`, or return a raw random value for that case.
+
 ## Multiplayer — verify once implemented
 
 These depend on the "multihand and multiplayer tables" and "let players join and leave seats live" roadmap items (`docs/roadmap.md`) and can't be meaningfully tested until those land. Listed here so they don't get forgotten once that work starts.

@@ -39,6 +39,8 @@ Each runs as its own process (or, in single-process mode, its own object in one 
 
 `SecureRandom` (`src/game/secure_random.h`) reads bytes from the Linux kernel's CSPRNG with `getrandom` and applies rejection sampling to produce an unbiased `uniformIndex`, used to drive a standard Fisher-Yates shuffle (`Deck::shuffleFisherYatesCSPRNG`).
 
+`SecureRandom::randomBytes` takes an optional source function (the `SecureRandom::RandomSource` typedef, which has the signature of `getrandom`; the default is `::getrandom`), so tests can substitute a fake. It retries on `EINTR` and on short reads. Any other failure is logged (`SecureRandom: getrandom failed: <strerror>`) and then thrown as `std::runtime_error("getrandom failed")`.
+
 ## Logging
 
 `bjlogger::Logger` (`includes/bjlogger.h`) is a thin wrapper over an `ofstream`: one log file per process, filtered by a level mask (`ERROR`/`WARN`/`DEBUG`/`INFO`) set at startup. It writes on every call rather than buffering.
