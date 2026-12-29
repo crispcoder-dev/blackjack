@@ -56,7 +56,13 @@ if(BJ_BUILD_GUI)
   list(APPEND BJ_ALL_TARGETS bj_gui)
 endif()
 
+# The binaries go in bin/, apart from the object files and the CMake and Ninja
+# files in the build folder. bj_multi starts bj_game, bj_player and bj_cli from
+# the folder it is in, so they must stay together.
+set(BJ_BIN_DIR ${CMAKE_SOURCE_DIR}/bin)
+
 foreach(tgt ${BJ_ALL_TARGETS})
+  set_target_properties(${tgt} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${BJ_BIN_DIR})
   target_include_directories(${tgt} PRIVATE
     ${INCLUDES_DIR}
     ${CMAKE_SOURCE_DIR}/src
