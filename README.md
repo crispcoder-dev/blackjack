@@ -78,7 +78,7 @@ The project is C++17 throughout (the GUI needs it for SFML 3). The GUI also requ
 
 ## Building
 
-The project is built with CMake. The binaries go in `build/`. Configuring also creates `logs/` and `tmp/`, which the binaries need at run time.
+The project is built with CMake. The binaries go in `bin/`; `build/` holds the object files and the CMake and Ninja files. Configuring also creates `logs/` and `tmp/`, which the binaries need at run time.
 
 ```bash
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
@@ -99,7 +99,7 @@ Run the game from the project root: the binaries write logs to `logs/`, and `bj_
 ### For multiprocess
 
 ```bash
-./build/bj_multi
+./bin/bj_multi
 ```
 
 `bj_multi` reads its settings from `blackjack-config.json`. Pass `--config=<path>` to use another file. It starts `bj_game`, `bj_player` and `bj_cli` from the folder it is in; pass `--bin-dir=<folder>` to use another folder. If `bj_multi` is killed, the three are stopped too. See `docs/config.md`.
@@ -109,13 +109,13 @@ The socket file `tmp/bj-game` can be left behind after quitting. It is removed o
 ### For single process
 
 ```bash
-./build/bj_single
+./bin/bj_single
 ```
 
 ### GUI (work in progress)
 
 ```bash
-./build/bj_gui
+./bin/bj_gui
 ```
 
 Requires a display and a CMake build with `-DBJ_BUILD_GUI=ON`. It loads its font from `Lato/`, so it must also be run from the project root.
@@ -125,19 +125,19 @@ Requires a display and a CMake build with `-DBJ_BUILD_GUI=ON`. It loads its font
 Unit tests (single pieces such as the shuffle, logger and config loader):
 
 ```bash
-./build/bj_unit_tests
+./bin/bj_unit_tests
 ```
 
 Component tests drive the Game, Player and CLI subsystems one at a time through their messages, in one process with no sockets:
 
 ```bash
-./build/bj_component_tests
+./bin/bj_component_tests
 ```
 
 Integration tests start the real `bj_multi`, `bj_game`, `bj_player` and `bj_cli` processes, so they must run from the project root. The 10 tests take about 9 seconds. They cover config errors, a valid start and quit, a process started before its peer, the processes started in the wrong order, a quit right after launching `bj_multi`, `bj_multi` exiting 1 when `bj_game` cannot open its socket, `bj_multi` stopping the game when `bj_player` cannot open its socket, and `bj_game` disconnecting a connection that sends no name within 5 seconds:
 
 ```bash
-./build/bj_integration_tests
+./bin/bj_integration_tests
 ```
 
 `ctest` runs all three (`unit_tests`, `component_tests`, `integration_tests`):
@@ -158,7 +158,7 @@ tail -f <logfile name>
 ## Cleaning
 
 ```bash
-rm -rf ./build
+rm -rf ./build ./bin
 ```
 
 To also delete the logs and socket files:
