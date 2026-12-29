@@ -1,12 +1,14 @@
 #include "config/launcher_config.h"
 #include "utils/arg_parser.h"
 #include <cerrno>
+#include <climits>
 #include <csignal>
 #include <cstring>
 #include <iostream>
 #include <map>
 #include <ostream>
 #include <string>
+#include <sys/prctl.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -14,7 +16,24 @@
 
 namespace {
 
+// The folder holding this executable, or "" if it cannot be read. bj_game,
+// bj_player and bj_cli are built into the same folder.
+std::string OwnFolder() {
+  char buf[PATH_MAX];
+  const ssize_t len = readlink("/proc/self/exe", buf, sizeof(buf) - 1);
+  if (len <= 0) {
+    return "";
+  }
+  const std::string exe(buf, static_cast<size_t>(len));
+  const size_t slash = exe.rfind('/');
+  if (slash == std::string::npos) {
+    return "";
+  }
+  return exe.substr(0, slash);
+}
+
 pid_t SpawnProcess(const std::string &path, std::vector<std::string> args) {
+  const pid_t parent = getpid();
   pid_t pid = fork();
   if (pid < 0) {
     std::cerr << "fork() failed: " << std::strerror(errno) << std::endl;
@@ -22,6 +41,14 @@ pid_t SpawnProcess(const std::string &path, std::vector<std::string> args) {
   }
 
   if (pid == 0) {
+    // If bj_multi is killed, the kernel kills this child too, so none is
+    // left running without its launcher. The setting survives exec. If
+    // bj_multi died before the call, no signal is sent, so check for that.
+    prctl(PR_SET_PDEATHSIG, SIGKILL);
+    if (getppid() != parent) {
+      _exit(1);
+    }
+
     std::vector<char *> argv;
     argv.push_back(const_cast<char *>(path.c_str()));
     for (auto &a : args) {
@@ -119,6 +146,17 @@ int main(int argc, char **argv) {
     return 1;
   }
 
+  // The children are looked for beside bj_multi unless --bin-dir says
+  // otherwise, so the launcher starts the binaries it was built with from
+  // any build folder.
+  const std::string bin_dir = utils::get_arg(argc, argv, "--bin-dir", OwnFolder());
+  if (bin_dir.empty()) {
+    std::cerr << "No folder to start bj_game, bj_player and bj_cli from: --bin-dir is empty, or the folder holding "
+                 "bj_multi could not be read. Pass --bin-dir=<folder>."
+              << std::endl;
+    return 1;
+  }
+
   const std::string game_socket = config["Game.GAME_UNIX_SOCKET_PATH"];
   const std::string player_socket = config["Player.PLAYER_UNIX_SOCKET_PATH"];
 
@@ -127,7 +165,7 @@ int main(int argc, char **argv) {
   unlink(game_socket.c_str());
   unlink(player_socket.c_str());
 
-  pid_t game_pid = SpawnProcess("./build/bj_game",
+  pid_t game_pid = SpawnProcess(bin_dir + "/bj_game",
                                 {
                                     "--log-level=" + config["Game.GAME_LOG_LEVEL"],
                                     "--log-path=" + config["Game.GAME_LOG_PATH"],
@@ -138,7 +176,7 @@ int main(int argc, char **argv) {
     return 1;
   }
 
-  pid_t player_pid = SpawnProcess("./build/bj_player",
+  pid_t player_pid = SpawnProcess(bin_dir + "/bj_player",
                                   {
                                       "--log-level=" + config["Player.PLAYER_LOG_LEVEL"],
                                       "--log-path=" + config["Player.PLAYER_LOG_PATH"],
@@ -151,7 +189,7 @@ int main(int argc, char **argv) {
     return 1;
   }
 
-  pid_t cli_pid = SpawnProcess("./build/bj_cli",
+  pid_t cli_pid = SpawnProcess(bin_dir + "/bj_cli",
                                {
                                    "--log-level=" + config["CLI.CLI_LOG_LEVEL"],
                                    "--log-path=" + config["CLI.CLI_LOG_PATH"],
