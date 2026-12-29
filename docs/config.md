@@ -39,11 +39,12 @@ The older INI-style file with the same settings. It is kept in the repo, but not
 | `--socket-path` | its own socket | its own socket | its own socket |
 | `--peer-socket-path` | not used | the Game socket to connect to | the Player socket to connect to |
 
-`bj_multi` takes one flag:
+`bj_multi` takes two flags:
 
 | Flag | Default | Meaning |
 |---|---|---|
 | `--config` | `blackjack-config.json` | The config file to read, relative to the current directory |
+| `--bin-dir` | The folder `bj_multi` itself is in | The folder to start `bj_game`, `bj_player` and `bj_cli` from. A relative value is relative to the current directory. If it is empty, or the default folder cannot be read, `bj_multi` prints an error and exits 1. |
 
 `bj_single` takes no flags.
 

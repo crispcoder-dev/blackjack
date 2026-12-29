@@ -102,7 +102,7 @@ Run the game from the project root: the binaries write logs to `logs/`, and `bj_
 ./build/bj_multi
 ```
 
-`bj_multi` reads its settings from `blackjack-config.json`. Pass `--config=<path>` to use another file. See `docs/config.md`.
+`bj_multi` reads its settings from `blackjack-config.json`. Pass `--config=<path>` to use another file. It starts `bj_game`, `bj_player` and `bj_cli` from the folder it is in; pass `--bin-dir=<folder>` to use another folder. If `bj_multi` is killed, the three are stopped too. See `docs/config.md`.
 
 The socket file `tmp/bj-game` can be left behind after quitting. It is removed on the next start.
 
@@ -134,7 +134,7 @@ Component tests drive the Game, Player and CLI subsystems one at a time through 
 ./build/bj_component_tests
 ```
 
-Integration tests start the real `bj_multi`, `bj_game`, `bj_player` and `bj_cli` processes, so they must run from the project root. The 8 tests take about 2 seconds. They cover config errors, a valid start and quit, a process started before its peer, the processes started in the wrong order, a quit right after launching `bj_multi`, and `bj_multi` exiting 1 when `bj_game` cannot open its socket:
+Integration tests start the real `bj_multi`, `bj_game`, `bj_player` and `bj_cli` processes, so they must run from the project root. The 9 tests take about 4 seconds. They cover config errors, a valid start and quit, a process started before its peer, the processes started in the wrong order, a quit right after launching `bj_multi`, `bj_multi` exiting 1 when `bj_game` cannot open its socket, and `bj_multi` stopping the game when `bj_player` cannot open its socket:
 
 ```bash
 ./build/bj_integration_tests
