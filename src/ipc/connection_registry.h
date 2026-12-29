@@ -66,18 +66,18 @@ public:
       names.push_back(kv.first);
     }
 
-    // If none are ready return;
     int ready = poll(poll_fds.data(), poll_fds.size(), 0);
-    if (ready <= 0) {
-      return;
-    }
 
-    // Read data into ready connections buffer
+    // Read from the connections that have new bytes. The others are still
+    // checked for messages already in their buffer: bytes read together with
+    // the handshake are placed there, and no new bytes may follow them.
     size_t idx = 0;
     for (size_t i = 0; i < names.size(); i++) {
       for (const auto &c : connections_[names[i]]) {
-        if (poll_fds[idx].revents & POLLIN) {
+        if (ready > 0 && (poll_fds[idx].revents & POLLIN)) {
           c->pump();
+        } else {
+          c->deliverBuffered();
         }
         idx++;
       }
@@ -91,7 +91,7 @@ public:
   void registerConnection(const std::string &name, int sockfd, const std::string &seed_buffer) {
     std::shared_ptr<Connection> conn = std::make_shared<Connection>(name, sockfd, queue_, message_factory_);
     if (!seed_buffer.empty()) {
-      conn->appendToBuffer(seed_buffer, seed_buffer.size());
+      conn->appendToBuffer(seed_buffer);
     }
     connections_[name].push_back(conn);
   }

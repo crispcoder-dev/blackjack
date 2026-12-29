@@ -28,28 +28,30 @@ public:
   }
 
   /**
-   * Called every tick to "pump" data in from the connection
-   * Also decodes received messages and places them in the connection's
-   * message queue.
+   * Called when the socket has bytes to read. Reads them, then decodes every
+   * complete message and places it in the connection's message queue.
    */
   void pump() {
     readFromConnection();
+    deliverBuffered();
+  }
 
-    // Attempt to pull frame from buffer
+  /**
+   * Decodes every complete message already in the receive buffer and places
+   * it in the message queue. Does not read from the socket, so it is safe to
+   * call when nothing new has arrived. A partial message stays in the buffer
+   * until the rest of it is read.
+   */
+  void deliverBuffered() {
     std::string frame;
-    if (!MessageFramer::extractFrame(recv_buffer_, frame)) {
-      return;
+    while (MessageFramer::extractFrame(recv_buffer_, frame)) {
+      MessageCodec::DecodedFrame decodedFrame;
+      if (!MessageCodec::decodeFrame(frame, decodedFrame)) {
+        logger.LOG(bjlogger::ERROR, "Connection " + peer_name_ + ": failed to decode frame");
+        continue;
+      }
+      deriveMessage(decodedFrame);
     }
-
-    // Attempt to decode frame
-    MessageCodec::DecodedFrame decodedFrame;
-    if (!MessageCodec::decodeFrame(frame, decodedFrame)) {
-      logger.LOG(bjlogger::ERROR, "Connection " + peer_name_ + ": failed to decode frame");
-      return;
-    }
-
-    // Atempt to derive message
-    deriveMessage(decodedFrame);
   }
 
   void deriveMessage(const MessageCodec::DecodedFrame &frame) {
@@ -82,12 +84,12 @@ public:
   }
 
   /**
-   * Appends payload to the connections receive buffer.
-   * Used to carry over bytes that have been received but not consumed by a framer
-   * or handshake process.
+   * Appends payload to the connection's receive buffer.
+   * Used to carry over bytes that were read during the handshake but belong
+   * to the messages that follow it.
    */
-  void appendToBuffer(const std::string &payload, size_t len) {
-    recv_buffer_.append(payload, len);
+  void appendToBuffer(const std::string &payload) {
+    recv_buffer_.append(payload);
   }
 
   /**

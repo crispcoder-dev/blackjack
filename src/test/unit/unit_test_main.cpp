@@ -32,6 +32,16 @@
 #include "test/unit/config/missing_section.h"
 #include "test/unit/config/non_string_value.h"
 
+// IPC connection tests
+#include "test/unit/ipc/connection_delivers_seeded_message.h"
+#include "test/unit/ipc/connection_delivers_all_frames_in_order.h"
+#include "test/unit/ipc/connection_holds_partial_frame.h"
+#include "test/unit/ipc/connection_skips_bad_frame_and_delivers_next.h"
+#include "test/unit/ipc/connection_pump_reads_socket_and_delivers.h"
+#include "test/unit/ipc/connection_eof_delivers_buffered_data.h"
+#include "test/unit/ipc/connection_registry_delivers_seeded_message.h"
+#include "test/unit/ipc/connection_registry_mixed_connections.h"
+
 #include "bjlogger.h"
 bjlogger::Logger logger("logs/unit_test.log", bjlogger::INFO);
 
@@ -66,6 +76,16 @@ int main(int argc, char **argv) {
     std::make_shared<LauncherConfigMissingKeyTest>(),
     std::make_shared<LauncherConfigMissingSectionTest>(),
     std::make_shared<LauncherConfigNonStringValueTest>(),
+
+    // IPC connection tests
+    std::make_shared<ConnectionDeliversSeededMessageTest>(),
+    std::make_shared<ConnectionDeliversAllFramesInOrderTest>(),
+    std::make_shared<ConnectionHoldsPartialFrameTest>(),
+    std::make_shared<ConnectionSkipsBadFrameAndDeliversNextTest>(),
+    std::make_shared<ConnectionPumpDeliversBufferedThenReadsSocketTest>(),
+    std::make_shared<ConnectionEofDeliversBufferedDataAndMarksCloseTest>(),
+    std::make_shared<ConnectionRegistryDeliversSeededMessageWithoutNewBytesTest>(),
+    std::make_shared<ConnectionRegistryMixedSeededAndLiveConnectionsTest>(),
   };
 
   logger.LOG(bjlogger::INFO, "-------Unit Tests-------");
