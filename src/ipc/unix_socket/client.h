@@ -87,10 +87,12 @@ public:
   }
 
   /**
-   * Utility function for receiving messages over the unix socket.
+   * Called every tick. Writes any bytes still waiting to be sent, then
+   * receives messages over the unix socket.
    */
   void pump() {
     if (conn_) {
+      conn_->flushSendBuffer();
       conn_->pump();
     }
   }

@@ -69,6 +69,7 @@ public:
     size_t idx = 0;
     for (size_t i = 0; i < names.size(); i++) {
       for (const auto &c : connections_[names[i]]) {
+        c->flushSendBuffer();
         if (ready > 0 && (poll_fds[idx].revents & POLLIN)) {
           c->pump();
         } else {

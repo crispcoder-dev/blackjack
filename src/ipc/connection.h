@@ -7,6 +7,8 @@
 #include "ipc/message/codec.h"
 #include "ipc/message/framer.h"
 #include <arpa/inet.h>
+#include <cerrno>
+#include <cstring>
 #include <fcntl.h>
 #include <string>
 #include <unistd.h>
@@ -116,34 +118,87 @@ public:
   };
 
   /**
-   * Writes the message to the connection
+   * Queues the message for the connection and writes as much as the socket
+   * will take now. Whatever is left is written by flushSendBuffer() on later
+   * ticks, so a peer that is slow to read never holds up this process.
+   *
+   * Returns false if the message was not queued: the connection is closing,
+   * or the peer has fallen so far behind that the send buffer is full. In
+   * the second case the connection is marked for close.
    */
   bool sendMessage(const std::shared_ptr<Message> &msg) {
+    if (is_marked_for_close_) {
+      return false;
+    }
     logger.LOG(bjlogger::INFO, "Connection: writing " + msg->getName() + " to " + msg->getRecipient());
     std::string payload = MessageCodec::encodeMessage(msg);
     std::string frame;
     MessageFramer::insertFrame(payload, frame);
 
-    size_t total = 0;
-    while (total < frame.size()) {
-      ssize_t n = write(sockfd_, frame.data() + total, frame.size() - total);
+    // Close instead of dropping this message: a peer that later resumed
+    // reading would have a gap in its messages and its state would no longer
+    // match ours.
+    if (send_buffer_.size() + frame.size() > kMaxSendBufferBytes) {
+      logger.LOG(bjlogger::ERROR,
+                 "Connection: " + peer_name_ + " is not reading, send buffer is full, closing the connection");
+      send_buffer_.clear();
+      is_marked_for_close_ = true;
+      return false;
+    }
+
+    send_buffer_.append(frame);
+    return flushSendBuffer();
+  }
+
+  /**
+   * Called every tick. Writes as much of the send buffer as the socket will
+   * take and keeps the rest for the next call. Never waits.
+   *
+   * Returns false if the write failed for a reason other than a full socket.
+   * The unsent bytes are then dropped and the connection is marked for close.
+   */
+  bool flushSendBuffer() {
+    while (!send_buffer_.empty()) {
+      ssize_t n = write(sockfd_, send_buffer_.data(), send_buffer_.size());
       if (n > 0) {
-        total += n;
+        send_buffer_.erase(0, n);
+        continue;
+      }
+      if (n == -1 && errno == EINTR) {
         continue;
       }
       if (n == -1 && (errno == EAGAIN || errno == EWOULDBLOCK)) {
-        continue; // or buffer + retry next pump
+        return true; // the socket is full; the rest goes out on a later tick
       }
-      return false; // real error
+      // Any other error means the peer is gone and no later write can
+      // succeed. Close instead of retrying every tick, or sending later
+      // messages after a gap.
+      logger.LOG(bjlogger::ERROR,
+                 "Connection: write to " + peer_name_ + " failed: " + std::strerror(errno) + ", closing the connection");
+      send_buffer_.clear();
+      is_marked_for_close_ = true;
+      return false;
     }
     return true;
   }
+
+  /**
+   * Number of bytes queued by sendMessage() that the socket has not taken yet.
+   */
+  size_t pendingSendBytes() const {
+    return send_buffer_.size();
+  }
+
+  // The most that may wait in the send buffer. Messages are tens of bytes, so
+  // a peer this far behind has stopped reading.
+  static constexpr size_t kMaxSendBufferBytes = 1024 * 1024;
 
 private:
   bool is_marked_for_close_;
   std::shared_ptr<MessageFactory> message_factory_;
   std::shared_ptr<MessageQueue> queue_;
   std::string recv_buffer_;
+  std::string send_buffer_;
   std::string peer_name_;
   int sockfd_;
 };
