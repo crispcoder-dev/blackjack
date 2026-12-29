@@ -47,11 +47,6 @@ public:
                            return false;
                          }),
           conns.end());
-      for (auto &c : kv.second) {
-        if (c->isMarkedForClose()) {
-          close(c->getSockfd());
-        }
-      }
     }
 
     // Make list of fd to poll
