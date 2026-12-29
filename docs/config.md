@@ -20,7 +20,7 @@ Running `bj_game`, `bj_player` or `bj_cli` directly skips the file, and their fl
 | `CLI` | `CLI_LOG_PATH` | `logs/cli_process.log` | `logs/cli_process.log` | Log file for `bj_cli` |
 | `CLI` | `CLI_UNIX_SOCKET_PATH` | `./tmp/bj-cli` | `tmp/bj-cli` | Socket path for `bj_cli` |
 
-Log levels, from least to most output, are `ERROR`, `WARN`, `INFO` and `DEBUG`. Each level includes the ones before it, so `DEBUG` logs everything. Names are case-sensitive; any other value is read as `INFO`. No code logs at `WARN` or `DEBUG` yet. If a log file can't be opened, only `ERROR` lines are written, to stderr.
+Log levels, from least to most output, are `ERROR`, `WARN`, `INFO` and `DEBUG`. Each level includes the ones before it, so `DEBUG` logs everything. Names are case-sensitive; any other value is read as `INFO`. The only `WARN` line today is the one for a message the current state does not accept; nothing logs at `DEBUG` yet. If a log file can't be opened, only `ERROR` lines are written, to stderr.
 
 The file is read with nlohmann/json (see `dependencies.md`), in `src/config/launcher_config.h`.
 
