@@ -68,3 +68,4 @@ These values are hardcoded. Moving them into config is on the roadmap.
 | `bj_multi` wait for a child's socket | 5 seconds, checked every 10 ms | `src/mains/multi_process.cpp` |
 | `bj_multi` wait for the other children to exit after the first one does | 2 seconds, checked every 10 ms | `src/mains/multi_process.cpp` |
 | `bj_multi` wait after SIGTERM before SIGKILL | 500 ms | `src/mains/multi_process.cpp` |
+| Time a new connection has to send its handshake name before it is disconnected | 5 seconds, counted from when it was accepted | `src/ipc/blackjack_handshake.h` |
