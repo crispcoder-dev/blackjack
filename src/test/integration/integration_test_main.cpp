@@ -2,6 +2,7 @@
 #include "test/integration/multi_game_socket_missing_folder.h"
 #include "test/integration/multi_malformed_config.h"
 #include "test/integration/multi_missing_config.h"
+#include "test/integration/multi_player_socket_missing_folder.h"
 #include "test/integration/multi_quit_right_after_launch.h"
 #include "test/integration/multi_valid_config.h"
 #include "test/integration/player_alone_keeps_running.h"
@@ -24,6 +25,7 @@ int main() {
     std::make_shared<ProcessesStartedInWrongOrderStillWorkTest>(),
     std::make_shared<MultiQuitRightAfterLaunchShutsDownAllTest>(),
     std::make_shared<MultiGameSocketInMissingFolderExitsFastTest>(),
+    std::make_shared<MultiPlayerSocketInMissingFolderStopsGameTest>(),
   };
 
   bool any_failed = false;

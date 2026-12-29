@@ -77,11 +77,7 @@ public:
     // The CLI drops input sent before its prompt is active, so send "q"
     // again until it exits or the deadline passes.
     int cli_code = -1;
-    bool cli_exited = false;
-    for (int attempt = 0; attempt < 200 && !cli_exited; ++attempt) {
-      cli.SendLine("q");
-      cli_exited = cli.Wait(0, cli_code);
-    }
+    bool cli_exited = cli.SendLineUntilExit("q", 10000, cli_code);
     int player_code = -1;
     int game_code = -1;
     if (!cli_exited || cli_code != 0 || !player.Wait(5000, player_code) || player_code != 0 ||

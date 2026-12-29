@@ -8,6 +8,8 @@
 // up, must still shut everything down. This used to hang about 1 run in 10
 // before bj_multi waited for each child's socket. bj_multi must exit 0, all
 // three children must have logged their exit line, and no process may be left.
+// The bug was a race, so one run rarely shows it. The scenario runs 20 times
+// and the test fails on the first round that fails.
 class MultiQuitRightAfterLaunchShutsDownAllTest : public Test {
 public:
   std::string getName() const override {
@@ -15,7 +17,19 @@ public:
   }
 
   bool run() override {
-    testutil::TempDir dir("quitearly");
+    for (int round = 0; round < kRounds; ++round) {
+      if (!runOnce(round)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+private:
+  static const int kRounds = 20;
+
+  bool runOnce(int round) {
+    testutil::TempDir dir("quitearly" + std::to_string(round));
     std::string cfg = dir.file("config.json");
     std::string out = dir.file("out.txt");
     std::string err = dir.file("err.txt");
@@ -33,14 +47,11 @@ public:
     }
     pid_t group = multi.group();
 
-    // Send "q" at once and keep sending it: the CLI drops input until its
-    // prompt is active.
+    // Send "q" at once, with no wait for the children, and send it again
+    // until bj_multi exits (up to 10 s): the CLI drops a line it reads before
+    // its prompt is active.
     int code = -1;
-    bool exited = false;
-    for (int attempt = 0; attempt < 200 && !exited; ++attempt) { // about 10 s
-      multi.SendLine("q");
-      exited = multi.Wait(0, code);
-    }
+    bool exited = multi.SendLineUntilExit("q", 10000, code);
 
     bool ok = exited && code == 0;
     if (ok) {
