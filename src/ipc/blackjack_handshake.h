@@ -18,8 +18,14 @@ public:
    * Polls the listen socket and every pending (not-yet-identified) connection,
    * Never blocks: a peer that's slow to send its handshake just stays pending
    * until a later pump() call completes it, instead of stalling this one.
+   * A peer that has not sent its name within HANDSHAKE_TIMEOUT_SECONDS is
+   * disconnected.
    * */
   void pump() {
+    // Drop connections that never sent their name. Done first, and on every
+    // call, so it also runs on ticks where no socket has anything to read.
+    evictStalePendingConnections();
+
     // Make list of fd to poll starting with listen sockfd
     std::vector<pollfd> poll_fds;
     poll_fds.push_back({ listen_sockfd_, POLLIN, 0 });

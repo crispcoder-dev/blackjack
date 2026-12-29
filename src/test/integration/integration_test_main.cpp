@@ -1,3 +1,4 @@
+#include "test/integration/game_drops_silent_connection.h"
 #include "test/integration/multi_game_no_random_failure.h"
 #include "test/integration/multi_game_socket_missing_folder.h"
 #include "test/integration/multi_malformed_config.h"
@@ -26,6 +27,7 @@ int main() {
     std::make_shared<MultiQuitRightAfterLaunchShutsDownAllTest>(),
     std::make_shared<MultiGameSocketInMissingFolderExitsFastTest>(),
     std::make_shared<MultiPlayerSocketInMissingFolderStopsGameTest>(),
+    std::make_shared<GameDropsConnectionThatSendsNoNameTest>(),
   };
 
   bool any_failed = false;
